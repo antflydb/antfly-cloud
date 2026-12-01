@@ -2,7 +2,7 @@
 
 These commands require a compatible Colony API with source installation enabled.
 Provider credentials belong to the hosted service. Users authorize Google
-Workspace, Slack or Discord in their browser; no client secret or bot token is
+Workspace, Microsoft 365, Slack or Discord in their browser; no client secret or bot token is
 entered into the CLI.
 
 Select your organization and instance using the existing flags or saved context:
@@ -74,6 +74,39 @@ versions and unavailable installations return explicit errors.
 
 Organization owners/admins can select source connections. A destination table write
 grant alone does not authorize importing another user’s private provider content.
+
+## Microsoft 365
+
+Microsoft sources require a compatible server with Microsoft 365 enabled.
+Connect a work or school account; SharePoint usually requires administrator
+approval. OneDrive quick start requests only access to your own work OneDrive.
+
+```sh
+antfly-cloud connections connect microsoft-365
+# Or start with your own work OneDrive:
+antfly-cloud connections connect microsoft-365 --services onedrive
+
+antfly-cloud sources preview microsoft-365 --connection CONNECTION_ID --url 'https://contoso.sharepoint.com/sites/research/Documents'
+antfly-cloud sources add microsoft-365 --connection CONNECTION_ID --url 'https://contoso.sharepoint.com/sites/research/Documents' --audience me
+# Own OneDrive instead of a SharePoint link:
+antfly-cloud sources add microsoft-365 --connection CONNECTION_ID --my-onedrive --audience me
+```
+
+The server resolves and pins the drive and folder IDs. A site-only link returns
+the available libraries and stops; repeat with a library or folder link. A
+preview reads samples and creates no source. Source creation defaults to the
+resolved folder name, your organization's knowledge table, hourly content sync
+and one-hour maximum access-check age. Override the name or destination with
+`--name` and `--table`. The audience is private; use the dashboard to select
+Specific people. Microsoft sources do not accept `--shared` or attachment flags.
+
+Repeating the same add command reuses its source-save and initial-sync receipts.
+If a response is uncertain, retry the same command. A changed resolved selection
+or payload is rejected instead of silently replacing the source. The error prints
+the save key for explicit recovery with `--save-key UUID`. Use a new save key
+only when intentionally creating a separate source, including recreation after
+deletion. Do not change the audience, connection or destination during recovery.
+Queued sync does not mean that indexing is complete.
 
 
 Content sync and permission checks have separate schedules. For example,

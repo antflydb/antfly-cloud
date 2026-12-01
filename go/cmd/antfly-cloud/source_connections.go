@@ -20,7 +20,7 @@ func newSourceConnectionsCommand(stateFor stateFactory) *cobra.Command {
 		Use:   "connections",
 		Short: "Manage source connections",
 		Long: `Manage source connections: the hosted credentials sources use to read Google
-Workspace, Slack, Discord, or GCS content. Credentials stay with the hosted
+Workspace, Microsoft 365, Slack, Discord, or GCS content. Credentials stay with the hosted
 service and are never downloaded by the CLI.
 
 For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" + ` instead.`,
@@ -50,7 +50,7 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 	var reconnect string
 	var noBrowser, noWait bool
 	var name string
-	connect := &cobra.Command{Use: "connect <google-workspace|slack|discord>", Short: "Authorize a source connection in your browser", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+	connect := &cobra.Command{Use: "connect <google-workspace|microsoft-365|slack|discord>", Short: "Authorize a source connection in your browser", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		if name != "" && noWait {
 			return &commands.Error{Code: commands.CodeInvalid, Message: "--name requires waiting for the connection; remove --no-wait"}
 		}
@@ -59,7 +59,11 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 			return err
 		}
 		provider := strings.ReplaceAll(args[0], "-", "_")
-		result, err := st.client.StartSourceInstallation(cmd.Context(), org.ID, instance.ID, provider, reconnect, services)
+		requestedServices := services
+		if provider == "microsoft_365" && !cmd.Flags().Changed("services") {
+			requestedServices = []string{"sharepoint"}
+		}
+		result, err := st.client.StartSourceInstallation(cmd.Context(), org.ID, instance.ID, provider, reconnect, requestedServices)
 		if err != nil {
 			return err
 		}
@@ -89,16 +93,24 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 				return fmt.Errorf("connected %s but could not name it: %w", status.ProviderAuthID, err)
 			}
 			return st.out.Print(connection, func() error {
+				if provider == "microsoft_365" {
+					fmt.Fprintf(st.out.W, "Connected: %s (%s)\nChoose Microsoft content in the dashboard.\n", connection.DisplayName, connection.ID)
+					return nil
+				}
 				fmt.Fprintf(st.out.W, "Connected: %s (%s)\nList content with: antfly-cloud connections resources %s --resource SERVICE\n", connection.DisplayName, connection.ID, connection.ID)
 				return nil
 			})
 		}
 		return st.out.Print(status, func() error {
+			if provider == "microsoft_365" {
+				fmt.Fprintf(st.out.W, "Connected: %s\nChoose Microsoft content in the dashboard.\n", status.ProviderAuthID)
+				return nil
+			}
 			fmt.Fprintf(st.out.W, "Connected: %s\nList content with: antfly-cloud connections resources %s --resource SERVICE\n", status.ProviderAuthID, status.ProviderAuthID)
 			return nil
 		})
 	}}
-	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google services: drive,gmail,calendar (incremental consent)")
+	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive")
 	connect.Flags().StringVar(&reconnect, "reconnect", "", "existing connection ID to upgrade or reconnect")
 	connect.Flags().BoolVar(&noBrowser, "no-browser", false, "print the authorization URL instead of opening a browser")
 	connect.Flags().BoolVar(&noWait, "no-wait", false, "return the URL and flow ID without waiting")
@@ -400,6 +412,7 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 		action.Flags().DurationVar(&every, "every", 15*time.Minute, "content sync interval")
 		action.Flags().DurationVar(&permissionTTL, "permission-ttl", 15*time.Minute, "maximum age of source access checks, independent of --every (1m..24h)")
 		action.Flags().BoolVar(&shared, "shared", false, "share with all readers authorized for the destination table (default: only you)")
+		action.AddCommand(newMicrosoftSourceCommand(stateFor, previewOnly))
 		command.AddCommand(action)
 	}
 	return command

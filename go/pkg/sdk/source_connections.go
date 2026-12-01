@@ -13,6 +13,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/antflydb/antfly-cloud/go/pkg/sdk/oapi"
 	"github.com/google/uuid"
 )
 
@@ -63,6 +64,7 @@ type SourceJob struct {
 	SourceConfig map[string]any `json:"source_config"`
 }
 type CreateSourceRequest struct {
+	IdempotencyKey  string         `json:"-"` // Optional Microsoft source save UUID; preserve it with the exact request.
 	Name            string         `json:"name"`
 	ProviderAuthID  string         `json:"provider_auth_id"`
 	TargetTable     string         `json:"target_table"`
@@ -88,6 +90,16 @@ func sourceID(id string) error {
 	return nil
 }
 func (c *Client) sourceDo(ctx context.Context, method, path string, body, out any) error {
+	return c.sourceDoWithCreationKey(ctx, method, path, body, out, "")
+}
+func (c *Client) sourceDoWithCreationKey(ctx context.Context, method, path string, body, out any, key string) error {
+	if key != "" {
+		parsed, err := uuid.Parse(key)
+		if err != nil || parsed.String() != key {
+			return fmt.Errorf("invalid source save key")
+		}
+	}
+
 	var reader io.Reader
 	if body != nil {
 		encoded, err := json.Marshal(body)
@@ -109,6 +121,9 @@ func (c *Client) sourceDo(ctx context.Context, method, path string, body, out an
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("User-Agent", UserAgent)
+	if key != "" {
+		req.Header.Set("Idempotency-Key", key)
+	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -185,7 +200,7 @@ func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, pro
 		return SourceInstallation{}, err
 	}
 	switch provider {
-	case "google_workspace", "slack", "discord":
+	case "google_workspace", "slack", "discord", "microsoft_365":
 	default:
 		return SourceInstallation{}, fmt.Errorf("unsupported source provider")
 	}
@@ -257,7 +272,7 @@ func (c *Client) CreateSource(ctx context.Context, org, instance string, input C
 	}
 	input.Mode = "source"
 	var result SourceJob
-	err = c.sourceDo(ctx, "POST", base+"/import-jobs", input, &result)
+	err = c.sourceDoWithCreationKey(ctx, "POST", base+"/import-jobs", input, &result, input.IdempotencyKey)
 	return result, err
 }
 func (c *Client) SourceJobs(ctx context.Context, org, instance string) ([]SourceJob, error) {
@@ -357,7 +372,7 @@ func (c *Client) ValidateSourceInstallationURL(raw, provider, flow string) error
 	if _, err := hex.DecodeString(flow); err != nil || len(flow) != 64 {
 		return fmt.Errorf("invalid installation flow")
 	}
-	if provider != "google_workspace" && provider != "slack" && provider != "discord" {
+	if provider != "google_workspace" && provider != "slack" && provider != "discord" && provider != "microsoft_365" {
 		return fmt.Errorf("invalid installation provider")
 	}
 	target, err := url.Parse(raw)
@@ -374,4 +389,28 @@ func (c *Client) ValidateSourceInstallationURL(raw, provider, flow string) error
 		return fmt.Errorf("unexpected installation URL; expected Antfly management origin")
 	}
 	return nil
+}
+
+// MicrosoftSourceRequest chooses one resolution mode. Provider authorization
+// and canonical ID validation remain on the server.
+type MicrosoftSourceRequest struct {
+	URL         string `json:"url,omitempty"`
+	OwnOneDrive bool   `json:"own_onedrive,omitempty"`
+}
+type MicrosoftSourceResolution = oapi.MicrosoftSourceResolution
+
+func (c *Client) ResolveMicrosoftSource(ctx context.Context, org, instance, id string, input MicrosoftSourceRequest) (MicrosoftSourceResolution, error) {
+	base, err := sourceInstancePath(org, instance)
+	if err != nil {
+		return MicrosoftSourceResolution{}, err
+	}
+	if err = sourceID(id); err != nil {
+		return MicrosoftSourceResolution{}, err
+	}
+	if (input.URL == "" && !input.OwnOneDrive) || (input.URL != "" && input.OwnOneDrive) {
+		return MicrosoftSourceResolution{}, fmt.Errorf("choose a SharePoint link or own OneDrive")
+	}
+	var result MicrosoftSourceResolution
+	err = c.sourceDo(ctx, http.MethodPost, base+"/provider-auths/"+url.PathEscape(id)+"/resolve-microsoft-source", input, &result)
+	return result, err
 }

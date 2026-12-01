@@ -493,6 +493,186 @@ func (e MembershipStatus) Valid() bool {
 	}
 }
 
+// Defines values for MicrosoftAdminRequestStatus.
+const (
+	MicrosoftAdminRequestStatusAccessReady    MicrosoftAdminRequestStatus = "access_ready"
+	MicrosoftAdminRequestStatusCancelled      MicrosoftAdminRequestStatus = "cancelled"
+	MicrosoftAdminRequestStatusExpired        MicrosoftAdminRequestStatus = "expired"
+	MicrosoftAdminRequestStatusPending        MicrosoftAdminRequestStatus = "pending"
+	MicrosoftAdminRequestStatusReturnReceived MicrosoftAdminRequestStatus = "return_received"
+)
+
+// Valid indicates whether the value is a known member of the MicrosoftAdminRequestStatus enum.
+func (e MicrosoftAdminRequestStatus) Valid() bool {
+	switch e {
+	case MicrosoftAdminRequestStatusAccessReady:
+		return true
+	case MicrosoftAdminRequestStatusCancelled:
+		return true
+	case MicrosoftAdminRequestStatusExpired:
+		return true
+	case MicrosoftAdminRequestStatusPending:
+		return true
+	case MicrosoftAdminRequestStatusReturnReceived:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MicrosoftCoverageFileReason.
+const (
+	MicrosoftCoverageFileReasonFormatNotSupported MicrosoftCoverageFileReason = "format_not_supported"
+	MicrosoftCoverageFileReasonProtected          MicrosoftCoverageFileReason = "protected"
+	MicrosoftCoverageFileReasonTooLarge           MicrosoftCoverageFileReason = "too_large"
+	MicrosoftCoverageFileReasonUnreadable         MicrosoftCoverageFileReason = "unreadable"
+)
+
+// Valid indicates whether the value is a known member of the MicrosoftCoverageFileReason enum.
+func (e MicrosoftCoverageFileReason) Valid() bool {
+	switch e {
+	case MicrosoftCoverageFileReasonFormatNotSupported:
+		return true
+	case MicrosoftCoverageFileReasonProtected:
+		return true
+	case MicrosoftCoverageFileReasonTooLarge:
+		return true
+	case MicrosoftCoverageFileReasonUnreadable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MicrosoftPendingAdminRequestStatus.
+const (
+	MicrosoftPendingAdminRequestStatusPending        MicrosoftPendingAdminRequestStatus = "pending"
+	MicrosoftPendingAdminRequestStatusReturnReceived MicrosoftPendingAdminRequestStatus = "return_received"
+)
+
+// Valid indicates whether the value is a known member of the MicrosoftPendingAdminRequestStatus enum.
+func (e MicrosoftPendingAdminRequestStatus) Valid() bool {
+	switch e {
+	case MicrosoftPendingAdminRequestStatusPending:
+		return true
+	case MicrosoftPendingAdminRequestStatusReturnReceived:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MicrosoftSourceSelectionResource.
+const (
+	MicrosoftSourceSelectionResourceDrive MicrosoftSourceSelectionResource = "drive"
+)
+
+// Valid indicates whether the value is a known member of the MicrosoftSourceSelectionResource enum.
+func (e MicrosoftSourceSelectionResource) Valid() bool {
+	switch e {
+	case MicrosoftSourceSelectionResourceDrive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MicrosoftSourceStatusIncidentCause.
+const (
+	MicrosoftSourceStatusIncidentCauseConsentRequired   MicrosoftSourceStatusIncidentCause = "consent_required"
+	MicrosoftSourceStatusIncidentCausePolicyBlocked     MicrosoftSourceStatusIncidentCause = "policy_blocked"
+	MicrosoftSourceStatusIncidentCauseReconnectRequired MicrosoftSourceStatusIncidentCause = "reconnect_required"
+)
+
+// Valid indicates whether the value is a known member of the MicrosoftSourceStatusIncidentCause enum.
+func (e MicrosoftSourceStatusIncidentCause) Valid() bool {
+	switch e {
+	case MicrosoftSourceStatusIncidentCauseConsentRequired:
+		return true
+	case MicrosoftSourceStatusIncidentCausePolicyBlocked:
+		return true
+	case MicrosoftSourceStatusIncidentCauseReconnectRequired:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MicrosoftSourceStatusReason.
+const (
+	MicrosoftSourceStatusReasonAccessCheckFailed         MicrosoftSourceStatusReason = "access_check_failed"
+	MicrosoftSourceStatusReasonAccessCheckRequired       MicrosoftSourceStatusReason = "access_check_required"
+	MicrosoftSourceStatusReasonAccessChecksExpired       MicrosoftSourceStatusReason = "access_checks_expired"
+	MicrosoftSourceStatusReasonConnectionNeedsAccess     MicrosoftSourceStatusReason = "connection_needs_access"
+	MicrosoftSourceStatusReasonCurrentPublication        MicrosoftSourceStatusReason = "current_publication"
+	MicrosoftSourceStatusReasonInitialSync               MicrosoftSourceStatusReason = "initial_sync"
+	MicrosoftSourceStatusReasonInitialSyncNeedsAttention MicrosoftSourceStatusReason = "initial_sync_needs_attention"
+	MicrosoftSourceStatusReasonPaused                    MicrosoftSourceStatusReason = "paused"
+	MicrosoftSourceStatusReasonProtectedCopyDetected     MicrosoftSourceStatusReason = "protected_copy_detected"
+	MicrosoftSourceStatusReasonPublicationUnavailable    MicrosoftSourceStatusReason = "publication_unavailable"
+	MicrosoftSourceStatusReasonRemovedFromSearch         MicrosoftSourceStatusReason = "removed_from_search"
+	MicrosoftSourceStatusReasonRootNotFound              MicrosoftSourceStatusReason = "root_not_found"
+	MicrosoftSourceStatusReasonSyncNeedsAttention        MicrosoftSourceStatusReason = "sync_needs_attention"
+)
+
+// Valid indicates whether the value is a known member of the MicrosoftSourceStatusReason enum.
+func (e MicrosoftSourceStatusReason) Valid() bool {
+	switch e {
+	case MicrosoftSourceStatusReasonAccessCheckFailed:
+		return true
+	case MicrosoftSourceStatusReasonAccessCheckRequired:
+		return true
+	case MicrosoftSourceStatusReasonAccessChecksExpired:
+		return true
+	case MicrosoftSourceStatusReasonConnectionNeedsAccess:
+		return true
+	case MicrosoftSourceStatusReasonCurrentPublication:
+		return true
+	case MicrosoftSourceStatusReasonInitialSync:
+		return true
+	case MicrosoftSourceStatusReasonInitialSyncNeedsAttention:
+		return true
+	case MicrosoftSourceStatusReasonPaused:
+		return true
+	case MicrosoftSourceStatusReasonProtectedCopyDetected:
+		return true
+	case MicrosoftSourceStatusReasonPublicationUnavailable:
+		return true
+	case MicrosoftSourceStatusReasonRemovedFromSearch:
+		return true
+	case MicrosoftSourceStatusReasonRootNotFound:
+		return true
+	case MicrosoftSourceStatusReasonSyncNeedsAttention:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MicrosoftSourceStatusState.
+const (
+	MicrosoftSourceStatusStateNotSearchable         MicrosoftSourceStatusState = "not_searchable"
+	MicrosoftSourceStatusStateSearchable            MicrosoftSourceStatusState = "searchable"
+	MicrosoftSourceStatusStateSearchableNotUpdating MicrosoftSourceStatusState = "searchable_not_updating"
+	MicrosoftSourceStatusStateSettingUp             MicrosoftSourceStatusState = "setting_up"
+)
+
+// Valid indicates whether the value is a known member of the MicrosoftSourceStatusState enum.
+func (e MicrosoftSourceStatusState) Valid() bool {
+	switch e {
+	case MicrosoftSourceStatusStateNotSearchable:
+		return true
+	case MicrosoftSourceStatusStateSearchable:
+		return true
+	case MicrosoftSourceStatusStateSearchableNotUpdating:
+		return true
+	case MicrosoftSourceStatusStateSettingUp:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for NodeConfigSharedInferenceMode.
 const (
 	NodeConfigSharedInferenceModeDisabled NodeConfigSharedInferenceMode = "disabled"
@@ -580,6 +760,27 @@ func (e SourceInstallationStatusStatus) Valid() bool {
 	}
 }
 
+// Defines values for SourceSelectionPublication.
+const (
+	SourceSelectionPublicationMedia  SourceSelectionPublication = "media"
+	SourceSelectionPublicationNative SourceSelectionPublication = "native"
+	SourceSelectionPublicationText   SourceSelectionPublication = "text"
+)
+
+// Valid indicates whether the value is a known member of the SourceSelectionPublication enum.
+func (e SourceSelectionPublication) Valid() bool {
+	switch e {
+	case SourceSelectionPublicationMedia:
+		return true
+	case SourceSelectionPublicationNative:
+		return true
+	case SourceSelectionPublicationText:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SourceSelectionResource.
 const (
 	SourceSelectionResourceCalendar SourceSelectionResource = "calendar"
@@ -661,10 +862,101 @@ func (e UserStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetMicrosoftSourceCoverageParamsReason.
+const (
+	GetMicrosoftSourceCoverageParamsReasonFormatNotSupported GetMicrosoftSourceCoverageParamsReason = "format_not_supported"
+	GetMicrosoftSourceCoverageParamsReasonProtected          GetMicrosoftSourceCoverageParamsReason = "protected"
+	GetMicrosoftSourceCoverageParamsReasonTooLarge           GetMicrosoftSourceCoverageParamsReason = "too_large"
+	GetMicrosoftSourceCoverageParamsReasonUnreadable         GetMicrosoftSourceCoverageParamsReason = "unreadable"
+)
+
+// Valid indicates whether the value is a known member of the GetMicrosoftSourceCoverageParamsReason enum.
+func (e GetMicrosoftSourceCoverageParamsReason) Valid() bool {
+	switch e {
+	case GetMicrosoftSourceCoverageParamsReasonFormatNotSupported:
+		return true
+	case GetMicrosoftSourceCoverageParamsReasonProtected:
+		return true
+	case GetMicrosoftSourceCoverageParamsReasonTooLarge:
+		return true
+	case GetMicrosoftSourceCoverageParamsReasonUnreadable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMicrosoftSourceCoverageParamsFormat.
+const (
+	GetMicrosoftSourceCoverageParamsFormatCsv  GetMicrosoftSourceCoverageParamsFormat = "csv"
+	GetMicrosoftSourceCoverageParamsFormatJson GetMicrosoftSourceCoverageParamsFormat = "json"
+)
+
+// Valid indicates whether the value is a known member of the GetMicrosoftSourceCoverageParamsFormat enum.
+func (e GetMicrosoftSourceCoverageParamsFormat) Valid() bool {
+	switch e {
+	case GetMicrosoftSourceCoverageParamsFormatCsv:
+		return true
+	case GetMicrosoftSourceCoverageParamsFormatJson:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMicrosoftSourceCoverageParamsView.
+const (
+	GetMicrosoftSourceCoverageParamsViewAccepted GetMicrosoftSourceCoverageParamsView = "accepted"
+	GetMicrosoftSourceCoverageParamsViewAttempt  GetMicrosoftSourceCoverageParamsView = "attempt"
+)
+
+// Valid indicates whether the value is a known member of the GetMicrosoftSourceCoverageParamsView enum.
+func (e GetMicrosoftSourceCoverageParamsView) Valid() bool {
+	switch e {
+	case GetMicrosoftSourceCoverageParamsViewAccepted:
+		return true
+	case GetMicrosoftSourceCoverageParamsViewAttempt:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ResolveMicrosoftSourceJSONBody0OwnOnedrive.
+const (
+	ResolveMicrosoftSourceJSONBody0OwnOnedriveFalse ResolveMicrosoftSourceJSONBody0OwnOnedrive = false
+)
+
+// Valid indicates whether the value is a known member of the ResolveMicrosoftSourceJSONBody0OwnOnedrive enum.
+func (e ResolveMicrosoftSourceJSONBody0OwnOnedrive) Valid() bool {
+	switch e {
+	case ResolveMicrosoftSourceJSONBody0OwnOnedriveFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ResolveMicrosoftSourceJSONBody1OwnOnedrive.
+const (
+	ResolveMicrosoftSourceJSONBody1OwnOnedriveTrue ResolveMicrosoftSourceJSONBody1OwnOnedrive = true
+)
+
+// Valid indicates whether the value is a known member of the ResolveMicrosoftSourceJSONBody1OwnOnedrive enum.
+func (e ResolveMicrosoftSourceJSONBody1OwnOnedrive) Valid() bool {
+	switch e {
+	case ResolveMicrosoftSourceJSONBody1OwnOnedriveTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StartSourceInstallationParamsProvider.
 const (
 	StartSourceInstallationParamsProviderDiscord         StartSourceInstallationParamsProvider = "discord"
 	StartSourceInstallationParamsProviderGoogleWorkspace StartSourceInstallationParamsProvider = "google_workspace"
+	StartSourceInstallationParamsProviderMicrosoft365    StartSourceInstallationParamsProvider = "microsoft_365"
 	StartSourceInstallationParamsProviderSlack           StartSourceInstallationParamsProvider = "slack"
 )
 
@@ -675,6 +967,8 @@ func (e StartSourceInstallationParamsProvider) Valid() bool {
 		return true
 	case StartSourceInstallationParamsProviderGoogleWorkspace:
 		return true
+	case StartSourceInstallationParamsProviderMicrosoft365:
+		return true
 	case StartSourceInstallationParamsProviderSlack:
 		return true
 	default:
@@ -684,9 +978,11 @@ func (e StartSourceInstallationParamsProvider) Valid() bool {
 
 // Defines values for StartSourceInstallationJSONBodyServices.
 const (
-	StartSourceInstallationJSONBodyServicesCalendar StartSourceInstallationJSONBodyServices = "calendar"
-	StartSourceInstallationJSONBodyServicesDrive    StartSourceInstallationJSONBodyServices = "drive"
-	StartSourceInstallationJSONBodyServicesGmail    StartSourceInstallationJSONBodyServices = "gmail"
+	StartSourceInstallationJSONBodyServicesCalendar   StartSourceInstallationJSONBodyServices = "calendar"
+	StartSourceInstallationJSONBodyServicesDrive      StartSourceInstallationJSONBodyServices = "drive"
+	StartSourceInstallationJSONBodyServicesGmail      StartSourceInstallationJSONBodyServices = "gmail"
+	StartSourceInstallationJSONBodyServicesOnedrive   StartSourceInstallationJSONBodyServices = "onedrive"
+	StartSourceInstallationJSONBodyServicesSharepoint StartSourceInstallationJSONBodyServices = "sharepoint"
 )
 
 // Valid indicates whether the value is a known member of the StartSourceInstallationJSONBodyServices enum.
@@ -698,6 +994,10 @@ func (e StartSourceInstallationJSONBodyServices) Valid() bool {
 		return true
 	case StartSourceInstallationJSONBodyServicesGmail:
 		return true
+	case StartSourceInstallationJSONBodyServicesOnedrive:
+		return true
+	case StartSourceInstallationJSONBodyServicesSharepoint:
+		return true
 	default:
 		return false
 	}
@@ -707,6 +1007,7 @@ func (e StartSourceInstallationJSONBodyServices) Valid() bool {
 const (
 	GetSourceInstallationStatusParamsProviderDiscord         GetSourceInstallationStatusParamsProvider = "discord"
 	GetSourceInstallationStatusParamsProviderGoogleWorkspace GetSourceInstallationStatusParamsProvider = "google_workspace"
+	GetSourceInstallationStatusParamsProviderMicrosoft365    GetSourceInstallationStatusParamsProvider = "microsoft_365"
 	GetSourceInstallationStatusParamsProviderSlack           GetSourceInstallationStatusParamsProvider = "slack"
 )
 
@@ -716,6 +1017,8 @@ func (e GetSourceInstallationStatusParamsProvider) Valid() bool {
 	case GetSourceInstallationStatusParamsProviderDiscord:
 		return true
 	case GetSourceInstallationStatusParamsProviderGoogleWorkspace:
+		return true
+	case GetSourceInstallationStatusParamsProviderMicrosoft365:
 		return true
 	case GetSourceInstallationStatusParamsProviderSlack:
 		return true
@@ -728,6 +1031,7 @@ func (e GetSourceInstallationStatusParamsProvider) Valid() bool {
 const (
 	AuthorizeSourceInstallationParamsProviderDiscord         AuthorizeSourceInstallationParamsProvider = "discord"
 	AuthorizeSourceInstallationParamsProviderGoogleWorkspace AuthorizeSourceInstallationParamsProvider = "google_workspace"
+	AuthorizeSourceInstallationParamsProviderMicrosoft365    AuthorizeSourceInstallationParamsProvider = "microsoft_365"
 	AuthorizeSourceInstallationParamsProviderSlack           AuthorizeSourceInstallationParamsProvider = "slack"
 )
 
@@ -737,6 +1041,8 @@ func (e AuthorizeSourceInstallationParamsProvider) Valid() bool {
 	case AuthorizeSourceInstallationParamsProviderDiscord:
 		return true
 	case AuthorizeSourceInstallationParamsProviderGoogleWorkspace:
+		return true
+	case AuthorizeSourceInstallationParamsProviderMicrosoft365:
 		return true
 	case AuthorizeSourceInstallationParamsProviderSlack:
 		return true
@@ -1174,6 +1480,9 @@ type CloudHotStandbyPhase string
 
 // CloudInstance defines model for CloudInstance.
 type CloudInstance struct {
+	// AllowedActions Current caller's effective instance actions, returned by the instance detail endpoint. These UI hints never replace authorization of individual requests; table actions still require access to the target table.
+	AllowedActions []string `json:"allowed_actions,omitempty,omitzero"`
+
 	// CreatedAt ISO 8601 timestamp
 	//
 	// Example: 2025-10-02T15:30:00Z
@@ -1235,8 +1544,8 @@ type CloudInstance struct {
 	// Example: us-central1
 	Region string `json:"region"`
 
-	// SharedInferenceEnabled Whether this instance may use Antfly shared inference.
-	SharedInferenceEnabled bool `json:"shared_inference_enabled,omitempty,omitzero"`
+	// SharedInferenceEnabled Effective shared inference setting. Managed databases default to true. Explicitly disabled databases and isolated shared-search copies report false.
+	SharedInferenceEnabled bool `json:"shared_inference_enabled"`
 
 	// Slug URL-safe identifier (immutable)
 	//
@@ -1461,6 +1770,9 @@ type ConnectionDetails struct {
 	//
 	// Example: https://platform.antfly.io/cloud/instances/abc123-def456
 	DashboardUrl string `json:"dashboard_url"`
+
+	// PgwireUrl TLS PostgreSQL URL when pgwire is available. Use an instance Cloud API key as the password. Sessions reconnect after four minutes; hot standby and Lite do not expose pgwire.
+	PgwireUrl string `json:"pgwire_url,omitempty,omitzero"`
 
 	// ProxyUrl Colony proxy URL for accessing this instance
 	//
@@ -1746,6 +2058,144 @@ type LiteUploadSession struct {
 // MembershipStatus Membership status
 type MembershipStatus string
 
+// MicrosoftAdminNotice Historical verified-sign-in notice; not continuing access authority.
+type MicrosoftAdminNotice struct {
+	CreatedAt time.Time          `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+	RequestId openapi_types.UUID `json:"request_id"`
+}
+
+// MicrosoftAdminRequest Requester-scoped approval request. return_received is advisory; access_ready records a verified sign-in and is not a live data-access grant.
+type MicrosoftAdminRequest struct {
+	ExpiresAt     time.Time                   `json:"expires_at"`
+	Id            openapi_types.UUID          `json:"id"`
+	RequesterName string                      `json:"requester_name"`
+	ShareUrl      string                      `json:"share_url"`
+	Status        MicrosoftAdminRequestStatus `json:"status"`
+}
+
+// MicrosoftAdminRequestStatus defines model for MicrosoftAdminRequest.Status.
+type MicrosoftAdminRequestStatus string
+
+// MicrosoftCoverage Coverage of the accepted generation. Published identifies the retained generation and does not prove current searchability. Contains safe manager-facing provenance only.
+type MicrosoftCoverage struct {
+	CheckedAt        time.Time               `json:"checked_at"`
+	Complete         bool                    `json:"complete"`
+	EligibleFiles    int                     `json:"eligible_files"`
+	FailureRate      float32                 `json:"failure_rate"`
+	Files            []MicrosoftCoverageFile `json:"files"`
+	IncludedFiles    int                     `json:"included_files"`
+	NewFailures      int                     `json:"new_failures"`
+	NotIncludedFiles int                     `json:"not_included_files"`
+	Published        bool                    `json:"published"`
+	SourceId         openapi_types.UUID      `json:"source_id"`
+}
+
+// MicrosoftCoverageFile defines model for MicrosoftCoverageFile.
+type MicrosoftCoverageFile struct {
+	Attempts             int                         `json:"attempts"`
+	Id                   string                      `json:"id"`
+	Path                 string                      `json:"path"`
+	Reason               MicrosoftCoverageFileReason `json:"reason"`
+	RetainedPreviousCopy bool                        `json:"retained_previous_copy"`
+	RetryAt              string                      `json:"retry_at"`
+	Title                string                      `json:"title"`
+	Url                  string                      `json:"url"`
+}
+
+// MicrosoftCoverageFileReason defines model for MicrosoftCoverageFile.Reason.
+type MicrosoftCoverageFileReason string
+
+// MicrosoftPendingAdminRequest defines model for MicrosoftPendingAdminRequest.
+type MicrosoftPendingAdminRequest struct {
+	ExpiresAt  time.Time                          `json:"expires_at"`
+	Id         openapi_types.UUID                 `json:"id"`
+	RequestKey openapi_types.UUID                 `json:"request_key"`
+	Status     MicrosoftPendingAdminRequestStatus `json:"status"`
+}
+
+// MicrosoftPendingAdminRequestStatus defines model for MicrosoftPendingAdminRequest.Status.
+type MicrosoftPendingAdminRequestStatus string
+
+// MicrosoftPreviewSummary defines model for MicrosoftPreviewSummary.
+type MicrosoftPreviewSummary struct {
+	CountIsLowerBound  bool           `json:"count_is_lower_bound"`
+	ObservedFiles      int            `json:"observed_files"`
+	OmittedLargeFiles  int            `json:"omitted_large_files"`
+	ProtectedSamples   int            `json:"protected_samples"`
+	UnreadableSamples  int            `json:"unreadable_samples"`
+	UnsupportedFormats map[string]int `json:"unsupported_formats"`
+}
+
+// MicrosoftSourceResolution defines model for MicrosoftSourceResolution.
+type MicrosoftSourceResolution struct {
+	Config struct {
+		DriveId      string `json:"drive_id,omitempty,omitzero"`
+		FolderItemId string `json:"folder_item_id,omitempty,omitzero"`
+		Resource     string `json:"resource"`
+		SiteId       string `json:"site_id,omitempty,omitzero"`
+		SourceUrl    string `json:"source_url,omitempty,omitzero"`
+	} `json:"config"`
+	Libraries []struct {
+		DriveType string `json:"driveType"`
+		Id        string `json:"id"`
+		Name      string `json:"name"`
+		WebUrl    string `json:"webUrl"`
+	} `json:"libraries,omitempty,omitzero"`
+	Name         string `json:"name"`
+	NeedsLibrary bool   `json:"needs_library,omitempty,omitzero"`
+}
+
+// MicrosoftSourceSelection defines model for MicrosoftSourceSelection.
+type MicrosoftSourceSelection struct {
+	DriveId      string                           `json:"drive_id"`
+	FolderItemId string                           `json:"folder_item_id"`
+	Resource     MicrosoftSourceSelectionResource `json:"resource"`
+	SiteId       string                           `json:"site_id,omitempty,omitzero"`
+
+	// SourceUrl Optional canonical Microsoft browser provenance from the resolver.
+	SourceUrl string `json:"source_url,omitempty,omitzero"`
+}
+
+// MicrosoftSourceSelectionResource defines model for MicrosoftSourceSelection.Resource.
+type MicrosoftSourceSelectionResource string
+
+// MicrosoftSourceStatus Observed user status derived from accepted publication evidence separately from the latest attempt. Optional counts are recorded measurements, not estimates.
+type MicrosoftSourceStatus struct {
+	// AccessExpiredAt Persisted access lease expiry when expired. Omitted when no reliable timestamp is recorded.
+	AccessExpiredAt time.Time `json:"access_expired_at,omitempty,omitzero"`
+
+	// AccessValidUntil Earliest accepted root/file/catalog access lease deadline, present only for a currently verified searchable publication. Search is withdrawn if verification is not renewed; permission or policy changes can withdraw it earlier.
+	AccessValidUntil time.Time `json:"access_valid_until,omitempty,omitzero"`
+
+	// ConnectionOwner Recorded connection owner display name when the user is active. No email address is returned.
+	ConnectionOwner string `json:"connection_owner,omitempty,omitzero"`
+
+	// IncidentCause Current incident classification for this exact source and credential generation. Omitted for recovered, stale or out-of-scope evidence. Does not imply tenant-wide failure.
+	IncidentCause MicrosoftSourceStatusIncidentCause `json:"incident_cause,omitempty,omitzero"`
+	ObservedAt    time.Time                          `json:"observed_at"`
+
+	// Partial The searchable publication contains an additive subset while full acquisition remains incomplete.
+	Partial bool                        `json:"partial,omitempty,omitzero"`
+	Reason  MicrosoftSourceStatusReason `json:"reason"`
+
+	// RootNotFoundSince First selected-root 404 in the current qualified series: at least three observations spanning two hours, with no gap over six hours. Omitted for a single 404, stale or different-authority evidence. Diagnostic only; never deletion authority.
+	RootNotFoundSince time.Time                  `json:"root_not_found_since,omitempty,omitzero"`
+	SearchableFiles   int                        `json:"searchable_files,omitempty,omitzero"`
+	State             MicrosoftSourceStatusState `json:"state"`
+	Syncing           bool                       `json:"syncing"`
+	UpdatedAt         time.Time                  `json:"updated_at,omitempty,omitzero"`
+}
+
+// MicrosoftSourceStatusIncidentCause Current incident classification for this exact source and credential generation. Omitted for recovered, stale or out-of-scope evidence. Does not imply tenant-wide failure.
+type MicrosoftSourceStatusIncidentCause string
+
+// MicrosoftSourceStatusReason defines model for MicrosoftSourceStatus.Reason.
+type MicrosoftSourceStatusReason string
+
+// MicrosoftSourceStatusState defines model for MicrosoftSourceStatus.State.
+type MicrosoftSourceStatusState string
+
 // NodeConfig Cluster node configuration. Split metadata/data node counts apply only to replicated mode; single mode is normalized to one Antfly node.
 type NodeConfig struct {
 	// Accelerator GPU/TPU accelerator configuration (reserved for future use)
@@ -1783,8 +2233,11 @@ type NodeConfig struct {
 	// LiteImportOperationId Server-bound import operation that must finish before the database starts serving.
 	LiteImportOperationId string `json:"lite_import_operation_id,omitempty,omitzero"`
 
-	// LiteRuntimeImage Server-admitted immutable runtime image for an isolated Lite evaluation. Never supplied through capacity updates.
+	// LiteRuntimeImage Digest-pinned Antfly runtime selected by the server for Lite.
 	LiteRuntimeImage string `json:"lite_runtime_image,omitempty,omitzero"`
+
+	// LiteTransferAgentImage Digest-pinned transfer agent installed by the operator for portable Lite snapshots.
+	LiteTransferAgentImage string `json:"lite_transfer_agent_image,omitempty,omitzero"`
 
 	// Memory Memory request per node (e.g., "4Gi", "8Gi")
 	//
@@ -1802,8 +2255,11 @@ type NodeConfig struct {
 	// ReplicationFactor Raft replication factor
 	ReplicationFactor int `json:"replication_factor,omitempty,omitzero"`
 
-	// SharedInferenceMode Desired Antfly shared inference state. Omitted defaults to enabled for existing instances.
+	// SharedInferenceMode Desired Antfly shared inference state. Managed Lite and standard databases default to enabled. Isolated shared-search copies use local inference.
 	SharedInferenceMode NodeConfigSharedInferenceMode `json:"shared_inference_mode,omitempty,omitzero"`
+
+	// SharedSearchImage Colony supervisor init image pinned at shared search creation. The primary container uses the qualified stock Antfly release.
+	SharedSearchImage string `json:"shared_search_image,omitempty,omitzero"`
 
 	// Storage Deprecated: use data_storage instead. Persistent storage per data node.
 	//
@@ -1812,7 +2268,7 @@ type NodeConfig struct {
 	Storage string `json:"storage,omitempty,omitzero"`
 }
 
-// NodeConfigSharedInferenceMode Desired Antfly shared inference state. Omitted defaults to enabled for existing instances.
+// NodeConfigSharedInferenceMode Desired Antfly shared inference state. Managed Lite and standard databases default to enabled. Isolated shared-search copies use local inference.
 type NodeConfigSharedInferenceMode string
 
 // NodeConfigUpdate Node configuration changes for scaling. Split metadata/data node counts apply only to replicated mode; single mode is normalized to one Antfly node.
@@ -1860,6 +2316,9 @@ type Organization struct {
 	//
 	// Example: 2025-10-02T15:30:00Z
 	CreatedAt Timestamp `json:"created_at"`
+
+	// CurrentUserRole Current active membership role, returned by the organization detail endpoint for authenticated human callers. Omitted for machine principals and other organization representations.
+	CurrentUserRole OrganizationRole `json:"current_user_role,omitempty,omitzero"`
 
 	// Id RFC 4122 UUID identifier
 	//
@@ -2017,6 +2476,7 @@ type SourceContentPreview struct {
 		Text     string                 `json:"text"`
 		Uri      string                 `json:"uri"`
 	} `json:"data"`
+	MicrosoftSummary MicrosoftPreviewSummary `json:"microsoft_summary,omitempty,omitzero"`
 }
 
 // SourceInstallation defines model for SourceInstallation.
@@ -2052,24 +2512,44 @@ type SourceResourcePage struct {
 
 // SourceSelection defines model for SourceSelection.
 type SourceSelection struct {
-	Attachments    bool     `json:"attachments,omitempty,omitzero"`
-	CalendarIds    []string `json:"calendar_ids,omitempty,omitzero"`
-	ChannelIds     []string `json:"channel_ids,omitempty,omitzero"`
-	FolderId       string   `json:"folder_id,omitempty,omitzero"`
+	Attachments bool     `json:"attachments,omitempty,omitzero"`
+	CalendarIds []string `json:"calendar_ids,omitempty,omitzero"`
+	ChannelIds  []string `json:"channel_ids,omitempty,omitzero"`
+
+	// DriveId Pinned Microsoft 365 drive ID from source resolution. Microsoft selections require drive_id and folder_item_id.
+	DriveId  string `json:"drive_id,omitempty,omitzero"`
+	FolderId string `json:"folder_id,omitempty,omitzero"`
+
+	// FolderItemId Pinned Microsoft 365 root/folder item ID from source resolution; do not use the Google folder_id field.
+	FolderItemId   string   `json:"folder_item_id,omitempty,omitzero"`
 	GuildId        string   `json:"guild_id,omitempty,omitzero"`
 	IncludeThreads bool     `json:"include_threads,omitempty,omitzero"`
 	LabelIds       []string `json:"label_ids,omitempty,omitzero"`
 
-	// PermissionTtlSeconds Maximum age of successful provider access checks. Refreshed independently of the content sync schedule; expired leases stop search.
+	// PermissionTtlSeconds Maximum age of successful provider access checks. Refreshed independently of the content sync schedule; expired leases stop search. Microsoft 365 defaults to 3600 seconds and rejects values above 3600; other providers default to 900.
 	PermissionTtlSeconds int `json:"permission_ttl_seconds,omitempty,omitzero"`
-	Permissions          struct {
+
+	// Permissions Microsoft 365 requires a private audience of active organization users/groups; public and API-key readers are unsupported.
+	Permissions struct {
 		Public  bool     `json:"public"`
 		Readers []string `json:"readers"`
 	} `json:"permissions,omitempty,omitzero"`
-	Resource      SourceSelectionResource `json:"resource,omitempty,omitzero"`
-	SharedDriveId string                  `json:"shared_drive_id,omitempty,omitzero"`
-	TeamId        string                  `json:"team_id,omitempty,omitzero"`
+
+	// Publication Microsoft 365 supports text publication only. Other providers may support native or media publication.
+	Publication   SourceSelectionPublication `json:"publication,omitempty,omitzero"`
+	Resource      SourceSelectionResource    `json:"resource,omitempty,omitzero"`
+	SharedDriveId string                     `json:"shared_drive_id,omitempty,omitzero"`
+
+	// SiteId Pinned Microsoft 365 site ID from source resolution; omitted for the connected user's own OneDrive.
+	SiteId string `json:"site_id,omitempty,omitzero"`
+
+	// SourceUrl Canonical Microsoft content link for display. Pinned provider IDs remain authoritative.
+	SourceUrl string `json:"source_url,omitempty,omitzero"`
+	TeamId    string `json:"team_id,omitempty,omitzero"`
 }
+
+// SourceSelectionPublication Microsoft 365 supports text publication only. Other providers may support native or media publication.
+type SourceSelectionPublication string
 
 // SourceSelectionResource defines model for SourceSelection.Resource.
 type SourceSelectionResource string
@@ -2328,10 +2808,84 @@ type ListCloudInstanceEventsParams struct {
 	Limit Limit `form:"limit,omitempty" json:"limit,omitempty,omitzero"`
 }
 
+// CreateConnectedSourceParams defines parameters for CreateConnectedSource.
+type CreateConnectedSourceParams struct {
+	// IdempotencyKey Optional canonical UUID for Microsoft source saves. Reuse the same key and request body to recover the same source after a lost response. Bound to the signed-in user and instance; changed input/declarations conflict and removed sources are not recreated. Other providers do not support this header.
+	IdempotencyKey openapi_types.UUID `json:"Idempotency-Key,omitempty,omitzero"`
+}
+
+// GetMicrosoftSourceCoverageParams defines parameters for GetMicrosoftSourceCoverage.
+type GetMicrosoftSourceCoverageParams struct {
+	Reason GetMicrosoftSourceCoverageParamsReason `form:"reason,omitempty" json:"reason,omitempty,omitzero"`
+	Format GetMicrosoftSourceCoverageParamsFormat `form:"format,omitempty" json:"format,omitempty,omitzero"`
+	View   GetMicrosoftSourceCoverageParamsView   `form:"view,omitempty" json:"view,omitempty,omitzero"`
+}
+
+// GetMicrosoftSourceCoverageParamsReason defines parameters for GetMicrosoftSourceCoverage.
+type GetMicrosoftSourceCoverageParamsReason string
+
+// GetMicrosoftSourceCoverageParamsFormat defines parameters for GetMicrosoftSourceCoverage.
+type GetMicrosoftSourceCoverageParamsFormat string
+
+// GetMicrosoftSourceCoverageParamsView defines parameters for GetMicrosoftSourceCoverage.
+type GetMicrosoftSourceCoverageParamsView string
+
+// ReselectMicrosoftSourceParams defines parameters for ReselectMicrosoftSource.
+type ReselectMicrosoftSourceParams struct {
+	// IfMatch Quoted current source revision.
+	IfMatch string `json:"If-Match"`
+}
+
+// TakeoverMicrosoftSourceJSONBody defines parameters for TakeoverMicrosoftSource.
+type TakeoverMicrosoftSourceJSONBody struct {
+	// Connection Replacement interactive Microsoft connection owned by the caller.
+	Connection openapi_types.UUID `json:"connection"`
+}
+
+// TakeoverMicrosoftSourceParams defines parameters for TakeoverMicrosoftSource.
+type TakeoverMicrosoftSourceParams struct {
+	// IfMatch Quoted current source revision.
+	IfMatch string `json:"If-Match"`
+}
+
 // ListSourceConnectionsParams defines parameters for ListSourceConnections.
 type ListSourceConnectionsParams struct {
 	Provider string `form:"provider,omitempty" json:"provider,omitempty,omitzero"`
 }
+
+// ListMicrosoftPendingAdminRequestsParams defines parameters for ListMicrosoftPendingAdminRequests.
+type ListMicrosoftPendingAdminRequestsParams struct {
+	// ProviderAuthId Filter by the verified tenant of this managed connection. Omit to find connection-free requests.
+	ProviderAuthId openapi_types.UUID `form:"provider_auth_id,omitempty" json:"provider_auth_id,omitempty,omitzero"`
+}
+
+// CreateMicrosoftAdminRequestJSONBody defines parameters for CreateMicrosoftAdminRequest.
+type CreateMicrosoftAdminRequestJSONBody struct {
+	// ProviderAuthId Optional existing managed connection; its verified identity pins the expected tenant.
+	ProviderAuthId openapi_types.UUID `json:"provider_auth_id,omitempty,omitzero"`
+}
+
+// ResolveMicrosoftSourceJSONBody defines parameters for ResolveMicrosoftSource.
+type ResolveMicrosoftSourceJSONBody struct {
+	union json.RawMessage
+}
+
+// ResolveMicrosoftSourceJSONBody0 defines parameters for ResolveMicrosoftSource.
+type ResolveMicrosoftSourceJSONBody0 struct {
+	OwnOnedrive ResolveMicrosoftSourceJSONBody0OwnOnedrive `json:"own_onedrive,omitempty,omitzero"`
+	Url         string                                     `json:"url"`
+}
+
+// ResolveMicrosoftSourceJSONBody0OwnOnedrive defines parameters for ResolveMicrosoftSource.
+type ResolveMicrosoftSourceJSONBody0OwnOnedrive bool
+
+// ResolveMicrosoftSourceJSONBody1 defines parameters for ResolveMicrosoftSource.
+type ResolveMicrosoftSourceJSONBody1 struct {
+	OwnOnedrive ResolveMicrosoftSourceJSONBody1OwnOnedrive `json:"own_onedrive"`
+}
+
+// ResolveMicrosoftSourceJSONBody1OwnOnedrive defines parameters for ResolveMicrosoftSource.
+type ResolveMicrosoftSourceJSONBody1OwnOnedrive bool
 
 // ListSourceResourcesParams defines parameters for ListSourceResources.
 type ListSourceResourcesParams struct {
@@ -2342,7 +2896,9 @@ type ListSourceResourcesParams struct {
 
 // StartSourceInstallationJSONBody defines parameters for StartSourceInstallation.
 type StartSourceInstallationJSONBody struct {
-	AuthId   string                                    `json:"auth_id,omitempty,omitzero"`
+	AuthId string `json:"auth_id,omitempty,omitzero"`
+
+	// Services Provider-specific read-only services: Google Workspace drive/gmail/calendar or Microsoft 365 onedrive/sharepoint. The server validates services against the selected provider.
 	Services []StartSourceInstallationJSONBodyServices `json:"services,omitempty,omitzero"`
 }
 
@@ -2419,11 +2975,23 @@ type UpsertCloudGrantJSONRequestBody = UpsertCloudGrantRequest
 // CreateConnectedSourceJSONRequestBody defines body for CreateConnectedSource for application/json ContentType.
 type CreateConnectedSourceJSONRequestBody = CreateConnectedSource
 
+// ReselectMicrosoftSourceJSONRequestBody defines body for ReselectMicrosoftSource for application/json ContentType.
+type ReselectMicrosoftSourceJSONRequestBody = MicrosoftSourceSelection
+
+// TakeoverMicrosoftSourceJSONRequestBody defines body for TakeoverMicrosoftSource for application/json ContentType.
+type TakeoverMicrosoftSourceJSONRequestBody TakeoverMicrosoftSourceJSONBody
+
 // StartLiteExportJSONRequestBody defines body for StartLiteExport for application/json ContentType.
 type StartLiteExportJSONRequestBody = StartLiteExportRequest
 
+// CreateMicrosoftAdminRequestJSONRequestBody defines body for CreateMicrosoftAdminRequest for application/json ContentType.
+type CreateMicrosoftAdminRequestJSONRequestBody CreateMicrosoftAdminRequestJSONBody
+
 // PreviewConnectedSourceJSONRequestBody defines body for PreviewConnectedSource for application/json ContentType.
 type PreviewConnectedSourceJSONRequestBody = SourceSelection
+
+// ResolveMicrosoftSourceJSONRequestBody defines body for ResolveMicrosoftSource for application/json ContentType.
+type ResolveMicrosoftSourceJSONRequestBody ResolveMicrosoftSourceJSONBody
 
 // StartSourceInstallationJSONRequestBody defines body for StartSourceInstallation for application/json ContentType.
 type StartSourceInstallationJSONRequestBody StartSourceInstallationJSONBody
@@ -2448,6 +3016,68 @@ type UpdateMemberRoleJSONRequestBody UpdateMemberRoleJSONBody
 
 // UpdateMemberMetadataJSONRequestBody defines body for UpdateMemberMetadata for application/json ContentType.
 type UpdateMemberMetadataJSONRequestBody UpdateMemberMetadataJSONBody
+
+// AsResolveMicrosoftSourceJSONBody0 returns the union data inside the ResolveMicrosoftSourceJSONBody as a ResolveMicrosoftSourceJSONBody0
+func (t ResolveMicrosoftSourceJSONBody) AsResolveMicrosoftSourceJSONBody0() (ResolveMicrosoftSourceJSONBody0, error) {
+	var body ResolveMicrosoftSourceJSONBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromResolveMicrosoftSourceJSONBody0 overwrites any union data inside the ResolveMicrosoftSourceJSONBody as the provided ResolveMicrosoftSourceJSONBody0
+func (t *ResolveMicrosoftSourceJSONBody) FromResolveMicrosoftSourceJSONBody0(v ResolveMicrosoftSourceJSONBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeResolveMicrosoftSourceJSONBody0 performs a merge with any union data inside the ResolveMicrosoftSourceJSONBody, using the provided ResolveMicrosoftSourceJSONBody0
+func (t *ResolveMicrosoftSourceJSONBody) MergeResolveMicrosoftSourceJSONBody0(v ResolveMicrosoftSourceJSONBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsResolveMicrosoftSourceJSONBody1 returns the union data inside the ResolveMicrosoftSourceJSONBody as a ResolveMicrosoftSourceJSONBody1
+func (t ResolveMicrosoftSourceJSONBody) AsResolveMicrosoftSourceJSONBody1() (ResolveMicrosoftSourceJSONBody1, error) {
+	var body ResolveMicrosoftSourceJSONBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromResolveMicrosoftSourceJSONBody1 overwrites any union data inside the ResolveMicrosoftSourceJSONBody as the provided ResolveMicrosoftSourceJSONBody1
+func (t *ResolveMicrosoftSourceJSONBody) FromResolveMicrosoftSourceJSONBody1(v ResolveMicrosoftSourceJSONBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeResolveMicrosoftSourceJSONBody1 performs a merge with any union data inside the ResolveMicrosoftSourceJSONBody, using the provided ResolveMicrosoftSourceJSONBody1
+func (t *ResolveMicrosoftSourceJSONBody) MergeResolveMicrosoftSourceJSONBody1(v ResolveMicrosoftSourceJSONBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ResolveMicrosoftSourceJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ResolveMicrosoftSourceJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -2800,24 +3430,82 @@ type ClientInterface interface {
 
 	// ListConnectedSourceJobs listConnectedSourceJobs
 	//
+	// Lists jobs visible under the existing instance and source-management policy, including eligible member-owned Only me Microsoft sources with table-read access for setup recovery.
+	//
 	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `ListConnectedSourceJobs` operationId).
 	ListConnectedSourceJobs(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateConnectedSourceWithBody createConnectedSource
 	//
+	// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-	CreateConnectedSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CreateConnectedSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateConnectedSource createConnectedSource
+	//
+	// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-	CreateConnectedSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CreateConnectedSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMicrosoftSourceCoverage getMicrosoftSourceCoverage
+	//
+	// Requires source-manager and table-write access, or current membership, table-read access and an eligible owned Microsoft source whose exact audience is the caller alone in its persisted destination table. Changing the organization default affects new creation, not control of existing owned sources. Private-owner admission does not expose other sources or excluded filenames to shared readers. The accepted view reads accepted-generation coverage matching the current declaration. The attempt view reads incomplete quarantine observations from the current latest run matching that declaration; it does not imply publication, complete inventory or current access. No-store; CSV uses attachment disposition and formula-safe cells. No provider request is made.
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-coverage (the `GetMicrosoftSourceCoverage` operationId).
+	GetMicrosoftSourceCoverage(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *GetMicrosoftSourceCoverageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReselectMicrosoftSourceWithBody Reselect the folder of an existing Microsoft source
+	//
+	// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+	ReselectMicrosoftSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReselectMicrosoftSource Reselect the folder of an existing Microsoft source
+	//
+	// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+	ReselectMicrosoftSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, body ReselectMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMicrosoftSourceStatus getMicrosoftSourceStatus
+	//
+	// Requires current table-read and source-audience access, or organization administrator access. Diagnostic visibility does not restore withdrawn source rows. Searchability depends on the accepted publication, catalog and current access leases. No provider credentials or raw failure prose are returned.
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-status (the `GetMicrosoftSourceStatus` operationId).
+	GetMicrosoftSourceStatus(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TakeoverMicrosoftSourceWithBody Take over a Microsoft source with a same-tenant member connection
+	//
+	// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+	TakeoverMicrosoftSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TakeoverMicrosoftSource Take over a Microsoft source with a same-tenant member connection
+	//
+	// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+	TakeoverMicrosoftSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, body TakeoverMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SyncConnectedSource syncConnectedSource
+	//
+	// Legacy run endpoint requiring destination table-write access. Member-owned private Microsoft sources use the shared sources/v1 source-run endpoint for personal sync with an idempotency key.
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/run (the `SyncConnectedSource` operationId).
 	SyncConnectedSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2854,6 +3542,52 @@ type ClientInterface interface {
 	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths (the `ListSourceConnections` operationId).
 	ListSourceConnections(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *ListSourceConnectionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListMicrosoftAdminNotices listMicrosoftAdminNotices
+	//
+	// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices (the `ListMicrosoftAdminNotices` operationId).
+	ListMicrosoftAdminNotices(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AcknowledgeMicrosoftAdminNotice acknowledgeMicrosoftAdminNotice
+	//
+	// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices/{notice_id}/read (the `AcknowledgeMicrosoftAdminNotice` operationId).
+	AcknowledgeMicrosoftAdminNotice(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, noticeId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListMicrosoftPendingAdminRequests listMicrosoftPendingAdminRequests
+	//
+	// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable. Requester-only discovery of the 20 most recent active requests for the configured client. No public approval tokens are returned. Responses are not cacheable.
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests (the `ListMicrosoftPendingAdminRequests` operationId).
+	ListMicrosoftPendingAdminRequests(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *ListMicrosoftPendingAdminRequestsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMicrosoftAdminRequest getMicrosoftAdminRequest
+	//
+	// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `GetMicrosoftAdminRequest` operationId).
+	GetMicrosoftAdminRequest(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMicrosoftAdminRequestWithBody createMicrosoftAdminRequest
+	//
+	// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+	CreateMicrosoftAdminRequestWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMicrosoftAdminRequest createMicrosoftAdminRequest
+	//
+	// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+	CreateMicrosoftAdminRequest(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, body CreateMicrosoftAdminRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PreviewConnectedSourceWithBody previewConnectedSource
 	//
 	// Takes any type of body and a specified content type.
@@ -2868,12 +3602,32 @@ type ClientInterface interface {
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/preview-source (the `PreviewConnectedSource` operationId).
 	PreviewConnectedSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body PreviewConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ResolveMicrosoftSourceWithBody Resolve a SharePoint link or the signed-in user's OneDrive
+	//
+	// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+	ResolveMicrosoftSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ResolveMicrosoftSource Resolve a SharePoint link or the signed-in user's OneDrive
+	//
+	// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+	ResolveMicrosoftSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body ResolveMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListSourceResources listSourceResources
 	//
 	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resources (the `ListSourceResources` operationId).
 	ListSourceResources(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, params *ListSourceResourcesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StartSourceInstallationWithBody startSourceInstallation
+	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2882,6 +3636,8 @@ type ClientInterface interface {
 
 	// StartSourceInstallation startSourceInstallation
 	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install (the `StartSourceInstallation` operationId).
@@ -2889,10 +3645,14 @@ type ClientInterface interface {
 
 	// GetSourceInstallationStatus getSourceInstallationStatus
 	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+	//
 	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id} (the `GetSourceInstallationStatus` operationId).
 	GetSourceInstallationStatus(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, provider GetSourceInstallationStatusParamsProvider, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AuthorizeSourceInstallation Authenticate the initiating browser before provider consent
+	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id}/authorize (the `AuthorizeSourceInstallation` operationId).
 	AuthorizeSourceInstallation(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, provider AuthorizeSourceInstallationParamsProvider, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3742,6 +4502,8 @@ func (c *Client) DeleteCloudGrant(ctx context.Context, orgId OrgId, instanceId I
 
 // ListConnectedSourceJobs listConnectedSourceJobs
 //
+// Lists jobs visible under the existing instance and source-management policy, including eligible member-owned Only me Microsoft sources with table-read access for setup recovery.
+//
 // Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `ListConnectedSourceJobs` operationId).
 func (c *Client) ListConnectedSourceJobs(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListConnectedSourceJobsRequest(c.Server, orgId, instanceId)
@@ -3757,11 +4519,13 @@ func (c *Client) ListConnectedSourceJobs(ctx context.Context, orgId openapi_type
 
 // CreateConnectedSourceWithBody createConnectedSource
 //
+// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-func (c *Client) CreateConnectedSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateConnectedSourceRequestWithBody(c.Server, orgId, instanceId, contentType, body)
+func (c *Client) CreateConnectedSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateConnectedSourceRequestWithBody(c.Server, orgId, instanceId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3774,11 +4538,123 @@ func (c *Client) CreateConnectedSourceWithBody(ctx context.Context, orgId openap
 
 // CreateConnectedSource createConnectedSource
 //
+// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-func (c *Client) CreateConnectedSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateConnectedSourceRequest(c.Server, orgId, instanceId, body)
+func (c *Client) CreateConnectedSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateConnectedSourceRequest(c.Server, orgId, instanceId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMicrosoftSourceCoverage getMicrosoftSourceCoverage
+//
+// Requires source-manager and table-write access, or current membership, table-read access and an eligible owned Microsoft source whose exact audience is the caller alone in its persisted destination table. Changing the organization default affects new creation, not control of existing owned sources. Private-owner admission does not expose other sources or excluded filenames to shared readers. The accepted view reads accepted-generation coverage matching the current declaration. The attempt view reads incomplete quarantine observations from the current latest run matching that declaration; it does not imply publication, complete inventory or current access. No-store; CSV uses attachment disposition and formula-safe cells. No provider request is made.
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-coverage (the `GetMicrosoftSourceCoverage` operationId).
+func (c *Client) GetMicrosoftSourceCoverage(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *GetMicrosoftSourceCoverageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMicrosoftSourceCoverageRequest(c.Server, orgId, instanceId, jobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReselectMicrosoftSourceWithBody Reselect the folder of an existing Microsoft source
+//
+// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+func (c *Client) ReselectMicrosoftSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReselectMicrosoftSourceRequestWithBody(c.Server, orgId, instanceId, jobId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReselectMicrosoftSource Reselect the folder of an existing Microsoft source
+//
+// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+func (c *Client) ReselectMicrosoftSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, body ReselectMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReselectMicrosoftSourceRequest(c.Server, orgId, instanceId, jobId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMicrosoftSourceStatus getMicrosoftSourceStatus
+//
+// Requires current table-read and source-audience access, or organization administrator access. Diagnostic visibility does not restore withdrawn source rows. Searchability depends on the accepted publication, catalog and current access leases. No provider credentials or raw failure prose are returned.
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-status (the `GetMicrosoftSourceStatus` operationId).
+func (c *Client) GetMicrosoftSourceStatus(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMicrosoftSourceStatusRequest(c.Server, orgId, instanceId, jobId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TakeoverMicrosoftSourceWithBody Take over a Microsoft source with a same-tenant member connection
+//
+// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+func (c *Client) TakeoverMicrosoftSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTakeoverMicrosoftSourceRequestWithBody(c.Server, orgId, instanceId, jobId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TakeoverMicrosoftSource Take over a Microsoft source with a same-tenant member connection
+//
+// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+func (c *Client) TakeoverMicrosoftSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, body TakeoverMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTakeoverMicrosoftSourceRequest(c.Server, orgId, instanceId, jobId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3790,6 +4666,8 @@ func (c *Client) CreateConnectedSource(ctx context.Context, orgId openapi_types.
 }
 
 // SyncConnectedSource syncConnectedSource
+//
+// Legacy run endpoint requiring destination table-write access. Member-owned private Microsoft sources use the shared sources/v1 source-run endpoint for personal sync with an idempotency key.
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/run (the `SyncConnectedSource` operationId).
 func (c *Client) SyncConnectedSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3876,6 +4754,112 @@ func (c *Client) ListSourceConnections(ctx context.Context, orgId openapi_types.
 	return c.Client.Do(req)
 }
 
+// ListMicrosoftAdminNotices listMicrosoftAdminNotices
+//
+// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices (the `ListMicrosoftAdminNotices` operationId).
+func (c *Client) ListMicrosoftAdminNotices(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMicrosoftAdminNoticesRequest(c.Server, orgId, instanceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AcknowledgeMicrosoftAdminNotice acknowledgeMicrosoftAdminNotice
+//
+// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices/{notice_id}/read (the `AcknowledgeMicrosoftAdminNotice` operationId).
+func (c *Client) AcknowledgeMicrosoftAdminNotice(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, noticeId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAcknowledgeMicrosoftAdminNoticeRequest(c.Server, orgId, instanceId, noticeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListMicrosoftPendingAdminRequests listMicrosoftPendingAdminRequests
+//
+// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable. Requester-only discovery of the 20 most recent active requests for the configured client. No public approval tokens are returned. Responses are not cacheable.
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests (the `ListMicrosoftPendingAdminRequests` operationId).
+func (c *Client) ListMicrosoftPendingAdminRequests(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *ListMicrosoftPendingAdminRequestsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMicrosoftPendingAdminRequestsRequest(c.Server, orgId, instanceId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMicrosoftAdminRequest getMicrosoftAdminRequest
+//
+// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `GetMicrosoftAdminRequest` operationId).
+func (c *Client) GetMicrosoftAdminRequest(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMicrosoftAdminRequestRequest(c.Server, orgId, instanceId, requestKey)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMicrosoftAdminRequestWithBody createMicrosoftAdminRequest
+//
+// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+func (c *Client) CreateMicrosoftAdminRequestWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMicrosoftAdminRequestRequestWithBody(c.Server, orgId, instanceId, requestKey, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMicrosoftAdminRequest createMicrosoftAdminRequest
+//
+// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+func (c *Client) CreateMicrosoftAdminRequest(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, body CreateMicrosoftAdminRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMicrosoftAdminRequestRequest(c.Server, orgId, instanceId, requestKey, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PreviewConnectedSourceWithBody previewConnectedSource
 //
 // Takes any type of body and a specified content type.
@@ -3910,6 +4894,44 @@ func (c *Client) PreviewConnectedSource(ctx context.Context, orgId openapi_types
 	return c.Client.Do(req)
 }
 
+// ResolveMicrosoftSourceWithBody Resolve a SharePoint link or the signed-in user's OneDrive
+//
+// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+func (c *Client) ResolveMicrosoftSourceWithBody(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResolveMicrosoftSourceRequestWithBody(c.Server, orgId, instanceId, authId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ResolveMicrosoftSource Resolve a SharePoint link or the signed-in user's OneDrive
+//
+// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+func (c *Client) ResolveMicrosoftSource(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body ResolveMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResolveMicrosoftSourceRequest(c.Server, orgId, instanceId, authId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListSourceResources listSourceResources
 //
 // Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resources (the `ListSourceResources` operationId).
@@ -3926,6 +4948,8 @@ func (c *Client) ListSourceResources(ctx context.Context, orgId openapi_types.UU
 }
 
 // StartSourceInstallationWithBody startSourceInstallation
+//
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3944,6 +4968,8 @@ func (c *Client) StartSourceInstallationWithBody(ctx context.Context, orgId open
 
 // StartSourceInstallation startSourceInstallation
 //
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install (the `StartSourceInstallation` operationId).
@@ -3961,6 +4987,8 @@ func (c *Client) StartSourceInstallation(ctx context.Context, orgId openapi_type
 
 // GetSourceInstallationStatus getSourceInstallationStatus
 //
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+//
 // Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id} (the `GetSourceInstallationStatus` operationId).
 func (c *Client) GetSourceInstallationStatus(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, provider GetSourceInstallationStatusParamsProvider, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSourceInstallationStatusRequest(c.Server, orgId, instanceId, provider, flowId)
@@ -3975,6 +5003,8 @@ func (c *Client) GetSourceInstallationStatus(ctx context.Context, orgId openapi_
 }
 
 // AuthorizeSourceInstallation Authenticate the initiating browser before provider consent
+//
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id}/authorize (the `AuthorizeSourceInstallation` operationId).
 func (c *Client) AuthorizeSourceInstallation(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, provider AuthorizeSourceInstallationParamsProvider, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5861,18 +6891,18 @@ func NewListConnectedSourceJobsRequest(server string, orgId openapi_types.UUID, 
 }
 
 // NewCreateConnectedSourceRequest calls the generic CreateConnectedSource builder with application/json body
-func NewCreateConnectedSourceRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, body CreateConnectedSourceJSONRequestBody) (*http.Request, error) {
+func NewCreateConnectedSourceRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, body CreateConnectedSourceJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewCreateConnectedSourceRequestWithBody(server, orgId, instanceId, "application/json", bodyReader)
+	return NewCreateConnectedSourceRequestWithBody(server, orgId, instanceId, params, "application/json", bodyReader)
 }
 
 // NewCreateConnectedSourceRequestWithBody constructs an http.Request for the CreateConnectedSource method, with any body, and a specified content type
-func NewCreateConnectedSourceRequestWithBody(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+func NewCreateConnectedSourceRequestWithBody(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5910,6 +6940,302 @@ func NewCreateConnectedSourceRequestWithBody(server string, orgId openapi_types.
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetMicrosoftSourceCoverageRequest constructs an http.Request for the GetMicrosoftSourceCoverage method
+func NewGetMicrosoftSourceCoverageRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *GetMicrosoftSourceCoverageParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "job_id", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/import-jobs/%s/microsoft-coverage", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "reason", params.Reason, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "format", params.Format, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "view", params.View, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReselectMicrosoftSourceRequest calls the generic ReselectMicrosoftSource builder with application/json body
+func NewReselectMicrosoftSourceRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, body ReselectMicrosoftSourceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReselectMicrosoftSourceRequestWithBody(server, orgId, instanceId, jobId, params, "application/json", bodyReader)
+}
+
+// NewReselectMicrosoftSourceRequestWithBody constructs an http.Request for the ReselectMicrosoftSource method, with any body, and a specified content type
+func NewReselectMicrosoftSourceRequestWithBody(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "job_id", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/import-jobs/%s/microsoft-reselect", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("If-Match", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetMicrosoftSourceStatusRequest constructs an http.Request for the GetMicrosoftSourceStatus method
+func NewGetMicrosoftSourceStatusRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "job_id", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/import-jobs/%s/microsoft-status", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewTakeoverMicrosoftSourceRequest calls the generic TakeoverMicrosoftSource builder with application/json body
+func NewTakeoverMicrosoftSourceRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, body TakeoverMicrosoftSourceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewTakeoverMicrosoftSourceRequestWithBody(server, orgId, instanceId, jobId, params, "application/json", bodyReader)
+}
+
+// NewTakeoverMicrosoftSourceRequestWithBody constructs an http.Request for the TakeoverMicrosoftSource method, with any body, and a specified content type
+func NewTakeoverMicrosoftSourceRequestWithBody(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "job_id", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/import-jobs/%s/microsoft-takeover", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("If-Match", headerParam0)
+
+	}
 
 	return req, nil
 }
@@ -6121,6 +7447,268 @@ func NewListSourceConnectionsRequest(server string, orgId openapi_types.UUID, in
 	return req, nil
 }
 
+// NewListMicrosoftAdminNoticesRequest constructs an http.Request for the ListMicrosoftAdminNotices method
+func NewListMicrosoftAdminNoticesRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/provider-auths/microsoft_365/admin-notices", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAcknowledgeMicrosoftAdminNoticeRequest constructs an http.Request for the AcknowledgeMicrosoftAdminNotice method
+func NewAcknowledgeMicrosoftAdminNoticeRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, noticeId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "notice_id", noticeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/provider-auths/microsoft_365/admin-notices/%s/read", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListMicrosoftPendingAdminRequestsRequest constructs an http.Request for the ListMicrosoftPendingAdminRequests method
+func NewListMicrosoftPendingAdminRequestsRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *ListMicrosoftPendingAdminRequestsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/provider-auths/microsoft_365/admin-requests", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "provider_auth_id", params.ProviderAuthId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetMicrosoftAdminRequestRequest constructs an http.Request for the GetMicrosoftAdminRequest method
+func NewGetMicrosoftAdminRequestRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "request_key", requestKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/provider-auths/microsoft_365/admin-requests/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateMicrosoftAdminRequestRequest calls the generic CreateMicrosoftAdminRequest builder with application/json body
+func NewCreateMicrosoftAdminRequestRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, body CreateMicrosoftAdminRequestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMicrosoftAdminRequestRequestWithBody(server, orgId, instanceId, requestKey, "application/json", bodyReader)
+}
+
+// NewCreateMicrosoftAdminRequestRequestWithBody constructs an http.Request for the CreateMicrosoftAdminRequest method, with any body, and a specified content type
+func NewCreateMicrosoftAdminRequestRequestWithBody(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "request_key", requestKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/provider-auths/microsoft_365/admin-requests/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPreviewConnectedSourceRequest calls the generic PreviewConnectedSource builder with application/json body
 func NewPreviewConnectedSourceRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body PreviewConnectedSourceJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -6163,6 +7751,67 @@ func NewPreviewConnectedSourceRequestWithBody(server string, orgId openapi_types
 	}
 
 	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/provider-auths/%s/preview-source", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewResolveMicrosoftSourceRequest calls the generic ResolveMicrosoftSource builder with application/json body
+func NewResolveMicrosoftSourceRequest(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body ResolveMicrosoftSourceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewResolveMicrosoftSourceRequestWithBody(server, orgId, instanceId, authId, "application/json", bodyReader)
+}
+
+// NewResolveMicrosoftSourceRequestWithBody constructs an http.Request for the ResolveMicrosoftSource method, with any body, and a specified content type
+func NewResolveMicrosoftSourceRequestWithBody(server string, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "instance_id", instanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "auth_id", authId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/cloud/instances/%s/provider-auths/%s/resolve-microsoft-source", pathParam0, pathParam1, pathParam2)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -7610,6 +9259,8 @@ type ClientWithResponsesInterface interface {
 
 	// ListConnectedSourceJobsWithResponse listConnectedSourceJobs
 	//
+	// Lists jobs visible under the existing instance and source-management policy, including eligible member-owned Only me Microsoft sources with table-read access for setup recovery.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `ListConnectedSourceJobs` operationId).
@@ -7617,19 +9268,79 @@ type ClientWithResponsesInterface interface {
 
 	// CreateConnectedSourceWithBodyWithResponse createConnectedSource
 	//
+	// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-	CreateConnectedSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error)
+	CreateConnectedSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error)
 
 	// CreateConnectedSourceWithResponse createConnectedSource
+	//
+	// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-	CreateConnectedSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error)
+	CreateConnectedSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error)
+
+	// GetMicrosoftSourceCoverageWithResponse getMicrosoftSourceCoverage
+	//
+	// Requires source-manager and table-write access, or current membership, table-read access and an eligible owned Microsoft source whose exact audience is the caller alone in its persisted destination table. Changing the organization default affects new creation, not control of existing owned sources. Private-owner admission does not expose other sources or excluded filenames to shared readers. The accepted view reads accepted-generation coverage matching the current declaration. The attempt view reads incomplete quarantine observations from the current latest run matching that declaration; it does not imply publication, complete inventory or current access. No-store; CSV uses attachment disposition and formula-safe cells. No provider request is made.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-coverage (the `GetMicrosoftSourceCoverage` operationId).
+	GetMicrosoftSourceCoverageWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *GetMicrosoftSourceCoverageParams, reqEditors ...RequestEditorFn) (*GetMicrosoftSourceCoverageResponse, error)
+
+	// ReselectMicrosoftSourceWithBodyWithResponse Reselect the folder of an existing Microsoft source
+	//
+	// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+	ReselectMicrosoftSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReselectMicrosoftSourceResponse, error)
+
+	// ReselectMicrosoftSourceWithResponse Reselect the folder of an existing Microsoft source
+	//
+	// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+	ReselectMicrosoftSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, body ReselectMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*ReselectMicrosoftSourceResponse, error)
+
+	// GetMicrosoftSourceStatusWithResponse getMicrosoftSourceStatus
+	//
+	// Requires current table-read and source-audience access, or organization administrator access. Diagnostic visibility does not restore withdrawn source rows. Searchability depends on the accepted publication, catalog and current access leases. No provider credentials or raw failure prose are returned.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-status (the `GetMicrosoftSourceStatus` operationId).
+	GetMicrosoftSourceStatusWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetMicrosoftSourceStatusResponse, error)
+
+	// TakeoverMicrosoftSourceWithBodyWithResponse Take over a Microsoft source with a same-tenant member connection
+	//
+	// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+	TakeoverMicrosoftSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TakeoverMicrosoftSourceResponse, error)
+
+	// TakeoverMicrosoftSourceWithResponse Take over a Microsoft source with a same-tenant member connection
+	//
+	// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+	TakeoverMicrosoftSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, body TakeoverMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*TakeoverMicrosoftSourceResponse, error)
 
 	// SyncConnectedSourceWithResponse syncConnectedSource
+	//
+	// Legacy run endpoint requiring destination table-write access. Member-owned private Microsoft sources use the shared sources/v1 source-run endpoint for personal sync with an idempotency key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -7672,6 +9383,60 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths (the `ListSourceConnections` operationId).
 	ListSourceConnectionsWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *ListSourceConnectionsParams, reqEditors ...RequestEditorFn) (*ListSourceConnectionsResponse, error)
 
+	// ListMicrosoftAdminNoticesWithResponse listMicrosoftAdminNotices
+	//
+	// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices (the `ListMicrosoftAdminNotices` operationId).
+	ListMicrosoftAdminNoticesWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListMicrosoftAdminNoticesResponse, error)
+
+	// AcknowledgeMicrosoftAdminNoticeWithResponse acknowledgeMicrosoftAdminNotice
+	//
+	// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices/{notice_id}/read (the `AcknowledgeMicrosoftAdminNotice` operationId).
+	AcknowledgeMicrosoftAdminNoticeWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, noticeId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AcknowledgeMicrosoftAdminNoticeResponse, error)
+
+	// ListMicrosoftPendingAdminRequestsWithResponse listMicrosoftPendingAdminRequests
+	//
+	// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable. Requester-only discovery of the 20 most recent active requests for the configured client. No public approval tokens are returned. Responses are not cacheable.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests (the `ListMicrosoftPendingAdminRequests` operationId).
+	ListMicrosoftPendingAdminRequestsWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *ListMicrosoftPendingAdminRequestsParams, reqEditors ...RequestEditorFn) (*ListMicrosoftPendingAdminRequestsResponse, error)
+
+	// GetMicrosoftAdminRequestWithResponse getMicrosoftAdminRequest
+	//
+	// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `GetMicrosoftAdminRequest` operationId).
+	GetMicrosoftAdminRequestWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetMicrosoftAdminRequestResponse, error)
+
+	// CreateMicrosoftAdminRequestWithBodyWithResponse createMicrosoftAdminRequest
+	//
+	// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+	CreateMicrosoftAdminRequestWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMicrosoftAdminRequestResponse, error)
+
+	// CreateMicrosoftAdminRequestWithResponse createMicrosoftAdminRequest
+	//
+	// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+	CreateMicrosoftAdminRequestWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, body CreateMicrosoftAdminRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMicrosoftAdminRequestResponse, error)
+
 	// PreviewConnectedSourceWithBodyWithResponse previewConnectedSource
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -7686,6 +9451,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/preview-source (the `PreviewConnectedSource` operationId).
 	PreviewConnectedSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body PreviewConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*PreviewConnectedSourceResponse, error)
 
+	// ResolveMicrosoftSourceWithBodyWithResponse Resolve a SharePoint link or the signed-in user's OneDrive
+	//
+	// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+	ResolveMicrosoftSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ResolveMicrosoftSourceResponse, error)
+
+	// ResolveMicrosoftSourceWithResponse Resolve a SharePoint link or the signed-in user's OneDrive
+	//
+	// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+	ResolveMicrosoftSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body ResolveMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*ResolveMicrosoftSourceResponse, error)
+
 	// ListSourceResourcesWithResponse listSourceResources
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -7695,12 +9478,16 @@ type ClientWithResponsesInterface interface {
 
 	// StartSourceInstallationWithBodyWithResponse startSourceInstallation
 	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install (the `StartSourceInstallation` operationId).
 	StartSourceInstallationWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, provider StartSourceInstallationParamsProvider, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartSourceInstallationResponse, error)
 
 	// StartSourceInstallationWithResponse startSourceInstallation
+	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7709,12 +9496,16 @@ type ClientWithResponsesInterface interface {
 
 	// GetSourceInstallationStatusWithResponse getSourceInstallationStatus
 	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id} (the `GetSourceInstallationStatus` operationId).
 	GetSourceInstallationStatusWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, provider GetSourceInstallationStatusParamsProvider, flowId string, reqEditors ...RequestEditorFn) (*GetSourceInstallationStatusResponse, error)
 
 	// AuthorizeSourceInstallationWithResponse Authenticate the initiating browser before provider consent
+	//
+	// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -9894,6 +11685,182 @@ func (r CreateConnectedSourceResponse) ContentType() string {
 	return ""
 }
 
+type GetMicrosoftSourceCoverageResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MicrosoftCoverage
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMicrosoftSourceCoverageResponse) GetJSON200() *MicrosoftCoverage {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMicrosoftSourceCoverageResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMicrosoftSourceCoverageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMicrosoftSourceCoverageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMicrosoftSourceCoverageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReselectMicrosoftSourceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Revision string             `json:"revision"`
+		SourceId openapi_types.UUID `json:"source_id"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReselectMicrosoftSourceResponse) GetJSON200() *struct {
+	Revision string             `json:"revision"`
+	SourceId openapi_types.UUID `json:"source_id"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r ReselectMicrosoftSourceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReselectMicrosoftSourceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReselectMicrosoftSourceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReselectMicrosoftSourceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMicrosoftSourceStatusResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MicrosoftSourceStatus
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMicrosoftSourceStatusResponse) GetJSON200() *MicrosoftSourceStatus {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMicrosoftSourceStatusResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMicrosoftSourceStatusResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMicrosoftSourceStatusResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMicrosoftSourceStatusResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TakeoverMicrosoftSourceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Revision string             `json:"revision"`
+		SourceId openapi_types.UUID `json:"source_id"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r TakeoverMicrosoftSourceResponse) GetJSON200() *struct {
+	Revision string             `json:"revision"`
+	SourceId openapi_types.UUID `json:"source_id"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r TakeoverMicrosoftSourceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TakeoverMicrosoftSourceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TakeoverMicrosoftSourceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TakeoverMicrosoftSourceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SyncConnectedSourceResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -10117,6 +12084,212 @@ func (r ListSourceConnectionsResponse) ContentType() string {
 	return ""
 }
 
+type ListMicrosoftAdminNoticesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data []MicrosoftAdminNotice `json:"data"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListMicrosoftAdminNoticesResponse) GetJSON200() *struct {
+	Data []MicrosoftAdminNotice `json:"data"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r ListMicrosoftAdminNoticesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMicrosoftAdminNoticesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMicrosoftAdminNoticesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListMicrosoftAdminNoticesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AcknowledgeMicrosoftAdminNoticeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+}
+
+// GetBody returns the raw response body bytes
+func (r AcknowledgeMicrosoftAdminNoticeResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AcknowledgeMicrosoftAdminNoticeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AcknowledgeMicrosoftAdminNoticeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AcknowledgeMicrosoftAdminNoticeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListMicrosoftPendingAdminRequestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data []MicrosoftPendingAdminRequest `json:"data"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListMicrosoftPendingAdminRequestsResponse) GetJSON200() *struct {
+	Data []MicrosoftPendingAdminRequest `json:"data"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r ListMicrosoftPendingAdminRequestsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMicrosoftPendingAdminRequestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMicrosoftPendingAdminRequestsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListMicrosoftPendingAdminRequestsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMicrosoftAdminRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MicrosoftAdminRequest
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMicrosoftAdminRequestResponse) GetJSON200() *MicrosoftAdminRequest {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMicrosoftAdminRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMicrosoftAdminRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMicrosoftAdminRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMicrosoftAdminRequestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateMicrosoftAdminRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MicrosoftAdminRequest
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateMicrosoftAdminRequestResponse) GetJSON200() *MicrosoftAdminRequest {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateMicrosoftAdminRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMicrosoftAdminRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMicrosoftAdminRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMicrosoftAdminRequestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PreviewConnectedSourceResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -10152,6 +12325,54 @@ func (r PreviewConnectedSourceResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PreviewConnectedSourceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ResolveMicrosoftSourceResponse429Headers the declared response headers of an HTTP 429 response for ResolveMicrosoftSource
+type ResolveMicrosoftSourceResponse429Headers struct {
+	RetryAfter string
+}
+
+type ResolveMicrosoftSourceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MicrosoftSourceResolution
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ResolveMicrosoftSourceResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ResolveMicrosoftSourceResponse) GetJSON200() *MicrosoftSourceResolution {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r ResolveMicrosoftSourceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ResolveMicrosoftSourceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ResolveMicrosoftSourceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ResolveMicrosoftSourceResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -12069,6 +14290,8 @@ func (c *ClientWithResponses) DeleteCloudGrantWithResponse(ctx context.Context, 
 
 // ListConnectedSourceJobsWithResponse listConnectedSourceJobs
 //
+// Lists jobs visible under the existing instance and source-management policy, including eligible member-owned Only me Microsoft sources with table-read access for setup recovery.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `ListConnectedSourceJobs` operationId).
@@ -12082,11 +14305,13 @@ func (c *ClientWithResponses) ListConnectedSourceJobsWithResponse(ctx context.Co
 
 // CreateConnectedSourceWithBodyWithResponse createConnectedSource
 //
+// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-func (c *ClientWithResponses) CreateConnectedSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error) {
-	rsp, err := c.CreateConnectedSourceWithBody(ctx, orgId, instanceId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) CreateConnectedSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error) {
+	rsp, err := c.CreateConnectedSourceWithBody(ctx, orgId, instanceId, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -12095,18 +14320,112 @@ func (c *ClientWithResponses) CreateConnectedSourceWithBodyWithResponse(ctx cont
 
 // CreateConnectedSourceWithResponse createConnectedSource
 //
+// Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs (the `CreateConnectedSource` operationId).
-func (c *ClientWithResponses) CreateConnectedSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error) {
-	rsp, err := c.CreateConnectedSource(ctx, orgId, instanceId, body, reqEditors...)
+func (c *ClientWithResponses) CreateConnectedSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *CreateConnectedSourceParams, body CreateConnectedSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateConnectedSourceResponse, error) {
+	rsp, err := c.CreateConnectedSource(ctx, orgId, instanceId, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseCreateConnectedSourceResponse(rsp)
 }
 
+// GetMicrosoftSourceCoverageWithResponse getMicrosoftSourceCoverage
+//
+// Requires source-manager and table-write access, or current membership, table-read access and an eligible owned Microsoft source whose exact audience is the caller alone in its persisted destination table. Changing the organization default affects new creation, not control of existing owned sources. Private-owner admission does not expose other sources or excluded filenames to shared readers. The accepted view reads accepted-generation coverage matching the current declaration. The attempt view reads incomplete quarantine observations from the current latest run matching that declaration; it does not imply publication, complete inventory or current access. No-store; CSV uses attachment disposition and formula-safe cells. No provider request is made.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-coverage (the `GetMicrosoftSourceCoverage` operationId).
+func (c *ClientWithResponses) GetMicrosoftSourceCoverageWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *GetMicrosoftSourceCoverageParams, reqEditors ...RequestEditorFn) (*GetMicrosoftSourceCoverageResponse, error) {
+	rsp, err := c.GetMicrosoftSourceCoverage(ctx, orgId, instanceId, jobId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMicrosoftSourceCoverageResponse(rsp)
+}
+
+// ReselectMicrosoftSourceWithBodyWithResponse Reselect the folder of an existing Microsoft source
+//
+// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+func (c *ClientWithResponses) ReselectMicrosoftSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReselectMicrosoftSourceResponse, error) {
+	rsp, err := c.ReselectMicrosoftSourceWithBody(ctx, orgId, instanceId, jobId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReselectMicrosoftSourceResponse(rsp)
+}
+
+// ReselectMicrosoftSourceWithResponse Reselect the folder of an existing Microsoft source
+//
+// Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect (the `ReselectMicrosoftSource` operationId).
+func (c *ClientWithResponses) ReselectMicrosoftSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *ReselectMicrosoftSourceParams, body ReselectMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*ReselectMicrosoftSourceResponse, error) {
+	rsp, err := c.ReselectMicrosoftSource(ctx, orgId, instanceId, jobId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReselectMicrosoftSourceResponse(rsp)
+}
+
+// GetMicrosoftSourceStatusWithResponse getMicrosoftSourceStatus
+//
+// Requires current table-read and source-audience access, or organization administrator access. Diagnostic visibility does not restore withdrawn source rows. Searchability depends on the accepted publication, catalog and current access leases. No provider credentials or raw failure prose are returned.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-status (the `GetMicrosoftSourceStatus` operationId).
+func (c *ClientWithResponses) GetMicrosoftSourceStatusWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetMicrosoftSourceStatusResponse, error) {
+	rsp, err := c.GetMicrosoftSourceStatus(ctx, orgId, instanceId, jobId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMicrosoftSourceStatusResponse(rsp)
+}
+
+// TakeoverMicrosoftSourceWithBodyWithResponse Take over a Microsoft source with a same-tenant member connection
+//
+// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+func (c *ClientWithResponses) TakeoverMicrosoftSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TakeoverMicrosoftSourceResponse, error) {
+	rsp, err := c.TakeoverMicrosoftSourceWithBody(ctx, orgId, instanceId, jobId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTakeoverMicrosoftSourceResponse(rsp)
+}
+
+// TakeoverMicrosoftSourceWithResponse Take over a Microsoft source with a same-tenant member connection
+//
+// Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover (the `TakeoverMicrosoftSource` operationId).
+func (c *ClientWithResponses) TakeoverMicrosoftSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, jobId openapi_types.UUID, params *TakeoverMicrosoftSourceParams, body TakeoverMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*TakeoverMicrosoftSourceResponse, error) {
+	rsp, err := c.TakeoverMicrosoftSource(ctx, orgId, instanceId, jobId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTakeoverMicrosoftSourceResponse(rsp)
+}
+
 // SyncConnectedSourceWithResponse syncConnectedSource
+//
+// Legacy run endpoint requiring destination table-write access. Member-owned private Microsoft sources use the shared sources/v1 source-run endpoint for personal sync with an idempotency key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -12179,6 +14498,96 @@ func (c *ClientWithResponses) ListSourceConnectionsWithResponse(ctx context.Cont
 	return ParseListSourceConnectionsResponse(rsp)
 }
 
+// ListMicrosoftAdminNoticesWithResponse listMicrosoftAdminNotices
+//
+// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices (the `ListMicrosoftAdminNotices` operationId).
+func (c *ClientWithResponses) ListMicrosoftAdminNoticesWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListMicrosoftAdminNoticesResponse, error) {
+	rsp, err := c.ListMicrosoftAdminNotices(ctx, orgId, instanceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMicrosoftAdminNoticesResponse(rsp)
+}
+
+// AcknowledgeMicrosoftAdminNoticeWithResponse acknowledgeMicrosoftAdminNotice
+//
+// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices/{notice_id}/read (the `AcknowledgeMicrosoftAdminNotice` operationId).
+func (c *ClientWithResponses) AcknowledgeMicrosoftAdminNoticeWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, noticeId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AcknowledgeMicrosoftAdminNoticeResponse, error) {
+	rsp, err := c.AcknowledgeMicrosoftAdminNotice(ctx, orgId, instanceId, noticeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAcknowledgeMicrosoftAdminNoticeResponse(rsp)
+}
+
+// ListMicrosoftPendingAdminRequestsWithResponse listMicrosoftPendingAdminRequests
+//
+// Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable. Requester-only discovery of the 20 most recent active requests for the configured client. No public approval tokens are returned. Responses are not cacheable.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests (the `ListMicrosoftPendingAdminRequests` operationId).
+func (c *ClientWithResponses) ListMicrosoftPendingAdminRequestsWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, params *ListMicrosoftPendingAdminRequestsParams, reqEditors ...RequestEditorFn) (*ListMicrosoftPendingAdminRequestsResponse, error) {
+	rsp, err := c.ListMicrosoftPendingAdminRequests(ctx, orgId, instanceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMicrosoftPendingAdminRequestsResponse(rsp)
+}
+
+// GetMicrosoftAdminRequestWithResponse getMicrosoftAdminRequest
+//
+// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `GetMicrosoftAdminRequest` operationId).
+func (c *ClientWithResponses) GetMicrosoftAdminRequestWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetMicrosoftAdminRequestResponse, error) {
+	rsp, err := c.GetMicrosoftAdminRequest(ctx, orgId, instanceId, requestKey, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMicrosoftAdminRequestResponse(rsp)
+}
+
+// CreateMicrosoftAdminRequestWithBodyWithResponse createMicrosoftAdminRequest
+//
+// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+func (c *ClientWithResponses) CreateMicrosoftAdminRequestWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMicrosoftAdminRequestResponse, error) {
+	rsp, err := c.CreateMicrosoftAdminRequestWithBody(ctx, orgId, instanceId, requestKey, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMicrosoftAdminRequestResponse(rsp)
+}
+
+// CreateMicrosoftAdminRequestWithResponse createMicrosoftAdminRequest
+//
+// Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key} (the `CreateMicrosoftAdminRequest` operationId).
+func (c *ClientWithResponses) CreateMicrosoftAdminRequestWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, requestKey openapi_types.UUID, body CreateMicrosoftAdminRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMicrosoftAdminRequestResponse, error) {
+	rsp, err := c.CreateMicrosoftAdminRequest(ctx, orgId, instanceId, requestKey, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMicrosoftAdminRequestResponse(rsp)
+}
+
 // PreviewConnectedSourceWithBodyWithResponse previewConnectedSource
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -12205,6 +14614,36 @@ func (c *ClientWithResponses) PreviewConnectedSourceWithResponse(ctx context.Con
 	return ParsePreviewConnectedSourceResponse(rsp)
 }
 
+// ResolveMicrosoftSourceWithBodyWithResponse Resolve a SharePoint link or the signed-in user's OneDrive
+//
+// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+func (c *ClientWithResponses) ResolveMicrosoftSourceWithBodyWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ResolveMicrosoftSourceResponse, error) {
+	rsp, err := c.ResolveMicrosoftSourceWithBody(ctx, orgId, instanceId, authId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseResolveMicrosoftSourceResponse(rsp)
+}
+
+// ResolveMicrosoftSourceWithResponse Resolve a SharePoint link or the signed-in user's OneDrive
+//
+// Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source (the `ResolveMicrosoftSource` operationId).
+func (c *ClientWithResponses) ResolveMicrosoftSourceWithResponse(ctx context.Context, orgId openapi_types.UUID, instanceId openapi_types.UUID, authId openapi_types.UUID, body ResolveMicrosoftSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*ResolveMicrosoftSourceResponse, error) {
+	rsp, err := c.ResolveMicrosoftSource(ctx, orgId, instanceId, authId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseResolveMicrosoftSourceResponse(rsp)
+}
+
 // ListSourceResourcesWithResponse listSourceResources
 //
 // Returns a wrapper object for the known response body format(s).
@@ -12220,6 +14659,8 @@ func (c *ClientWithResponses) ListSourceResourcesWithResponse(ctx context.Contex
 
 // StartSourceInstallationWithBodyWithResponse startSourceInstallation
 //
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install (the `StartSourceInstallation` operationId).
@@ -12232,6 +14673,8 @@ func (c *ClientWithResponses) StartSourceInstallationWithBodyWithResponse(ctx co
 }
 
 // StartSourceInstallationWithResponse startSourceInstallation
+//
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -12246,6 +14689,8 @@ func (c *ClientWithResponses) StartSourceInstallationWithResponse(ctx context.Co
 
 // GetSourceInstallationStatusWithResponse getSourceInstallationStatus
 //
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id} (the `GetSourceInstallationStatus` operationId).
@@ -12258,6 +14703,8 @@ func (c *ClientWithResponses) GetSourceInstallationStatusWithResponse(ctx contex
 }
 
 // AuthorizeSourceInstallationWithResponse Authenticate the initiating browser before provider consent
+//
+// Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -14160,7 +16607,204 @@ func ParseCreateConnectedSourceResponse(rsp *http.Response) (*CreateConnectedSou
 	case rsp.StatusCode == 404:
 		break // No content-type
 
+	case rsp.StatusCode == 409:
+		break // No content-type
+
+	case rsp.StatusCode == 410:
+		break // No content-type
+
 	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMicrosoftSourceCoverageResponse parses an HTTP response from a GetMicrosoftSourceCoverageWithResponse call
+func ParseGetMicrosoftSourceCoverageResponse(rsp *http.Response) (*GetMicrosoftSourceCoverageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMicrosoftSourceCoverageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MicrosoftCoverage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	case rsp.StatusCode == 200:
+		// Content-type (text/csv) unsupported
+
+	}
+
+	return response, nil
+}
+
+// ParseReselectMicrosoftSourceResponse parses an HTTP response from a ReselectMicrosoftSourceWithResponse call
+func ParseReselectMicrosoftSourceResponse(rsp *http.Response) (*ReselectMicrosoftSourceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReselectMicrosoftSourceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Revision string             `json:"revision"`
+			SourceId openapi_types.UUID `json:"source_id"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 409:
+		break // No content-type
+
+	case rsp.StatusCode == 412:
+		break // No content-type
+
+	case rsp.StatusCode == 428:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMicrosoftSourceStatusResponse parses an HTTP response from a GetMicrosoftSourceStatusWithResponse call
+func ParseGetMicrosoftSourceStatusResponse(rsp *http.Response) (*GetMicrosoftSourceStatusResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMicrosoftSourceStatusResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MicrosoftSourceStatus
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseTakeoverMicrosoftSourceResponse parses an HTTP response from a TakeoverMicrosoftSourceWithResponse call
+func ParseTakeoverMicrosoftSourceResponse(rsp *http.Response) (*TakeoverMicrosoftSourceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TakeoverMicrosoftSourceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Revision string             `json:"revision"`
+			SourceId openapi_types.UUID `json:"source_id"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 409:
+		break // No content-type
+
+	case rsp.StatusCode == 412:
+		break // No content-type
+
+	case rsp.StatusCode == 428:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
 		break // No content-type
 
 	}
@@ -14356,6 +17000,178 @@ func ParseListSourceConnectionsResponse(rsp *http.Response) (*ListSourceConnecti
 	return response, nil
 }
 
+// ParseListMicrosoftAdminNoticesResponse parses an HTTP response from a ListMicrosoftAdminNoticesWithResponse call
+func ParseListMicrosoftAdminNoticesResponse(rsp *http.Response) (*ListMicrosoftAdminNoticesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMicrosoftAdminNoticesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data []MicrosoftAdminNotice `json:"data"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseAcknowledgeMicrosoftAdminNoticeResponse parses an HTTP response from a AcknowledgeMicrosoftAdminNoticeWithResponse call
+func ParseAcknowledgeMicrosoftAdminNoticeResponse(rsp *http.Response) (*AcknowledgeMicrosoftAdminNoticeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AcknowledgeMicrosoftAdminNoticeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	return response, nil
+}
+
+// ParseListMicrosoftPendingAdminRequestsResponse parses an HTTP response from a ListMicrosoftPendingAdminRequestsWithResponse call
+func ParseListMicrosoftPendingAdminRequestsResponse(rsp *http.Response) (*ListMicrosoftPendingAdminRequestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMicrosoftPendingAdminRequestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data []MicrosoftPendingAdminRequest `json:"data"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMicrosoftAdminRequestResponse parses an HTTP response from a GetMicrosoftAdminRequestWithResponse call
+func ParseGetMicrosoftAdminRequestResponse(rsp *http.Response) (*GetMicrosoftAdminRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMicrosoftAdminRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MicrosoftAdminRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateMicrosoftAdminRequestResponse parses an HTTP response from a CreateMicrosoftAdminRequestWithResponse call
+func ParseCreateMicrosoftAdminRequestResponse(rsp *http.Response) (*CreateMicrosoftAdminRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMicrosoftAdminRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MicrosoftAdminRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParsePreviewConnectedSourceResponse parses an HTTP response from a PreviewConnectedSourceWithResponse call
 func ParsePreviewConnectedSourceResponse(rsp *http.Response) (*PreviewConnectedSourceResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -14392,6 +17208,63 @@ func ParsePreviewConnectedSourceResponse(rsp *http.Response) (*PreviewConnectedS
 	case rsp.StatusCode == 503:
 		break // No content-type
 
+	}
+
+	return response, nil
+}
+
+// ParseResolveMicrosoftSourceResponse parses an HTTP response from a ResolveMicrosoftSourceWithResponse call
+func ParseResolveMicrosoftSourceResponse(rsp *http.Response) (*ResolveMicrosoftSourceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ResolveMicrosoftSourceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MicrosoftSourceResolution
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	case rsp.StatusCode == 503:
+		break // No content-type
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ResolveMicrosoftSourceResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = value
+		}
+		response.Headers429 = &headers
 	}
 
 	return response, nil
@@ -15496,304 +18369,399 @@ func ParseGetCurrentUserResponse(rsp *http.Response) (*GetCurrentUserResponse, e
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
+	"9+j34cuHL//fAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -63,6 +63,16 @@ output-options:
     - getSourceInstallationStatus
     - listSourceResources
     - previewConnectedSource
+    - listMicrosoftAdminNotices
+    - acknowledgeMicrosoftAdminNotice
+    - listMicrosoftPendingAdminRequests
+    - createMicrosoftAdminRequest
+    - getMicrosoftAdminRequest
+    - getMicrosoftSourceCoverage
+    - getMicrosoftSourceStatus
+    - reselectMicrosoftSource
+    - takeoverMicrosoftSource
+    - resolveMicrosoftSource
     - listConnectedSourceJobs
     - createConnectedSource
     - syncConnectedSource
