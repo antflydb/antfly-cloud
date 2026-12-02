@@ -64,9 +64,10 @@ Use --save-key with a new UUID only when intentionally creating a separate sourc
 			if err != nil {
 				return err
 			}
-			managed, _ := chosen.Config["managed_oauth"].(bool)
-			if chosen.Provider != "microsoft_365" || !chosen.Enabled || chosen.Status != "active" || !managed {
-				return fmt.Errorf("choose an active managed Microsoft 365 connection")
+			// Source selection redacts Microsoft config. The resolver validates
+			// managed credentials and current account access on the server.
+			if chosen.Provider != "microsoft_365" || !chosen.Enabled || chosen.Status != "active" {
+				return fmt.Errorf("choose an active Microsoft 365 connection")
 			}
 			selection, err := st.client.ResolveMicrosoftSource(cmd.Context(), org.ID, instance.ID, id, sdk.MicrosoftSourceRequest{URL: link, OwnOneDrive: ownOneDrive})
 			if err != nil {

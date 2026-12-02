@@ -48,9 +48,13 @@ func TestMicrosoftURLSourceFlow(t *testing.T) {
 					if r.URL.Query().Get("target_table") != "team_knowledge" {
 						t.Error("default destination was not used")
 					}
-					result = map[string]any{"id": auth, "provider": "microsoft_365", "enabled": true, "status": "active", "config": map[string]any{"managed_oauth": scenario != "unmanaged"}}
+					result = map[string]any{"id": auth, "provider": "microsoft_365", "enabled": true, "status": "active", "config": map[string]any{}}
 				case base + "/provider-auths/" + auth + "/resolve-microsoft-source":
 					resolves++
+					if scenario == "unmanaged" {
+						http.Error(w, "managed Microsoft connection required", http.StatusForbidden)
+						return
+					}
 					var input map[string]any
 					if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 						t.Fatal(err)
