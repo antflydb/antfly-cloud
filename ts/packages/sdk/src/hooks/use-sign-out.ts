@@ -3,16 +3,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { client } from "../client";
 import { buildLogoutURL } from "../oidc";
 
 /**
  * Clear auth cookies via the server-side /api/auth/signout route.
  * HttpOnly cookies cannot be cleared by client-side JS.
  */
-async function clearAuthCookies() {
+async function clearAuthCookies(sharedSession: boolean) {
   try {
-    await fetch("/api/auth/signout", { method: "POST" });
+    await fetch(sharedSession ? "/api/auth/signout?handoff=oidc" : "/api/auth/signout", {
+      method: "POST",
+    });
   } catch {
     // Best-effort — user will still be redirected to login
   }
@@ -61,8 +62,8 @@ function clearAuthLocalStorage() {
  * useSignOut Hook
  *
  * Handles user sign out:
- * 1. Calls backend /auth/signout (best-effort, to invalidate server session)
- * 2. Clears HttpOnly auth cookies via /api/auth/signout
+ * 1. Use the dashboard route for backend session invalidation and cookie clearing.
+ * 2. On a shared host, leave the session cookie for the provider to consume.
  * 3. Clears localStorage while preserving user preferences (org, project, theme)
  * 4. Redirects to OIDC provider logout (or /login if OIDC is not configured)
  */
@@ -71,11 +72,12 @@ export function useSignOut() {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      // Best-effort backend session invalidation — ignore failures
-      await client.POST("/auth/signout", {}).catch(() => {});
-
-      // Clear HttpOnly auth cookies via server route
-      await clearAuthCookies();
+      const logoutURL = await buildLogoutURL(`${window.location.origin}/login`);
+      // Host-only cookies are shared across ports. Don't destroy the OP's
+      // session before it can validate the logout destination and consume it.
+      await clearAuthCookies(
+        !!logoutURL && new URL(logoutURL).hostname === window.location.hostname
+      );
 
       // Clear auth-related localStorage while preserving user preferences
       clearAuthLocalStorage();
@@ -85,7 +87,6 @@ export function useSignOut() {
       // Redirect to the OIDC provider's logout endpoint to destroy the SSO session,
       // with a post_logout_redirect_uri back to the dashboard login page.
       // If OIDC is not configured, fall back to local /login redirect.
-      const logoutURL = await buildLogoutURL(`${window.location.origin}/login`);
       if (logoutURL) {
         window.location.href = logoutURL;
       } else {

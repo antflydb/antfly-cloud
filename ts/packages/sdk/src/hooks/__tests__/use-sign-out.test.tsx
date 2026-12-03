@@ -3,7 +3,6 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { client } from "../../client";
 import { buildLogoutURL } from "../../oidc";
 import { useSignOut } from "../use-sign-out";
 import { createTestQueryClient, setupMockLocalStorage } from "./test-utils";
@@ -94,12 +93,7 @@ describe("useSignOut", () => {
       prefetch: vi.fn(),
     } as ReturnType<typeof useRouter>);
 
-    // Mock client.POST to simulate successful API call
-    vi.spyOn(client, "POST").mockResolvedValue({
-      data: undefined,
-      error: undefined,
-      response: new Response(null, { status: 204 }),
-    } as Awaited<ReturnType<typeof client.POST>>);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
   });
 
   afterEach(() => {
@@ -131,7 +125,6 @@ describe("useSignOut", () => {
     });
     act(() => result.current.signOut());
     await waitFor(() => expect(window.location.href).toContain("https://auth.example.com/logout?"));
-    expect(client.POST).toHaveBeenCalledWith("/auth/signout", {});
     expect(clearCookies).toHaveBeenCalledWith("/api/auth/signout", {
       method: "POST",
     });
@@ -263,13 +256,11 @@ describe("useSignOut", () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    // Verify client.POST was called with correct endpoint
-    expect(client.POST).toHaveBeenCalledWith("/auth/signout", {});
+    expect(fetch).toHaveBeenCalledWith("/api/auth/signout", { method: "POST" });
   });
 
   it("still signs out even if API call fails", async () => {
-    // Mock client.POST to reject (simulate network failure)
-    vi.spyOn(client, "POST").mockRejectedValue(new Error("Network error"));
+    vi.mocked(fetch).mockRejectedValue(new Error("Network error"));
 
     mockLocalStorage.setItem("test_key", "test_value");
 
