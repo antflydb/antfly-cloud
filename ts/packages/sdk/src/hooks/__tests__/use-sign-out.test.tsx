@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { client } from "../../client";
-import { getOIDCIssuer } from "../../oidc";
+import { buildLogoutURL } from "../../oidc";
 import { useSignOut } from "../use-sign-out";
 import { createTestQueryClient, setupMockLocalStorage } from "./test-utils";
 
@@ -27,9 +27,9 @@ vi.mock("sonner", () => ({
   },
 }));
 
-// Mock OIDC module — return null (OIDC not configured) so the hook falls back to router.push("/login")
+// No OIDC configuration means the hook falls back to local /login.
 vi.mock("../../oidc", () => ({
-  getOIDCIssuer: vi.fn().mockResolvedValue(null),
+  buildLogoutURL: vi.fn().mockResolvedValue(null),
 }));
 
 const mockToast = toast as typeof toast & {
@@ -112,13 +112,15 @@ describe("useSignOut", () => {
     });
     vi.restoreAllMocks();
     sessionStorage.clear();
-    vi.mocked(getOIDCIssuer).mockResolvedValue(null);
+    vi.mocked(buildLogoutURL).mockResolvedValue(null);
   });
 
   it("clears the dashboard session and logs out of OIDC without losing tab-local recovery state", async () => {
     setWindowLocation("https://dashboard.example.com/accept-invitation/example-token");
     sessionStorage.setItem("pending-recovery", "example-token");
-    vi.mocked(getOIDCIssuer).mockResolvedValue("https://auth.example.com");
+    vi.mocked(buildLogoutURL).mockResolvedValue(
+      "https://auth.example.com/logout?client_id=dashboard-custom&post_logout_redirect_uri=https%3A%2F%2Fdashboard.example.com%2Flogin"
+    );
     const clearCookies = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response(null, { status: 204 }));

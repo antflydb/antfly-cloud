@@ -39,6 +39,7 @@ export type OAuthClientRecord = {
   client_id: string;
   name: string;
   redirect_uris: string[];
+  post_logout_redirect_uris: string[];
   grant_types: string[];
   response_types: string[];
   scopes: string[];
@@ -58,6 +59,7 @@ export type CreateOAuthClientRequest = {
   client_id?: string;
   name: string;
   redirect_uris: string[];
+  post_logout_redirect_uris?: string[];
   scopes?: string[];
   public?: boolean;
   token_endpoint_auth_method?: "none" | "client_secret_post" | "client_secret_basic";
@@ -65,6 +67,7 @@ export type CreateOAuthClientRequest = {
 
 export type UpdateOAuthClientRedirectURIsRequest = {
   redirect_uris: string[];
+  post_logout_redirect_uris?: string[];
 };
 
 const rawAPIBaseURL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";

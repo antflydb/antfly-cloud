@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { client } from "../client";
-import { getOIDCIssuer } from "../oidc";
+import { buildLogoutURL } from "../oidc";
 
 /**
  * Clear auth cookies via the server-side /api/auth/signout route.
@@ -85,10 +85,9 @@ export function useSignOut() {
       // Redirect to the OIDC provider's logout endpoint to destroy the SSO session,
       // with a post_logout_redirect_uri back to the dashboard login page.
       // If OIDC is not configured, fall back to local /login redirect.
-      const issuer = await getOIDCIssuer();
-      if (issuer) {
-        const postLogoutRedirect = `${window.location.origin}/login`;
-        window.location.href = `${issuer}/logout?post_logout_redirect_uri=${encodeURIComponent(postLogoutRedirect)}`;
+      const logoutURL = await buildLogoutURL(`${window.location.origin}/login`);
+      if (logoutURL) {
+        window.location.href = logoutURL;
       } else {
         router.push("/login");
       }

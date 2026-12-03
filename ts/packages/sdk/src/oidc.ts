@@ -57,6 +57,19 @@ export async function getOIDCIssuer(): Promise<string | null> {
 }
 
 /**
+ * Build RP-initiated logout with the same client registration as sign-in.
+ * Returns null when OIDC is not configured.
+ */
+export async function buildLogoutURL(postLogoutRedirectUri: string): Promise<string | null> {
+  const { issuer, clientId } = await fetchOIDCConfig();
+  if (!issuer) return null;
+  const url = new URL(`${issuer.replace(/\/$/, "")}/logout`);
+  url.searchParams.set("client_id", clientId);
+  url.searchParams.set("post_logout_redirect_uri", postLogoutRedirectUri);
+  return url.toString();
+}
+
+/**
  * Reset the cached OIDC config. Intended for use in tests.
  */
 export function resetOIDCConfigCache(): void {
