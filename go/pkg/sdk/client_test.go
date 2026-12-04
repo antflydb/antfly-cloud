@@ -23,6 +23,7 @@ func TestInstancesReturnEveryPageAndPreserveContract(t *testing.T) {
 		fixtures[i] = instanceFixture(i)
 	}
 	fixtures[0]["shared_inference_enabled"] = true
+	fixtures[0]["hot_standby_eligible"] = true
 	fixtures[0]["storage"] = storageFixture("instance")
 	fixtures[0]["node_config"] = map[string]any{
 		"accelerator":              map[string]any{"count": 2, "type": "nvidia-a100"},
@@ -67,7 +68,7 @@ func TestInstancesReturnEveryPageAndPreserveContract(t *testing.T) {
 	}
 
 	got := instances[0]
-	if !got.SharedInferenceEnabled || got.Storage == nil || got.Storage.Artifacts == nil || got.Storage.Artifacts.Bucket != "instance-bucket" {
+	if !got.HotStandbyEligible || !got.SharedInferenceEnabled || got.Storage == nil || got.Storage.Artifacts == nil || got.Storage.Artifacts.Bucket != "instance-bucket" {
 		t.Fatalf("instance state = %#v", got)
 	}
 	node := got.NodeConfig

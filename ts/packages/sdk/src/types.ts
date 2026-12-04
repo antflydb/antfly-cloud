@@ -8060,7 +8060,9 @@ export interface operations {
                         status: string;
                         enabled: boolean;
                         /** @description Provider fields needed to select source content */
-                        config: Record<string, never>;
+                        config: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };

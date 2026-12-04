@@ -49,7 +49,7 @@ type CloudInstance struct {
 	Mode                      string        `json:"mode"`
 	Status                    string        `json:"status"`
 	Region                    string        `json:"region"`
-	HotStandbyEligible        bool `json:"hot_standby_eligible"`
+	HotStandbyEligible        bool          `json:"hot_standby_eligible"`
 	SharedInferenceEnabled    bool          `json:"shared_inference_enabled"`
 	Storage                   *CloudStorage `json:"storage,omitempty"`
 	NodeConfig                NodeConfig    `json:"node_config"`

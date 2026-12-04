@@ -3987,6 +3987,7 @@ paths:
                     type: boolean
                   config:
                     type: object
+                    additionalProperties: true
                     description: Provider fields needed to select source content
         '400':
           description: Invalid destination or connection
