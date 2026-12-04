@@ -3941,8 +3941,6 @@ export interface components {
             last_modified?: components["schemas"]["Timestamp"];
         };
         S3ObjectListResponse: {
-            /** @description Backward-compatible alias for objects. */
-            data: components["schemas"]["S3ObjectSummary"][];
             objects: components["schemas"]["S3ObjectSummary"][];
             prefixes: string[];
             /** @description True when the listing reached the server-side object limit. */
@@ -4554,8 +4552,6 @@ export interface operations {
                     "application/json": {
                         data: {
                             invitation_id: components["schemas"]["UUID"];
-                            /** @description Non-secret invitation UUID reference; requires authenticated invitee or manager access. The token field is retained as a compatibility alias for invitation_id. */
-                            token: string;
                             /** Format: email */
                             email: string;
                             organization_id: components["schemas"]["UUID"];

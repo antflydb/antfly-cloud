@@ -193,7 +193,6 @@ paths:
                       type: object
                       required:
                         - invitation_id
-                        - token
                         - email
                         - organization_id
                         - organization_name
@@ -204,11 +203,6 @@ paths:
                       properties:
                         invitation_id:
                           $ref: '#/components/schemas/UUID'
-                        token:
-                          type: string
-                          minLength: 36
-                          maxLength: 36
-                          description: Non-secret invitation UUID reference; requires authenticated invitee or manager access. The token field is retained as a compatibility alias for invitation_id.
                         email:
                           type: string
                           format: email
@@ -8373,16 +8367,10 @@ components:
     S3ObjectListResponse:
       type: object
       required:
-        - data
         - objects
         - prefixes
         - truncated
       properties:
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/S3ObjectSummary'
-          description: Backward-compatible alias for objects.
         objects:
           type: array
           items:
