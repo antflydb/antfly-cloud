@@ -5893,7 +5893,7 @@ components:
           description: Invitation status
         token:
           type: string
-          description: Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Invitation lists instead return a non-secret UUID reference in their separate token fields.
+          description: Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Authenticated invitation lists return the non-secret UUID in invitation_id.
           minLength: 64
           maxLength: 64
           pattern: ^[a-f0-9]{64}$

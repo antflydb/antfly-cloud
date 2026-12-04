@@ -2603,7 +2603,7 @@ export interface components {
              * @enum {string}
              */
             status: "invited";
-            /** @description Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Invitation lists instead return a non-secret UUID reference in their separate token fields. */
+            /** @description Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Authenticated invitation lists return the non-secret UUID in invitation_id. */
             token: string;
         };
         "GetInvitationResponse-2": {
