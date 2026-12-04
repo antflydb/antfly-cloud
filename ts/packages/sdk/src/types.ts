@@ -1671,6 +1671,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/source-selection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolve a connection for a writable destination table */
+        get: operations["resolveSourceConnection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/preview-gcs-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify access to a connected GCS source */
+        post: operations["previewGCSSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/preview-source": {
         parameters: {
             query?: never;
@@ -3039,20 +3073,15 @@ export interface components {
          * @enum {string}
          */
         CloudAPIKeyType: "read_only" | "read_write" | "admin";
-        /** @description Durable enablement and observed replication state. Empty legacy single-table topologies wait without standby provisioning or capacity charges. Catalog-replicating topologies activate immediately, including empty instances, and may create tables once ready. Unreplicated configuration remains frozen after activation. */
+        /** @description Durable enablement and observed replication state. Catalog-replicating topologies activate immediately, including empty instances, and may create tables once ready. Unreplicated configuration remains frozen after activation. */
         CloudHotStandby: {
             /** @enum {string} */
-            phase: "waiting_for_tables" | "preparing" | "seeding" | "ready" | "degraded";
+            phase: "preparing" | "seeding" | "ready" | "degraded";
             topology_id: string;
             /** @description The stopped primary catalog has been validated for this topology. */
             catalog_prepared?: boolean;
-            /** @description Whole-instance replication includes tables created after enablement. Requires a compatible runtime and operator. False retains the legacy single-table topology. */
+            /** @description Whole-instance replication includes tables created after enablement. Requires a compatible runtime and operator. */
             catalog_replication?: boolean;
-            table_name?: string;
-            /** Format: uint64 */
-            table_id?: number;
-            /** Format: uint64 */
-            shard_id?: number;
             source_pvc_uid?: string;
             target_pvc_uid?: string;
             /** Format: int64 */
@@ -3116,12 +3145,6 @@ export interface components {
              * @example 4Gi
              */
             memory?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: use data_storage instead. Persistent storage per data node.
-             * @example 10Gi
-             */
-            storage?: string;
             /**
              * @description Persistent storage per metadata node (e.g., "2Gi", "5Gi")
              * @example 2Gi
@@ -3190,6 +3213,8 @@ export interface components {
             /** @description Error message if provisioning failed */
             provisioning_error?: string | null;
             version_policy?: components["schemas"]["CloudInstanceVersionPolicy"];
+            /** @description This instance satisfies the runtime and instance requirements to request standby enablement. Activation also verifies release approval, operator compatibility and capacity. */
+            readonly hot_standby_eligible?: boolean;
             /**
              * @description Currently healthy Antfly runtime version.
              * @example v0.2.0
@@ -3273,7 +3298,7 @@ export interface components {
             is_default: boolean;
         };
         UpdateCloudInstanceRequest: {
-            /** @description Configure one synchronous standby for a single instance. Empty legacy v0.2.1 instances wait for one eligible table without provisioning or standby capacity charges. Catalog-capable v0.2.3 and later stable v0.2 patch instances activate immediately with zero or more tables. Requires a supported digest-pinned runtime, compatible operator, Starter, Standard or Pro, and acknowledgement of the maintenance window and frozen configuration. Cannot be combined with other updates. */
+            /** @description Configure one synchronous standby for a single instance. Stable v0.3.x and v0.4.x instances activate immediately with zero or more tables. Requires a supported digest-pinned runtime, compatible operator, Starter, Standard or Pro, and acknowledgement of the maintenance window and frozen configuration. Cannot be combined with other updates. */
             enable_hot_standby?: boolean;
             /** @description New display name */
             name?: string;
@@ -3317,11 +3342,6 @@ export interface components {
             cpu?: string;
             /** @description Memory request per node (e.g., "4Gi", "8Gi") */
             memory?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: use data_storage instead
-             */
-            storage?: string;
             /** @description Persistent storage per metadata node (e.g., "2Gi", "5Gi") */
             metadata_storage?: string;
             /** @description Persistent storage per data node (e.g., "10Gi", "50Gi") */
@@ -8009,6 +8029,138 @@ export interface operations {
             };
             /** @description Provider installation is not configured */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resolveSourceConnection: {
+        parameters: {
+            query: {
+                target_table: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                instance_id: string;
+                auth_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Source selection metadata */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        provider: string;
+                        status: string;
+                        enabled: boolean;
+                        /** @description Provider fields needed to select source content */
+                        config: Record<string, never>;
+                    };
+                };
+            };
+            /** @description Invalid destination or connection */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Connection or flow unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewGCSSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                instance_id: string;
+                auth_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    prefix?: string;
+                    /** @description Authorize preview as a writer of this destination table. */
+                    target_table?: string;
+                    page_provenance?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description One verified object path */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Cloud API identity verified the sample. The indexing worker verifies its own access on sync.
+                         * @enum {string}
+                         */
+                        verified_by: "cloudaf";
+                        data: {
+                            path: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid GCS selection or no matching objects */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Connection or flow unavailable */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
