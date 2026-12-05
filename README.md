@@ -8,6 +8,10 @@ release artifacts.
 
 ## v0.4 client changes
 
+To archive an import job, send POST to `.../import-jobs/{job_id}/archive`. The former DELETE alias has been removed. Archiving keeps the job and its run history.
+
+The disabled account email change and confirmation operations have been removed from the public contract.
+
 Use `antfly-cloud sources run <source>` in scripts that previously invoked
 `sources sync`. Both commands used the hosted acquisition-run API.
 
@@ -15,6 +19,8 @@ Configure AI provider credentials on the cloud instance that uses them.
 The SDK has removed the organization-level hooks `useAIProviderConfigs`,
 `useCreateAIProviderConfig`, `useUpdateAIProviderConfig`, and
 `useDeleteAIProviderConfig`, along with their provider configuration types.
+
+The exported TypeScript `client` defaults to the management API base URL. For published search queries and row lookups, pass the platform origin (for example, `baseUrl: "https://platform.antfly.io"`) in the request options. For signup operations, pass the auth server base (for example, `baseUrl: "https://auth.antfly.io/auth/v1"`). Publication uploads use the management URL and accept a `Uint8Array` chunk with the `Upload-Offset` header.
 
 ## Layout
 
