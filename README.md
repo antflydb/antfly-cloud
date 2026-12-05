@@ -8,6 +8,10 @@ release artifacts.
 
 ## v0.4 client changes
 
+To archive an import job, send POST to `.../import-jobs/{job_id}/archive`. The former DELETE alias has been removed. Archiving keeps the job and its run history.
+
+The disabled account email change and confirmation operations have been removed from the public contract.
+
 Use `antfly-cloud sources run <source>` in scripts that previously invoked
 `sources sync`. Both commands used the hosted acquisition-run API.
 

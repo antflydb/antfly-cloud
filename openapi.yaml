@@ -59,6 +59,9 @@ tags:
   - name: CloudSources
     description: Authorize source providers, select content and synchronize canonical source documents.
     x-displayName: CloudSources
+  - name: SharedSearch
+    description: Publish and read a manually updated Drive copy.
+    x-displayName: SharedSearch
   - name: CloudObservability
     description: Observability metrics for cloud instances
     x-displayName: CloudObservability
@@ -74,9 +77,6 @@ tags:
   - name: Password
     description: Password management (forgot, reset, change, set)
     x-displayName: Password
-  - name: Email
-    description: Email change flow
-    x-displayName: Email
   - name: Profile
     description: User profile and auth methods
     x-displayName: Profile
@@ -756,6 +756,64 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrganizationMfaPolicy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /organizations/{org_id}/sso-policy:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+        description: Production
+    get:
+      summary: Get organization SSO policy
+      description: Get the persisted organization SSO enforcement policy. The extensible organization settings object cannot override this policy.
+      operationId: getOrganizationSsoPolicy
+      tags:
+        - Organizations
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrgId'
+      responses:
+        '200':
+          description: Organization SSO policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationSsoPolicy'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Update organization SSO policy
+      description: Only the current owner may change this policy. Enablement requires current authentication through an enabled enterprise provider of this organization. Disabling an enforced policy also requires that SSO authentication. Machine credentials cannot change the policy.
+      operationId: updateOrganizationSsoPolicy
+      tags:
+        - Organizations
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrgId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationSsoPolicy'
+      responses:
+        '200':
+          description: Organization SSO policy updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationSsoPolicy'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1817,7 +1875,7 @@ paths:
         description: Production
     get:
       summary: List cloud billing commitments
-      description: List committed-capacity charges and refunds for cloud instances.
+      description: List committed-capacity charges and refunds for cloud instances. Owners and Admins see the full organization history. Developers see only non-deleted instances accessible through their current direct or group grants. Filtering applies before pagination and to the total count; an inaccessible instance filter returns an empty list. Organization management keys require cloud.metrics.read and retain organization-wide access.
       operationId: listCloudCommitments
       tags:
         - CloudBilling
@@ -2213,35 +2271,6 @@ paths:
     post:
       summary: Archive import job
       operationId: archiveImportJob
-      tags:
-        - Instances
-      security:
-        - BearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/OrgId'
-        - $ref: '#/components/parameters/InstanceId'
-        - $ref: '#/components/parameters/JobId'
-      responses:
-        '200':
-          description: Import job archived
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportJob'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-        description: Production
-    delete:
-      summary: Archive import job
-      description: Archives the import job while retaining run history. This is an alias for the archive action.
-      operationId: deleteImportJob
       tags:
         - Instances
       security:
@@ -4418,6 +4447,635 @@ paths:
           description: Connection not found
       security:
         - BearerAuth: []
+  /shared-searches:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    get:
+      tags:
+        - SharedSearch
+      operationId: discoverSharedSearches
+      summary: List accessible searches and pending invitations
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchCatalog'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+    post:
+      tags:
+        - SharedSearch
+      operationId: createSharedSearch
+      summary: Create an owner-hosted Lite destination
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchSource'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SharedSearchCreate'
+            example:
+              name: Design reviews
+              folders:
+                - id: drive-folder
+                  name: Design reviews
+              accept_lite_terms: true
+              claim_lite_intro: true
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    get:
+      tags:
+        - SharedSearch
+      operationId: getSharedSearch
+      summary: Get the caller's role and published capabilities
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchSource'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+    patch:
+      tags:
+        - SharedSearch
+      operationId: editSharedSearch
+      summary: Update the name and selected Drive folders
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchSource'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SharedSearchMetadata'
+      security:
+        - BearerAuth: []
+    delete:
+      tags:
+        - SharedSearch
+      operationId: deleteSharedSearch
+      summary: Delete the search and deprovision the instance
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/transfer:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: transferSharedSearch
+      summary: Transfer management within the current host organization
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  owner_id:
+                    type: string
+                    format: uuid
+                required:
+                  - owner_id
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                  format: uuid
+              required:
+                - user_id
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/people:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    get:
+      tags:
+        - SharedSearch
+      operationId: listSharedSearchPeople
+      summary: List the owner, pending invitations and guests
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  owner_id:
+                    type: string
+                    format: uuid
+                  people:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SharedSearchPerson'
+                required:
+                  - owner_id
+                  - people
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/invitations:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: inviteSharedSearchGuest
+      summary: Invite a reader to a published copy
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchPerson'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+            example:
+              email: reader@example.test
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/people/{invite}:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    delete:
+      tags:
+        - SharedSearch
+      operationId: revokeSharedSearchGuest
+      summary: Revoke an invitation or accepted guest
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: invite
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    type: string
+                required:
+                  - state
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /shared-searches/invitations/{invite}/accept:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: acceptSharedSearchInvite
+      summary: Accept a verified recipient's invitation
+      parameters:
+        - name: invite
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchPerson'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /shared-searches/invitations/{invite}/decline:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: declineSharedSearchInvite
+      summary: Decline a verified recipient's invitation
+      parameters:
+        - name: invite
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchPerson'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/publications:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: startSharedSearchPublication
+      summary: Reserve a bounded upload for a specific generation
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchOperation'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SharedSearchArtifact'
+            example:
+              expected_generation: ''
+              sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+              size_bytes: 2400000
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/publications/{operation}:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    get:
+      tags:
+        - SharedSearch
+      operationId: getSharedSearchPublication
+      summary: Inspect upload progress or publication status
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: operation
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchOperation'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/publications/{operation}/upload:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    put:
+      tags:
+        - SharedSearch
+      operationId: uploadSharedSearchChunk
+      summary: Append up to 4 MiB at the acknowledged offset
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: operation
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: Upload-Offset
+          in: header
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchOperation'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/publications/{operation}/publish:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: publishSharedSearch
+      summary: Queue explicit validation and activation
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: operation
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchOperation'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /shared-searches/{source}/publications/{operation}/cancel:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: cancelSharedSearchPublication
+      summary: Cancel before the activation fence
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: operation
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedSearchOperation'
+        default:
+          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
+      security:
+        - BearerAuth: []
+  /cloud/v1/{instance}/db/v1/tables/{table}/query:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - SharedSearch
+      operationId: queryPublishedSharedSearch
+      summary: Query the published generation
+      servers:
+        - url: https://platform.antfly.io
+      parameters:
+        - in: path
+          name: instance
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: table
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: generation
+          required: false
+          description: Decimal generation from discovery. A stale reference returns 409.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The current caller is authorized to read the selected generation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishedSearchResults'
+        '503':
+          description: Sleeping or temporarily unavailable.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        default:
+          description: RFC 7807 problem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishedSearchQuery'
+            example:
+              text: solar
+              limit: 20
+      security:
+        - BearerAuth: []
+  /cloud/v1/{instance}/db/v1/tables/{table}/lookup/{key}:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    get:
+      tags:
+        - SharedSearch
+      operationId: readPublishedSharedSearchRow
+      summary: Read extracted text from the published generation
+      servers:
+        - url: https://platform.antfly.io
+      parameters:
+        - in: path
+          name: instance
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: table
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: generation
+          required: false
+          description: Decimal generation from discovery. A stale reference returns 409.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The current caller is authorized to read the selected generation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishedSearchRead'
+        '503':
+          description: Sleeping or temporarily unavailable.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+        default:
+          description: RFC 7807 problem
+      security:
+        - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/metrics/panels:
     servers:
       - url: https://platform.antfly.io/api/v1
@@ -4548,6 +5206,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthError'
+  /signup/config:
+    servers:
+      - url: https://auth.antfly.io/auth/v1
+        description: Production
+    get:
+      summary: Get public signup verification configuration
+      operationId: getAuthSignupConfig
+      tags:
+        - Signup
+      security: []
+      responses:
+        '200':
+          description: Public verification configuration (never a secret)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignupConfig'
+  /signup/social:
+    servers:
+      - url: https://auth.antfly.io/auth/v1
+        description: Production
+    post:
+      summary: Complete a pending verified-provider signup with a bot challenge
+      description: Requires the short-lived HttpOnly continuation cookie and exact auth Origin. The continuation is consumed once; no identity fields are accepted from the browser.
+      operationId: postAuthSignupSocial
+      tags:
+        - Signup
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialSignupRequest'
+      responses:
+        '200':
+          description: Account sign-in continuation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Invalid or expired signup continuation
+        '403':
+          description: Invalid origin or bot verification
+        '409':
+          description: Restart sign-in to reconnect an existing account
+        '429':
+          description: Too many signup attempts
+        '503':
+          description: Signup temporarily unavailable
   /signup:
     servers:
       - url: https://auth.antfly.io/auth/v1
@@ -4577,12 +5286,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthError'
+        '403':
+          description: Signup verification failed or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthError'
         '409':
           description: User already exists
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthError'
+        '429':
+          description: Signup rate limit exceeded
+        '503':
+          description: Signup rate limit store unavailable
   /verify-email:
     servers:
       - url: https://auth.antfly.io/auth/v1
@@ -4736,7 +5455,7 @@ paths:
         description: Production
     get:
       summary: OAuth callback handler
-      description: Handles OAuth provider callback, creates session, and redirects
+      description: Handles OAuth provider success or cancellation, validates state, and redirects
       operationId: getAuthOauthProviderCallback
       tags:
         - Login
@@ -4745,10 +5464,16 @@ paths:
         - $ref: '#/components/parameters/OAuthProvider'
         - name: code
           in: query
-          required: true
+          required: false
           schema:
             type: string
-          description: OAuth authorization code
+          description: OAuth authorization code; required unless the provider returns an error
+        - name: error
+          in: query
+          required: false
+          schema:
+            type: string
+          description: OAuth provider error, including access_denied when the user cancels
         - name: state
           in: query
           required: true
@@ -4763,7 +5488,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SuccessResponse'
         '302':
-          description: Redirect after successful authentication
+          description: Redirect after authentication or to retry a cancelled or failed provider sign-in
         '400':
           description: Bad request
           content:
@@ -4782,7 +5507,7 @@ paths:
         description: Production
     get:
       summary: Link OAuth provider to account
-      description: Initiates OAuth flow to link a provider to the authenticated user's account
+      description: Initiates OAuth linking with a full personal session, or redirects to personal sign-in
       operationId: getAuthOauthProviderLink
       tags:
         - Login
@@ -4798,13 +5523,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SuccessResponse'
         '302':
-          description: Redirect to OAuth provider
-        '401':
-          description: Authentication required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthError'
+          description: Redirect to OAuth provider or to personal sign-in before linking
   /oauth/{provider}/unlink:
     servers:
       - url: https://auth.antfly.io/auth/v1
@@ -5304,40 +6023,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthError'
-  /email/change:
-    servers:
-      - url: https://auth.antfly.io/auth/v1
-        description: Production
-    post:
-      summary: Email changes are currently disabled
-      deprecated: true
-      operationId: postAuthEmailChange
-      tags:
-        - Email
-      responses:
-        '403':
-          description: Email changes are disabled, including previously issued confirmation links
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthError'
-  /email/confirm:
-    servers:
-      - url: https://auth.antfly.io/auth/v1
-        description: Production
-    post:
-      summary: Email changes are currently disabled
-      deprecated: true
-      operationId: postAuthEmailConfirm
-      tags:
-        - Email
-      responses:
-        '403':
-          description: Email changes are disabled, including previously issued confirmation links
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthError'
   /me:
     servers:
       - url: https://auth.antfly.io/auth/v1
@@ -5649,12 +6334,23 @@ components:
         - id
         - name
         - slug
-        - owner_id
-        - billing_email
-        - status
         - created_at
-        - updated_at
+      description: Organization details, or minimal membership discovery when sso_required is true. Protected details are omitted until enterprise sign-in.
       properties:
+        sso_required:
+          type: boolean
+          readOnly: true
+          description: This membership needs enterprise SSO before organization access. This is current-session access state, not a configurable policy field.
+        sso_providers:
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/OrganizationSsoProvider'
+        current_user_role:
+          allOf:
+            - $ref: '#/components/schemas/OrganizationRole'
+          readOnly: true
+          description: Current active membership role, returned by the organization detail endpoint for authenticated human callers. Omitted for machine principals and other organization representations.
         id:
           $ref: '#/components/schemas/UUID'
         name:
@@ -5688,6 +6384,22 @@ components:
           nullable: true
           description: Extensible organization settings
           additionalProperties: true
+    OrganizationSsoProvider:
+      type: object
+      required:
+        - id
+        - provider_type
+        - display_name
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        provider_type:
+          type: string
+          enum:
+            - oidc
+            - saml
+        display_name:
+          type: string
     OrganizationRole:
       type: string
       enum:
@@ -5864,6 +6576,22 @@ components:
         require_two_factor:
           type: boolean
           description: Whether MFA is required for human organization access. Password sign-in uses Antfly MFA. Enterprise OIDC/SAML and explicitly trusted social providers delegate MFA enforcement to the configured provider; delegated authentication is not proof of an Antfly MFA challenge. This can only transition from false to true through the public API.
+    OrganizationSsoPolicy:
+      type: object
+      required:
+        - require_sso
+      properties:
+        authenticated_with_sso:
+          type: boolean
+          readOnly: true
+          description: Whether the current session authenticated through this organization's enabled enterprise SSO provider. Required before enabling Require SSO; checked again during mutation.
+        can_update:
+          type: boolean
+          readOnly: true
+          description: Whether the current human is the active organization owner. Authentication requirements are checked again during mutation.
+        require_sso:
+          type: boolean
+          description: Require current enterprise SSO for all human access to this organization, including user API and CLI tokens. Default false. Machine credentials retain their separate authorization contract.
     InvitationResponse-2:
       type: object
       required:
@@ -6973,14 +7701,22 @@ components:
         deployment_profile:
           $ref: '#/components/schemas/CloudDeploymentProfile'
           readOnly: true
+        shared_search_image:
+          type: string
+          readOnly: true
+          description: Colony supervisor init image pinned at shared search creation. The primary container uses the qualified stock Antfly release.
         lite_import_operation_id:
           type: string
           readOnly: true
           description: Server-bound import operation that must finish before the database starts serving.
+        lite_transfer_agent_image:
+          type: string
+          readOnly: true
+          description: Digest-pinned transfer agent installed by the operator for portable Lite snapshots.
         lite_runtime_image:
           type: string
           readOnly: true
-          description: Server-admitted immutable runtime image for an isolated Lite evaluation. Never supplied through capacity updates.
+          description: Digest-pinned Antfly runtime selected by the server for Lite.
         hot_standby:
           $ref: '#/components/schemas/CloudHotStandby'
           readOnly: true
@@ -7032,7 +7768,7 @@ components:
           enum:
             - enabled
             - disabled
-          description: Desired Antfly shared inference state. Omitted defaults to enabled for existing instances.
+          description: Desired Antfly shared inference state. Managed Lite and standard databases default to enabled. Isolated shared-search copies use local inference.
     CloudInstance:
       type: object
       required:
@@ -7044,9 +7780,16 @@ components:
         - mode
         - status
         - region
+        - shared_inference_enabled
         - created_at
         - updated_at
       properties:
+        allowed_actions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Current caller's effective instance actions, returned by the instance detail endpoint. These UI hints never replace authorization of individual requests; table actions still require access to the target table.
         lite_free_until:
           type: string
           format: date-time
@@ -7079,8 +7822,7 @@ components:
           example: us-central1
         shared_inference_enabled:
           type: boolean
-          description: Whether this instance may use Antfly shared inference.
-          default: true
+          description: Effective shared inference setting. Managed databases default to true. Explicitly disabled databases and isolated shared-search copies report false.
         node_config:
           $ref: '#/components/schemas/NodeConfig'
         storage:
@@ -7333,6 +8075,10 @@ components:
         - antfly_inference_proxy_url
         - status
       properties:
+        pgwire_url:
+          type: string
+          format: uri
+          description: TLS PostgreSQL URL when pgwire is available. Use an instance Cloud API key as the password. Sessions reconnect after four minutes; hot standby and Lite do not expose pgwire.
         proxy_url:
           type: string
           format: uri
@@ -8811,6 +9557,320 @@ components:
           type: string
           minLength: 1
           maxLength: 200
+    SharedSearchMetadata:
+      type: object
+      properties:
+        name:
+          type: string
+        folders:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+            required:
+              - id
+              - name
+      required:
+        - name
+        - folders
+    SharedSearchSource:
+      type: object
+      properties:
+        source_id:
+          type: string
+          format: uuid
+        instance_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - reader
+        generation:
+          type: string
+        folders:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+            required:
+              - id
+              - name
+        manifest:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Validated stock standalone corpus manifest. The ready publication operation carries the enclosing file SHA-256 and expected generation.
+          properties:
+            format:
+              type: string
+              enum:
+                - searchaf-standalone-v1
+            contract_version:
+              type: integer
+              enum:
+                - 1
+            corpus_revision:
+              type: string
+            mapping:
+              type: object
+              example:
+                table: files
+                physical_table: files
+                keyword_index: full_text_index_v0
+                vector_index: chunk_vectors
+                text_field: content
+                document_prefix: 'd:'
+                chunk_prefix: 'c:'
+            embedding:
+              type: object
+            coverage:
+              type: object
+              example:
+                selected_files: 12
+                extracted_documents: 10
+                excluded_files: 2
+                failed_files: 0
+                keyword_documents: 10
+                keyword_chunks: 21
+                total_chunks: 21
+                semantic_chunks: 1
+        owner_id:
+          type: string
+          format: uuid
+        owner_name:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+      required:
+        - source_id
+        - instance_id
+        - name
+        - role
+        - generation
+        - folders
+        - manifest
+        - owner_id
+        - owner_name
+    SharedSearchPerson:
+      type: object
+      properties:
+        invitation_id:
+          type: string
+          format: uuid
+        source_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        state:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        user_id:
+          type: string
+          format: uuid
+        owner_name:
+          type: string
+      required:
+        - invitation_id
+        - source_id
+        - name
+        - email
+        - state
+        - expires_at
+        - owner_name
+    SharedSearchCatalog:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedSearchSource'
+        invitations:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedSearchPerson'
+      required:
+        - sources
+        - invitations
+    SharedSearchOperation:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+        phase:
+          type: string
+          enum:
+            - uploading
+            - queued
+            - prepared
+            - activating
+            - ready
+            - failed
+            - cancelled
+        uploaded_bytes:
+          type: integer
+          format: int64
+        size_bytes:
+          type: integer
+          format: int64
+        expected_generation:
+          type: string
+        sha256:
+          type: string
+        error_code:
+          type: string
+      required:
+        - operation_id
+        - phase
+        - uploaded_bytes
+        - size_bytes
+        - expected_generation
+        - sha256
+    SharedSearchCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        folders:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+            required:
+              - id
+              - name
+        accept_lite_terms:
+          type: boolean
+          description: Explicit owner acceptance of the existing Lite hosting terms.
+        claim_lite_intro:
+          type: boolean
+          description: Request existing Lite intro admission; never fall back to paid creation.
+      required:
+        - name
+        - folders
+        - accept_lite_terms
+    SharedSearchArtifact:
+      type: object
+      properties:
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        size_bytes:
+          type: integer
+          format: int64
+        expected_generation:
+          type: string
+      required:
+        - sha256
+        - size_bytes
+        - expected_generation
+    PublishedSearchQuery:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        page_size:
+          type: integer
+        cursor:
+          $ref: '#/components/schemas/PublishedSearchCursor'
+        vector:
+          type: array
+          minItems: 768
+          maxItems: 768
+          items:
+            type: number
+            format: float
+        embedding:
+          type: object
+          description: Exact embedding profile returned in the published manifest.
+      oneOf:
+        - required:
+            - text
+        - required:
+            - vector
+            - embedding
+    PublishedSearchResults:
+      type: object
+      required:
+        - generation
+        - hits
+      properties:
+        generation:
+          type: integer
+          format: int64
+        hits:
+          type: array
+          items:
+            type: object
+            required:
+              - _id
+              - _source
+            properties:
+              _id:
+                type: string
+              _source:
+                type: object
+                additionalProperties: true
+        next_cursor:
+          $ref: '#/components/schemas/PublishedSearchCursor'
+    PublishedSearchRead:
+      type: object
+      required:
+        - generation
+        - _id
+        - _source
+      properties:
+        _id:
+          type: string
+        _source:
+          type: object
+          additionalProperties: true
+        generation:
+          type: integer
+          format: int64
+    PublishedSearchCursor:
+      type: object
+      required:
+        - generation
+        - offset
+        - binding
+      properties:
+        generation:
+          type: integer
+          format: int64
+        offset:
+          type: integer
+          minimum: 1
+        binding:
+          type: string
     MetricPanel:
       type: object
       required:
@@ -8963,6 +10023,25 @@ components:
         redirect_url:
           type: string
           description: URL to redirect to after login
+    SignupConfig:
+      type: object
+      required:
+        - enabled
+      properties:
+        enabled:
+          type: boolean
+        site_key:
+          type: string
+        action:
+          type: string
+    SocialSignupRequest:
+      type: object
+      required:
+        - turnstile_token
+      properties:
+        turnstile_token:
+          type: string
+          maxLength: 2048
     SignupRequest:
       type: object
       required:
@@ -8970,6 +10049,10 @@ components:
         - password
         - display_name
       properties:
+        turnstile_token:
+          type: string
+          maxLength: 2048
+          description: Required when signup verification is enabled. Validated before creating the account.
         email:
           type: string
           format: email
@@ -9335,6 +10418,9 @@ x-tagGroups:
   - name: Antfly Cloud Source Connections
     tags:
       - CloudSources
+  - name: Antfly Cloud Shared Searches
+    tags:
+      - SharedSearch
   - name: Colony Cloud Metrics API
     tags:
       - CloudObservability
@@ -9344,5 +10430,4 @@ x-tagGroups:
       - Signup
       - TwoFactor
       - Password
-      - Email
       - Profile

@@ -258,6 +258,30 @@ export interface paths {
         patch: operations["updateOrganizationMfaPolicy"];
         trace?: never;
     };
+    "/organizations/{org_id}/sso-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get organization SSO policy
+         * @description Get the persisted organization SSO enforcement policy. The extensible organization settings object cannot override this policy.
+         */
+        get: operations["getOrganizationSsoPolicy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update organization SSO policy
+         * @description Only the current owner may change this policy. Enablement requires current authentication through an enabled enterprise provider of this organization. Disabling an enforced policy also requires that SSO authentication. Machine credentials cannot change the policy.
+         */
+        patch: operations["updateOrganizationSsoPolicy"];
+        trace?: never;
+    };
     "/invitations/{token}": {
         parameters: {
             query?: never;
@@ -731,7 +755,7 @@ export interface paths {
         };
         /**
          * List cloud billing commitments
-         * @description List committed-capacity charges and refunds for cloud instances.
+         * @description List committed-capacity charges and refunds for cloud instances. Owners and Admins see the full organization history. Developers see only non-deleted instances accessible through their current direct or group grants. Filtering applies before pagination and to the total count; an inaccessible instance filter returns an empty list. Organization management keys require cloud.metrics.read and retain organization-wide access.
          */
         get: operations["listCloudCommitments"];
         put?: never;
@@ -908,26 +932,6 @@ export interface paths {
         /** Archive import job */
         post: operations["archiveImportJob"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Archive import job
-         * @description Archives the import job while retaining run history. This is an alias for the archive action.
-         */
-        delete: operations["deleteImportJob"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1814,6 +1818,264 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shared-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List accessible searches and pending invitations */
+        get: operations["discoverSharedSearches"];
+        put?: never;
+        /** Create an owner-hosted Lite destination */
+        post: operations["createSharedSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the caller's role and published capabilities */
+        get: operations["getSharedSearch"];
+        put?: never;
+        post?: never;
+        /** Delete the search and deprovision the instance */
+        delete: operations["deleteSharedSearch"];
+        options?: never;
+        head?: never;
+        /** Update the name and selected Drive folders */
+        patch: operations["editSharedSearch"];
+        trace?: never;
+    };
+    "/shared-searches/{source}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transfer management within the current host organization */
+        post: operations["transferSharedSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the owner, pending invitations and guests */
+        get: operations["listSharedSearchPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a reader to a published copy */
+        post: operations["inviteSharedSearchGuest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/people/{invite}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an invitation or accepted guest */
+        delete: operations["revokeSharedSearchGuest"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/invitations/{invite}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a verified recipient's invitation */
+        post: operations["acceptSharedSearchInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/invitations/{invite}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a verified recipient's invitation */
+        post: operations["declineSharedSearchInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/publications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reserve a bounded upload for a specific generation */
+        post: operations["startSharedSearchPublication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/publications/{operation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect upload progress or publication status */
+        get: operations["getSharedSearchPublication"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/publications/{operation}/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Append up to 4 MiB at the acknowledged offset */
+        put: operations["uploadSharedSearchChunk"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/publications/{operation}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue explicit validation and activation */
+        post: operations["publishSharedSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared-searches/{source}/publications/{operation}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel before the activation fence */
+        post: operations["cancelSharedSearchPublication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cloud/v1/{instance}/db/v1/tables/{table}/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Query the published generation */
+        post: operations["queryPublishedSharedSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cloud/v1/{instance}/db/v1/tables/{table}/lookup/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read extracted text from the published generation */
+        get: operations["readPublishedSharedSearchRow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{org_id}/cloud/instances/{instance_id}/metrics/panels": {
         parameters: {
             query?: never;
@@ -1859,6 +2121,43 @@ export interface paths {
         put?: never;
         /** Login with email and password */
         post: operations["postAuthLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/signup/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public signup verification configuration */
+        get: operations["getAuthSignupConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/signup/social": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete a pending verified-provider signup with a bot challenge
+         * @description Requires the short-lived HttpOnly continuation cookie and exact auth Origin. The continuation is consumed once; no identity fields are accepted from the browser.
+         */
+        post: operations["postAuthSignupSocial"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1985,7 +2284,7 @@ export interface paths {
         };
         /**
          * OAuth callback handler
-         * @description Handles OAuth provider callback, creates session, and redirects
+         * @description Handles OAuth provider success or cancellation, validates state, and redirects
          */
         get: operations["getAuthOauthProviderCallback"];
         put?: never;
@@ -2005,7 +2304,7 @@ export interface paths {
         };
         /**
          * Link OAuth provider to account
-         * @description Initiates OAuth flow to link a provider to the authenticated user's account
+         * @description Initiates OAuth linking with a full personal session, or redirects to personal sign-in
          */
         get: operations["getAuthOauthProviderLink"];
         put?: never;
@@ -2284,46 +2583,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/email/change": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Email changes are currently disabled
-         * @deprecated
-         */
-        post: operations["postAuthEmailChange"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/email/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Email changes are currently disabled
-         * @deprecated
-         */
-        post: operations["postAuthEmailConfirm"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/me": {
         parameters: {
             query?: never;
@@ -2464,7 +2723,13 @@ export interface components {
          * @enum {string}
          */
         OrganizationStatus: "active" | "frozen" | "deleted";
+        /** @description Organization details, or minimal membership discovery when sso_required is true. Protected details are omitted until enterprise sign-in. */
         Organization: {
+            /** @description This membership needs enterprise SSO before organization access. This is current-session access state, not a configurable policy field. */
+            readonly sso_required?: boolean;
+            readonly sso_providers?: components["schemas"]["OrganizationSsoProvider"][];
+            /** @description Current active membership role, returned by the organization detail endpoint for authenticated human callers. Omitted for machine principals and other organization representations. */
+            readonly current_user_role?: components["schemas"]["OrganizationRole"];
             id: components["schemas"]["UUID"];
             /**
              * @description Organization display name
@@ -2476,20 +2741,26 @@ export interface components {
              * @example acme-corp
              */
             slug: string;
-            owner_id: components["schemas"]["UUID"];
+            owner_id?: components["schemas"]["UUID"];
             /**
              * Format: email
              * @description Email for billing notifications
              * @example billing@acme.com
              */
-            billing_email: string;
-            status: components["schemas"]["OrganizationStatus"];
+            billing_email?: string;
+            status?: components["schemas"]["OrganizationStatus"];
             created_at: components["schemas"]["Timestamp"];
-            updated_at: components["schemas"]["Timestamp"];
+            updated_at?: components["schemas"]["Timestamp"];
             /** @description Extensible organization settings */
             settings?: {
                 [key: string]: unknown;
             } | null;
+        };
+        OrganizationSsoProvider: {
+            id: components["schemas"]["UUID"];
+            /** @enum {string} */
+            provider_type: "oidc" | "saml";
+            display_name: string;
         };
         /**
          * @description Organization-level role
@@ -2585,6 +2856,14 @@ export interface components {
         OrganizationMfaPolicy: {
             /** @description Whether MFA is required for human organization access. Password sign-in uses Antfly MFA. Enterprise OIDC/SAML and explicitly trusted social providers delegate MFA enforcement to the configured provider; delegated authentication is not proof of an Antfly MFA challenge. This can only transition from false to true through the public API. */
             require_two_factor: boolean;
+        };
+        OrganizationSsoPolicy: {
+            /** @description Whether the current session authenticated through this organization's enabled enterprise SSO provider. Required before enabling Require SSO; checked again during mutation. */
+            readonly authenticated_with_sso?: boolean;
+            /** @description Whether the current human is the active organization owner. Authentication requirements are checked again during mutation. */
+            readonly can_update?: boolean;
+            /** @description Require current enterprise SSO for all human access to this organization, including user API and CLI tokens. Default false. Machine credentials retain their separate authorization contract. */
+            require_sso: boolean;
         };
         "InvitationResponse-2": {
             /** @description Unique invitation identifier */
@@ -3120,9 +3399,13 @@ export interface components {
             /** @description Recorded engine placement from the creation request's storage object. Separate from the legacy per-node storage capacity field; immutable after creation. */
             readonly engine_storage?: components["schemas"]["CloudStorage"];
             readonly deployment_profile?: components["schemas"]["CloudDeploymentProfile"];
+            /** @description Colony supervisor init image pinned at shared search creation. The primary container uses the qualified stock Antfly release. */
+            readonly shared_search_image?: string;
             /** @description Server-bound import operation that must finish before the database starts serving. */
             readonly lite_import_operation_id?: string;
-            /** @description Server-admitted immutable runtime image for an isolated Lite evaluation. Never supplied through capacity updates. */
+            /** @description Digest-pinned transfer agent installed by the operator for portable Lite snapshots. */
+            readonly lite_transfer_agent_image?: string;
+            /** @description Digest-pinned Antfly runtime selected by the server for Lite. */
             readonly lite_runtime_image?: string;
             readonly hot_standby?: components["schemas"]["CloudHotStandby"];
             /**
@@ -3168,12 +3451,14 @@ export interface components {
                 count?: number;
             };
             /**
-             * @description Desired Antfly shared inference state. Omitted defaults to enabled for existing instances.
+             * @description Desired Antfly shared inference state. Managed Lite and standard databases default to enabled. Isolated shared-search copies use local inference.
              * @enum {string}
              */
             shared_inference_mode?: "enabled" | "disabled";
         };
         CloudInstance: {
+            /** @description Current caller's effective instance actions, returned by the instance detail endpoint. These UI hints never replace authorization of individual requests; table actions still require access to the target table. */
+            readonly allowed_actions?: string[];
             /**
              * Format: date-time
              * @description Exclusive end of this database's introductory free year. Present only when this instance owns the organization's grant.
@@ -3200,10 +3485,7 @@ export interface components {
              * @example us-central1
              */
             region: string;
-            /**
-             * @description Whether this instance may use Antfly shared inference.
-             * @default true
-             */
+            /** @description Effective shared inference setting. Managed databases default to true. Explicitly disabled databases and isolated shared-search copies report false. */
             shared_inference_enabled: boolean;
             node_config?: components["schemas"]["NodeConfig"];
             /** @description Recorded creation-time engine storage placement. Immutable; relocating storage.artifacts requires an explicit migration. */
@@ -3355,6 +3637,11 @@ export interface components {
             };
         };
         ConnectionDetails: {
+            /**
+             * Format: uri
+             * @description TLS PostgreSQL URL when pgwire is available. Use an instance Cloud API key as the password. Sessions reconnect after four minutes; hot standby and Lite do not expose pgwire.
+             */
+            pgwire_url?: string;
             /**
              * Format: uri
              * @description Colony proxy URL for accessing this instance
@@ -4145,6 +4432,151 @@ export interface components {
         SourceConnectionUpdate: {
             display_name: string;
         };
+        SharedSearchMetadata: {
+            name: string;
+            folders: {
+                id: string;
+                name: string;
+            }[];
+        };
+        SharedSearchSource: {
+            /** Format: uuid */
+            source_id: string;
+            /** Format: uuid */
+            instance_id: string;
+            name: string;
+            /** @enum {string} */
+            role: "owner" | "reader";
+            generation: string;
+            folders: {
+                id: string;
+                name: string;
+            }[];
+            /** @description Validated stock standalone corpus manifest. The ready publication operation carries the enclosing file SHA-256 and expected generation. */
+            manifest: ({
+                /** @enum {string} */
+                format?: "searchaf-standalone-v1";
+                /** @enum {integer} */
+                contract_version?: 1;
+                corpus_revision?: string;
+                /**
+                 * @example {
+                 *       "table": "files",
+                 *       "physical_table": "files",
+                 *       "keyword_index": "full_text_index_v0",
+                 *       "vector_index": "chunk_vectors",
+                 *       "text_field": "content",
+                 *       "document_prefix": "d:",
+                 *       "chunk_prefix": "c:"
+                 *     }
+                 */
+                mapping?: Record<string, never>;
+                embedding?: Record<string, never>;
+                /**
+                 * @example {
+                 *       "selected_files": 12,
+                 *       "extracted_documents": 10,
+                 *       "excluded_files": 2,
+                 *       "failed_files": 0,
+                 *       "keyword_documents": 10,
+                 *       "keyword_chunks": 21,
+                 *       "total_chunks": 21,
+                 *       "semantic_chunks": 1
+                 *     }
+                 */
+                coverage?: Record<string, never>;
+            } & {
+                [key: string]: unknown;
+            }) | null;
+            /** Format: uuid */
+            owner_id: string;
+            owner_name: string;
+            /** Format: date-time */
+            published_at?: string;
+        };
+        SharedSearchPerson: {
+            /** Format: uuid */
+            invitation_id: string;
+            /** Format: uuid */
+            source_id: string;
+            name: string;
+            /** Format: email */
+            email: string;
+            state: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: uuid */
+            user_id?: string;
+            owner_name: string;
+        };
+        SharedSearchCatalog: {
+            sources: components["schemas"]["SharedSearchSource"][];
+            invitations: components["schemas"]["SharedSearchPerson"][];
+        };
+        SharedSearchOperation: {
+            /** Format: uuid */
+            operation_id: string;
+            /** @enum {string} */
+            phase: "uploading" | "queued" | "prepared" | "activating" | "ready" | "failed" | "cancelled";
+            /** Format: int64 */
+            uploaded_bytes: number;
+            /** Format: int64 */
+            size_bytes: number;
+            expected_generation: string;
+            sha256: string;
+            error_code?: string;
+        };
+        SharedSearchCreate: {
+            name: string;
+            folders: {
+                id: string;
+                name: string;
+            }[];
+            /** @description Explicit owner acceptance of the existing Lite hosting terms. */
+            accept_lite_terms: boolean;
+            /** @description Request existing Lite intro admission; never fall back to paid creation. */
+            claim_lite_intro?: boolean;
+        };
+        SharedSearchArtifact: {
+            sha256: string;
+            /** Format: int64 */
+            size_bytes: number;
+            expected_generation: string;
+        };
+        PublishedSearchQuery: {
+            text?: string;
+            limit?: number;
+            page_size?: number;
+            cursor?: components["schemas"]["PublishedSearchCursor"];
+            vector?: number[];
+            /** @description Exact embedding profile returned in the published manifest. */
+            embedding?: Record<string, never>;
+        } & (unknown | unknown);
+        PublishedSearchResults: {
+            /** Format: int64 */
+            generation: number;
+            hits: {
+                _id: string;
+                _source: {
+                    [key: string]: unknown;
+                };
+            }[];
+            next_cursor?: components["schemas"]["PublishedSearchCursor"];
+        };
+        PublishedSearchRead: {
+            _id: string;
+            _source: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            generation: number;
+        };
+        PublishedSearchCursor: {
+            /** Format: int64 */
+            generation: number;
+            offset: number;
+            binding: string;
+        };
         MetricPanel: {
             id: string;
             title: string;
@@ -4212,7 +4644,17 @@ export interface components {
             /** @description URL to redirect to after login */
             redirect_url?: string;
         };
+        SignupConfig: {
+            enabled: boolean;
+            site_key?: string;
+            action?: string;
+        };
+        SocialSignupRequest: {
+            turnstile_token: string;
+        };
         SignupRequest: {
+            /** @description Required when signup verification is enabled. Validated before creating the account. */
+            turnstile_token?: string;
             /** Format: email */
             email: string;
             /** Format: password */
@@ -5029,6 +5471,63 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationMfaPolicy"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getOrganizationSsoPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization ID */
+                org_id: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Organization SSO policy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationSsoPolicy"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateOrganizationSsoPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization ID */
+                org_id: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationSsoPolicy"];
+            };
+        };
+        responses: {
+            /** @description Organization SSO policy updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationSsoPolicy"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -6329,36 +6828,6 @@ export interface operations {
         };
     };
     archiveImportJob: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Organization ID */
-                org_id: components["parameters"]["OrgId"];
-                /** @description Cloud instance ID */
-                instance_id: components["parameters"]["InstanceId"];
-                /** @description Import job ID */
-                job_id: components["parameters"]["JobId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Import job archived */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportJob"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    deleteImportJob: {
         parameters: {
             query?: never;
             header?: never;
@@ -8561,6 +9030,632 @@ export interface operations {
             };
         };
     };
+    discoverSharedSearches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchCatalog"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createSharedSearch: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Design reviews",
+                 *       "folders": [
+                 *         {
+                 *           "id": "drive-folder",
+                 *           "name": "Design reviews"
+                 *         }
+                 *       ],
+                 *       "accept_lite_terms": true,
+                 *       "claim_lite_intro": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["SharedSearchCreate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchSource"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSharedSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchSource"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteSharedSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editSharedSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedSearchMetadata"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchSource"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    transferSharedSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    user_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        owner_id: string;
+                    };
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listSharedSearchPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        owner_id: string;
+                        people: components["schemas"]["SharedSearchPerson"][];
+                    };
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inviteSharedSearchGuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "email": "reader@example.test"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchPerson"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeSharedSearchGuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+                invite: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        state: string;
+                    };
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    acceptSharedSearchInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchPerson"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    declineSharedSearchInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchPerson"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startSharedSearchPublication: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "expected_generation": "",
+                 *       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 *       "size_bytes": 2400000
+                 *     }
+                 */
+                "application/json": components["schemas"]["SharedSearchArtifact"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchOperation"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSharedSearchPublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+                operation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchOperation"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    uploadSharedSearchChunk: {
+        parameters: {
+            query?: never;
+            header: {
+                "Upload-Offset": number;
+            };
+            path: {
+                source: string;
+                operation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchOperation"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publishSharedSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+                operation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchOperation"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelSharedSearchPublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+                operation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedSearchOperation"];
+                };
+            };
+            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    queryPublishedSharedSearch: {
+        parameters: {
+            query?: {
+                /** @description Decimal generation from discovery. A stale reference returns 409. */
+                generation?: string;
+            };
+            header?: never;
+            path: {
+                instance: string;
+                table: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "text": "solar",
+                 *       "limit": 20
+                 *     }
+                 */
+                "application/json": components["schemas"]["PublishedSearchQuery"];
+            };
+        };
+        responses: {
+            /** @description The current caller is authorized to read the selected generation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedSearchResults"];
+                };
+            };
+            /** @description Sleeping or temporarily unavailable. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RFC 7807 problem */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readPublishedSharedSearchRow: {
+        parameters: {
+            query?: {
+                /** @description Decimal generation from discovery. A stale reference returns 409. */
+                generation?: string;
+            };
+            header?: never;
+            path: {
+                instance: string;
+                table: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current caller is authorized to read the selected generation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedSearchRead"];
+                };
+            };
+            /** @description Sleeping or temporarily unavailable. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RFC 7807 problem */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listMetricPanels: {
         parameters: {
             query?: never;
@@ -8676,6 +9771,85 @@ export interface operations {
             };
         };
     };
+    getAuthSignupConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public verification configuration (never a secret) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupConfig"];
+                };
+            };
+        };
+    };
+    postAuthSignupSocial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocialSignupRequest"];
+            };
+        };
+        responses: {
+            /** @description Account sign-in continuation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Invalid or expired signup continuation */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid origin or bot verification */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Restart sign-in to reconnect an existing account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many signup attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Signup temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     postAuthSignup: {
         parameters: {
             query?: never;
@@ -8707,6 +9881,15 @@ export interface operations {
                     "application/json": components["schemas"]["AuthError"];
                 };
             };
+            /** @description Signup verification failed or expired */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthError"];
+                };
+            };
             /** @description User already exists */
             409: {
                 headers: {
@@ -8715,6 +9898,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuthError"];
                 };
+            };
+            /** @description Signup rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Signup rate limit store unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -8921,8 +10118,10 @@ export interface operations {
     getAuthOauthProviderCallback: {
         parameters: {
             query: {
-                /** @description OAuth authorization code */
-                code: string;
+                /** @description OAuth authorization code; required unless the provider returns an error */
+                code?: string;
+                /** @description OAuth provider error, including access_denied when the user cancels */
+                error?: string;
                 /** @description CSRF protection state */
                 state: string;
             };
@@ -8943,7 +10142,7 @@ export interface operations {
                     "application/json": components["schemas"]["SuccessResponse"];
                 };
             };
-            /** @description Redirect after successful authentication */
+            /** @description Redirect after authentication or to retry a cancelled or failed provider sign-in */
             302: {
                 headers: {
                     [name: string]: unknown;
@@ -8990,21 +10189,12 @@ export interface operations {
                     "application/json": components["schemas"]["SuccessResponse"];
                 };
             };
-            /** @description Redirect to OAuth provider */
+            /** @description Redirect to OAuth provider or to personal sign-in before linking */
             302: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthError"];
-                };
             };
         };
     };
@@ -9586,46 +10776,6 @@ export interface operations {
             };
             /** @description Authentication required */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthError"];
-                };
-            };
-        };
-    };
-    postAuthEmailChange: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Email changes are disabled, including previously issued confirmation links */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthError"];
-                };
-            };
-        };
-    };
-    postAuthEmailConfirm: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Email changes are disabled, including previously issued confirmation links */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };
