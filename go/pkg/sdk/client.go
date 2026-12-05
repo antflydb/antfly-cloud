@@ -49,6 +49,7 @@ type CloudInstance struct {
 	Mode                      string        `json:"mode"`
 	Status                    string        `json:"status"`
 	Region                    string        `json:"region"`
+	HotStandbyEligible        bool          `json:"hot_standby_eligible"`
 	SharedInferenceEnabled    bool          `json:"shared_inference_enabled"`
 	Storage                   *CloudStorage `json:"storage,omitempty"`
 	NodeConfig                NodeConfig    `json:"node_config"`
@@ -82,7 +83,6 @@ type NodeConfig struct {
 	DataNodes             int                           `json:"data_nodes"`
 	CPU                   string                        `json:"cpu"`
 	Memory                string                        `json:"memory"`
-	Storage               string                        `json:"storage"`
 	MetadataStorage       string                        `json:"metadata_storage"`
 	DataStorage           string                        `json:"data_storage"`
 	ReplicationFactor     int                           `json:"replication_factor"`
@@ -1032,6 +1032,7 @@ func mapCloudInstance(i oapi.CloudInstance) CloudInstance {
 		Status:                    string(i.Status),
 		Region:                    i.Region,
 		SharedInferenceEnabled:    i.SharedInferenceEnabled,
+		HotStandbyEligible:        i.HotStandbyEligible,
 		Storage:                   i.Storage,
 		NodeConfig:                mapNodeConfig(i.NodeConfig),
 		VersionPolicy:             string(i.VersionPolicy),
@@ -1066,7 +1067,6 @@ func mapNodeConfig(n oapi.NodeConfig) NodeConfig {
 		DataNodes:             n.DataNodes,
 		CPU:                   n.Cpu,
 		Memory:                n.Memory,
-		Storage:               n.Storage,
 		MetadataStorage:       n.MetadataStorage,
 		DataStorage:           n.DataStorage,
 		ReplicationFactor:     n.ReplicationFactor,

@@ -23,6 +23,7 @@ func TestInstancesReturnEveryPageAndPreserveContract(t *testing.T) {
 		fixtures[i] = instanceFixture(i)
 	}
 	fixtures[0]["shared_inference_enabled"] = true
+	fixtures[0]["hot_standby_eligible"] = true
 	fixtures[0]["storage"] = storageFixture("instance")
 	fixtures[0]["node_config"] = map[string]any{
 		"accelerator":              map[string]any{"count": 2, "type": "nvidia-a100"},
@@ -36,7 +37,6 @@ func TestInstancesReturnEveryPageAndPreserveContract(t *testing.T) {
 		"data_nodes":               5,
 		"cpu":                      "2",
 		"memory":                   "8Gi",
-		"storage":                  "10Gi",
 		"metadata_storage":         "4Gi",
 		"data_storage":             "20Gi",
 		"replication_factor":       3,
@@ -68,7 +68,7 @@ func TestInstancesReturnEveryPageAndPreserveContract(t *testing.T) {
 	}
 
 	got := instances[0]
-	if !got.SharedInferenceEnabled || got.Storage == nil || got.Storage.Artifacts == nil || got.Storage.Artifacts.Bucket != "instance-bucket" {
+	if !got.HotStandbyEligible || !got.SharedInferenceEnabled || got.Storage == nil || got.Storage.Artifacts == nil || got.Storage.Artifacts.Bucket != "instance-bucket" {
 		t.Fatalf("instance state = %#v", got)
 	}
 	node := got.NodeConfig
@@ -78,7 +78,7 @@ func TestInstancesReturnEveryPageAndPreserveContract(t *testing.T) {
 		node.InitialRuntime == nil || node.InitialRuntime.ImageDigest != "sha256:abc" ||
 		node.LiteImportOperationID != "import-1" || node.LiteRuntimeImage != "lite-image" ||
 		node.MetadataNodes != 3 || node.DataNodes != 5 || node.CPU != "2" || node.Memory != "8Gi" ||
-		node.Storage != "10Gi" || node.MetadataStorage != "4Gi" || node.DataStorage != "20Gi" ||
+		node.MetadataStorage != "4Gi" || node.DataStorage != "20Gi" ||
 		node.ReplicationFactor != 3 || node.SharedInferenceMode != "disabled" {
 		t.Fatalf("node config = %#v", node)
 	}

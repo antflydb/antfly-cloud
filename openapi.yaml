@@ -193,7 +193,6 @@ paths:
                       type: object
                       required:
                         - invitation_id
-                        - token
                         - email
                         - organization_id
                         - organization_name
@@ -204,11 +203,6 @@ paths:
                       properties:
                         invitation_id:
                           $ref: '#/components/schemas/UUID'
-                        token:
-                          type: string
-                          minLength: 36
-                          maxLength: 36
-                          description: Non-secret invitation UUID reference; requires authenticated invitee or manager access. The token field is retained as a compatibility alias for invitation_id.
                         email:
                           type: string
                           format: email
@@ -3993,6 +3987,7 @@ paths:
                     type: boolean
                   config:
                     type: object
+                    additionalProperties: true
                     description: Provider fields needed to select source content
         '400':
           description: Invalid destination or connection
@@ -5899,7 +5894,7 @@ components:
           description: Invitation status
         token:
           type: string
-          description: Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Invitation lists instead return a non-secret UUID reference in their separate token fields.
+          description: Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Authenticated invitation lists return the non-secret UUID in invitation_id.
           minLength: 64
           maxLength: 64
           pattern: ^[a-f0-9]{64}$
@@ -6878,7 +6873,7 @@ components:
     CloudHotStandby:
       type: object
       readOnly: true
-      description: Durable enablement and observed replication state. Empty legacy single-table topologies wait without standby provisioning or capacity charges. Catalog-replicating topologies activate immediately, including empty instances, and may create tables once ready. Unreplicated configuration remains frozen after activation.
+      description: Durable enablement and observed replication state. Catalog-replicating topologies activate immediately, including empty instances, and may create tables once ready. Unreplicated configuration remains frozen after activation.
       required:
         - phase
         - topology_id
@@ -6886,7 +6881,6 @@ components:
         phase:
           type: string
           enum:
-            - waiting_for_tables
             - preparing
             - seeding
             - ready
@@ -6898,15 +6892,7 @@ components:
           description: The stopped primary catalog has been validated for this topology.
         catalog_replication:
           type: boolean
-          description: Whole-instance replication includes tables created after enablement. Requires a compatible runtime and operator. False retains the legacy single-table topology.
-        table_name:
-          type: string
-        table_id:
-          type: integer
-          format: uint64
-        shard_id:
-          type: integer
-          format: uint64
+          description: Whole-instance replication includes tables created after enablement. Requires a compatible runtime and operator.
         source_pvc_uid:
           type: string
         target_pvc_uid:
@@ -7017,11 +7003,6 @@ components:
           type: string
           description: Memory request per node (e.g., "4Gi", "8Gi")
           example: 4Gi
-        storage:
-          type: string
-          description: 'Deprecated: use data_storage instead. Persistent storage per data node.'
-          example: 10Gi
-          deprecated: true
         metadata_storage:
           type: string
           description: Persistent storage per metadata node (e.g., "2Gi", "5Gi")
@@ -7117,6 +7098,10 @@ components:
           description: Error message if provisioning failed
         version_policy:
           $ref: '#/components/schemas/CloudInstanceVersionPolicy'
+        hot_standby_eligible:
+          type: boolean
+          readOnly: true
+          description: This instance satisfies the runtime and instance requirements to request standby enablement. Activation also verifies release approval, operator compatibility and capacity.
         current_antfly_version:
           type: string
           nullable: true
@@ -7262,7 +7247,7 @@ components:
       properties:
         enable_hot_standby:
           type: boolean
-          description: Configure one synchronous standby for a single instance. Empty legacy v0.2.1 instances wait for one eligible table without provisioning or standby capacity charges. Catalog-capable v0.2.3 and later stable v0.2 patch instances activate immediately with zero or more tables. Requires a supported digest-pinned runtime, compatible operator, Starter, Standard or Pro, and acknowledgement of the maintenance window and frozen configuration. Cannot be combined with other updates.
+          description: Configure one synchronous standby for a single instance. Stable v0.3.x and v0.4.x instances activate immediately with zero or more tables. Requires a supported digest-pinned runtime, compatible operator, Starter, Standard or Pro, and acknowledgement of the maintenance window and frozen configuration. Cannot be combined with other updates.
         name:
           type: string
           minLength: 1
@@ -7318,10 +7303,6 @@ components:
         memory:
           type: string
           description: Memory request per node (e.g., "4Gi", "8Gi")
-        storage:
-          type: string
-          description: 'Deprecated: use data_storage instead'
-          deprecated: true
         metadata_storage:
           type: string
           description: Persistent storage per metadata node (e.g., "2Gi", "5Gi")
@@ -8387,16 +8368,10 @@ components:
     S3ObjectListResponse:
       type: object
       required:
-        - data
         - objects
         - prefixes
         - truncated
       properties:
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/S3ObjectSummary'
-          description: Backward-compatible alias for objects.
         objects:
           type: array
           items:
