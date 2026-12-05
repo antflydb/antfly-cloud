@@ -530,7 +530,23 @@ func TestSourcesRunsWait(t *testing.T) {
 	}
 }
 
-func TestSourcesSyncUsesManagementRuns(t *testing.T) {
+func TestSourcesCommandHelpAndRemovedSync(t *testing.T) {
+	for _, args := range [][]string{{"sources"}, {"sources", "--help"}} {
+		var output bytes.Buffer
+		cmd := newRootCommand(&output, &output)
+		cmd.SetArgs(args)
+		if err := cmd.Execute(); err != nil || !strings.Contains(output.String(), "Available Commands:") {
+			t.Fatalf("%v returned %v with output %q", args, err, output.String())
+		}
+	}
+	cmd := newRootCommand(io.Discard, io.Discard)
+	cmd.SetArgs([]string{"sources", "sync", "engineering-docs"})
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "unknown command") {
+		t.Fatalf("sources sync returned %v, want unknown command", err)
+	}
+}
+
+func TestSourcesRunUsesManagementRuns(t *testing.T) {
 	for _, flags := range []bool{false, true} {
 		name := "plain"
 		if flags {
@@ -545,29 +561,29 @@ func TestSourcesSyncUsesManagementRuns(t *testing.T) {
 				if flags {
 					var body management.RunInput
 					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-						t.Errorf("decoding sync run input: %v", err)
+						t.Errorf("decoding run input: %v", err)
 					} else if !body.Restart {
-						t.Error("sync --restart did not restart the management run")
+						t.Error("run --restart did not restart the management run")
 					}
-					if got := r.Header.Get("Idempotency-Key"); got != "sync-retry" {
-						t.Errorf("sync key = %q, want sync-retry", got)
+					if got := r.Header.Get("Idempotency-Key"); got != "run-retry" {
+						t.Errorf("run key = %q, want run-retry", got)
 					}
 				}
 				managementTestJSON(t, w, runsTestRunValue("pending"))
 			})
-			args := []string{"sync", "engineering-docs"}
+			args := []string{"run", "engineering-docs"}
 			if flags {
-				args = append(args, "--restart", "--idempotency-key", "sync-retry")
+				args = append(args, "--restart", "--idempotency-key", "run-retry")
 			}
 			err := f.execute(context.Background(), args...)
 			if got := f.legacy.Load(); got != 0 {
-				t.Errorf("sync issued %d legacy import-job requests", got)
+				t.Errorf("run issued %d legacy import-job requests", got)
 			}
 			if err != nil {
-				t.Fatalf("sources sync: %v", err)
+				t.Fatalf("sources run: %v", err)
 			}
 			if got := f.posts.Load(); got != 1 {
-				t.Errorf("sync management run POSTs = %d, want 1", got)
+				t.Errorf("management run POSTs = %d, want 1", got)
 			}
 		})
 	}

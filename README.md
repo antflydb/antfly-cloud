@@ -6,6 +6,16 @@ The source of truth for the Antfly Cloud service implementation lives in the
 private Colony repository. This repository owns public client code and public
 release artifacts.
 
+## v0.4 client changes
+
+Use `antfly-cloud sources run <source>` in scripts that previously invoked
+`sources sync`. Both commands used the hosted acquisition-run API.
+
+Configure AI provider credentials on the cloud instance that uses them.
+The SDK has removed the organization-level hooks `useAIProviderConfigs`,
+`useCreateAIProviderConfig`, `useUpdateAIProviderConfig`, and
+`useDeleteAIProviderConfig`, along with their provider configuration types.
+
 ## Layout
 
 ```text

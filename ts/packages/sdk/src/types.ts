@@ -2620,7 +2620,7 @@ export interface components {
              * @enum {string}
              */
             status: "invited";
-            /** @description Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Invitation lists instead return a non-secret UUID reference in their separate token fields. */
+            /** @description Secret 64-character bearer returned only when this invitation is created. Use it to construct the acceptance link; protect it as a credential. Authenticated invitation lists return the non-secret UUID in invitation_id. */
             token: string;
         };
         "GetInvitationResponse-2": {
@@ -3090,20 +3090,15 @@ export interface components {
          * @enum {string}
          */
         CloudAPIKeyType: "read_only" | "read_write" | "admin";
-        /** @description Durable enablement and observed replication state. Empty legacy single-table topologies wait without standby provisioning or capacity charges. Catalog-replicating topologies activate immediately, including empty instances, and may create tables once ready. Unreplicated configuration remains frozen after activation. */
+        /** @description Durable enablement and observed replication state. Catalog-replicating topologies activate immediately, including empty instances, and may create tables once ready. Unreplicated configuration remains frozen after activation. */
         CloudHotStandby: {
             /** @enum {string} */
-            phase: "waiting_for_tables" | "preparing" | "seeding" | "ready" | "degraded";
+            phase: "preparing" | "seeding" | "ready" | "degraded";
             topology_id: string;
             /** @description The stopped primary catalog has been validated for this topology. */
             catalog_prepared?: boolean;
-            /** @description Whole-instance replication includes tables created after enablement. Requires a compatible runtime and operator. False retains the legacy single-table topology. */
+            /** @description Whole-instance replication includes tables created after enablement. Requires a compatible runtime and operator. */
             catalog_replication?: boolean;
-            table_name?: string;
-            /** Format: uint64 */
-            table_id?: number;
-            /** Format: uint64 */
-            shard_id?: number;
             source_pvc_uid?: string;
             target_pvc_uid?: string;
             /** Format: int64 */
@@ -3167,12 +3162,6 @@ export interface components {
              * @example 4Gi
              */
             memory?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: use data_storage instead. Persistent storage per data node.
-             * @example 10Gi
-             */
-            storage?: string;
             /**
              * @description Persistent storage per metadata node (e.g., "2Gi", "5Gi")
              * @example 2Gi
@@ -3241,6 +3230,8 @@ export interface components {
             /** @description Error message if provisioning failed */
             provisioning_error?: string | null;
             version_policy?: components["schemas"]["CloudInstanceVersionPolicy"];
+            /** @description This instance satisfies the runtime and instance requirements to request standby enablement. Activation also verifies release approval, operator compatibility and capacity. */
+            readonly hot_standby_eligible?: boolean;
             /**
              * @description Currently healthy Antfly runtime version.
              * @example v0.2.0
@@ -3324,7 +3315,7 @@ export interface components {
             is_default: boolean;
         };
         UpdateCloudInstanceRequest: {
-            /** @description Configure one synchronous standby for a single instance. Empty legacy v0.2.1 instances wait for one eligible table without provisioning or standby capacity charges. Catalog-capable v0.2.3 and later stable v0.2 patch instances activate immediately with zero or more tables. Requires a supported digest-pinned runtime, compatible operator, Starter, Standard or Pro, and acknowledgement of the maintenance window and frozen configuration. Cannot be combined with other updates. */
+            /** @description Configure one synchronous standby for a single instance. Stable v0.3.x and v0.4.x instances activate immediately with zero or more tables. Requires a supported digest-pinned runtime, compatible operator, Starter, Standard or Pro, and acknowledgement of the maintenance window and frozen configuration. Cannot be combined with other updates. */
             enable_hot_standby?: boolean;
             /** @description New display name */
             name?: string;
@@ -3368,11 +3359,6 @@ export interface components {
             cpu?: string;
             /** @description Memory request per node (e.g., "4Gi", "8Gi") */
             memory?: string;
-            /**
-             * @deprecated
-             * @description Deprecated: use data_storage instead
-             */
-            storage?: string;
             /** @description Persistent storage per metadata node (e.g., "2Gi", "5Gi") */
             metadata_storage?: string;
             /** @description Persistent storage per data node (e.g., "10Gi", "50Gi") */
@@ -3972,8 +3958,6 @@ export interface components {
             last_modified?: components["schemas"]["Timestamp"];
         };
         S3ObjectListResponse: {
-            /** @description Backward-compatible alias for objects. */
-            data: components["schemas"]["S3ObjectSummary"][];
             objects: components["schemas"]["S3ObjectSummary"][];
             prefixes: string[];
             /** @description True when the listing reached the server-side object limit. */
@@ -4614,8 +4598,6 @@ export interface operations {
                     "application/json": {
                         data: {
                             invitation_id: components["schemas"]["UUID"];
-                            /** @description Non-secret invitation UUID reference; requires authenticated invitee or manager access. The token field is retained as a compatibility alias for invitation_id. */
-                            token: string;
                             /** Format: email */
                             email: string;
                             organization_id: components["schemas"]["UUID"];
@@ -8172,7 +8154,9 @@ export interface operations {
                         status: string;
                         enabled: boolean;
                         /** @description Provider fields needed to select source content */
-                        config: Record<string, never>;
+                        config: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };

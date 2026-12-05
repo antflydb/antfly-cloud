@@ -37,8 +37,7 @@ antfly-cloud sources runs cancel engineering-docs RUN_ID
 Each submission carries an idempotency key. Pass `--idempotency-key KEY` to retry
 the same submission safely without starting a duplicate run. `--wait` watches
 the hosted run; a timeout or Ctrl-C only stops watching and prints the command to
-resume. Cancellation is always explicit. `sources sync` is a deprecated alias of
-`sources run`. `sources pause|resume` pause or resume a source's hosted schedule.
+resume. Cancellation is always explicit. `sources pause|resume` pause or resume a source's hosted schedule.
 
 ## Declare sources in a file
 
