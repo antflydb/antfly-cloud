@@ -1,4 +1,4 @@
-import createClient from "openapi-fetch";
+import createClient, { defaultBodySerializer } from "openapi-fetch";
 import type { paths } from "./types";
 
 export type CloudAPIErrorKind = "authorization" | "request" | "service";
@@ -37,8 +37,22 @@ export function cloudAPIError(error: unknown, response: Response, fallback: stri
 export const client = createClient<paths>({
   baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1",
   credentials: "include", // Send cookies with requests (for JWT)
+  bodySerializer(...args: Parameters<typeof defaultBodySerializer>) {
+    return ArrayBuffer.isView(args[0]) ? args[0] : defaultBodySerializer(...args);
+  },
   // Explicit fetch reference ensures MSW can intercept in test environment
   fetch: (req) => fetch(req),
+});
+
+client.use({
+  onRequest({ request, schemaPath }) {
+    if (
+      request.method === "PUT" &&
+      schemaPath === "/shared-searches/{source}/publications/{operation}/upload"
+    ) {
+      request.headers.set("Content-Type", "application/octet-stream");
+    }
+  },
 });
 
 export default client;

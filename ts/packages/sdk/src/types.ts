@@ -9481,7 +9481,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/octet-stream": string;
+                "application/octet-stream": Uint8Array<ArrayBuffer>;
             };
         };
         responses: {

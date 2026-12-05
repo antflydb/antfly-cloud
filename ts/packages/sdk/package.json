@@ -28,7 +28,7 @@
   "scripts": {
     "build": "tsup",
     "clean": "rm -rf dist",
-    "generate": "openapi-typescript ../../../openapi.yaml -o ./src/types.ts",
+    "generate": "node generate-types.mjs",
     "lint": "biome lint src",
     "check-types": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"

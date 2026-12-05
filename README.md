@@ -20,6 +20,8 @@ The SDK has removed the organization-level hooks `useAIProviderConfigs`,
 `useCreateAIProviderConfig`, `useUpdateAIProviderConfig`, and
 `useDeleteAIProviderConfig`, along with their provider configuration types.
 
+The exported TypeScript `client` defaults to the management API base URL. For published search queries and row lookups, pass the platform origin (for example, `baseUrl: "https://platform.antfly.io"`) in the request options. For signup operations, pass the auth server base (for example, `baseUrl: "https://auth.antfly.io/auth/v1"`). Publication uploads use the management URL and accept a `Uint8Array` chunk with the `Upload-Offset` header.
+
 ## Layout
 
 ```text
