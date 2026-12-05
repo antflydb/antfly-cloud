@@ -94,7 +94,7 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 			}
 			return st.out.Print(connection, func() error {
 				if provider == "microsoft_365" {
-					fmt.Fprintf(st.out.W, "Connected: %s (%s)\nChoose Microsoft content in the dashboard.\n", connection.DisplayName, connection.ID)
+					fmt.Fprintf(st.out.W, "Connected: %s (%s)\nPreview content with: antfly-cloud sources preview --connection %s --resource SERVICE\n", connection.DisplayName, connection.ID, connection.ID)
 					return nil
 				}
 				fmt.Fprintf(st.out.W, "Connected: %s (%s)\nList content with: antfly-cloud connections resources %s --resource SERVICE\n", connection.DisplayName, connection.ID, connection.ID)
@@ -103,7 +103,7 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 		}
 		return st.out.Print(status, func() error {
 			if provider == "microsoft_365" {
-				fmt.Fprintf(st.out.W, "Connected: %s\nChoose Microsoft content in the dashboard.\n", status.ProviderAuthID)
+				fmt.Fprintf(st.out.W, "Connected: %s\nPreview content with: antfly-cloud sources preview --connection %s --resource SERVICE\n", status.ProviderAuthID, status.ProviderAuthID)
 				return nil
 			}
 			fmt.Fprintf(st.out.W, "Connected: %s\nList content with: antfly-cloud connections resources %s --resource SERVICE\n", status.ProviderAuthID, status.ProviderAuthID)
@@ -262,6 +262,7 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			microsoftResource := resource == "sharepoint" || resource == "onedrive"
 			var chosen *sdk.SourceConnection
 			if target != "" {
 				resolved, err := st.client.ResolveSourceConnection(cmd.Context(), org.ID, instance.ID, connection, target)
@@ -269,14 +270,18 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 				switch {
 				case err == nil:
 					chosen = &resolved
-				case errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound:
+				case !microsoftResource && errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound:
 					// Older Cloud releases only expose connection listing.
 				default:
 					return err
 				}
 			}
 			if chosen == nil {
-				connections, err := st.client.SourceConnections(cmd.Context(), org.ID, instance.ID, "")
+				provider := ""
+				if microsoftResource {
+					provider = "microsoft_365"
+				}
+				connections, err := st.client.SourceConnections(cmd.Context(), org.ID, instance.ID, provider)
 				if err != nil {
 					return err
 				}
@@ -290,11 +295,24 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 			if chosen == nil || !chosen.Enabled || chosen.Status != "active" {
 				return fmt.Errorf("source connection is not active")
 			}
+			microsoft := chosen.Provider == "microsoft_365"
+			if !microsoft && microsoftResource {
+				return fmt.Errorf("choose an active Microsoft 365 connection")
+			}
+			every, permissionTTL := every, permissionTTL
+			if microsoft {
+				if !cmd.Flags().Changed("every") {
+					every = time.Hour
+				}
+				if !cmd.Flags().Changed("permission-ttl") {
+					permissionTTL = time.Hour
+				}
+			}
 			if permissionTTL < time.Minute || permissionTTL > 24*time.Hour || permissionTTL%time.Second != 0 {
 				return fmt.Errorf("--permission-ttl must be a whole number of seconds between 1m and 24h")
 			}
 			config := map[string]any{"attachments": attachments, "permission_ttl_seconds": int(permissionTTL / time.Second)}
-			if chosen.Provider != "gcs" && (len(selected) == 0 || pageProvenance) {
+			if chosen.Provider != "gcs" && (pageProvenance || (!microsoft && len(selected) == 0)) {
 				return fmt.Errorf("select content with --select; --page-provenance is only supported for GCS")
 			}
 			switch chosen.Provider {
@@ -318,6 +336,14 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 					config["suffixes"] = []string{".txt"}
 				}
 
+			case "microsoft_365":
+				if shared || attachments || permissionTTL > time.Hour {
+					return fmt.Errorf("Microsoft 365 requires a private audience, text publication, and an access lease of one hour or less")
+				}
+				config, err = microsoftPreviewRequest(resource, selected)
+				if err != nil {
+					return err
+				}
 			case "google_workspace":
 				config["resource"] = resource
 				switch resource {
@@ -354,6 +380,12 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if microsoft {
+				config, err = microsoftSaveConfig(st, preview, permissionTTL)
+				if err != nil {
+					return err
+				}
+			}
 			if previewOnly {
 				return st.out.PrintJSON(preview)
 			}
@@ -363,6 +395,9 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 			}
 			readers := []string{}
 			if !shared {
+				if user == nil || user.ID == "" {
+					return fmt.Errorf("the current user could not be verified")
+				}
 				readers = append(readers, "user:"+user.ID)
 			}
 			config["permissions"] = map[string]any{"public": shared, "readers": readers}
@@ -382,7 +417,8 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 			}
 			job, err := st.client.CreateSource(cmd.Context(), org.ID, instance.ID, sdk.CreateSourceRequest{Name: name, ProviderAuthID: connection, TargetTable: target, SourceConfig: config, RunPolicy: "scheduled", ScheduleSeconds: seconds})
 			if err != nil {
-				return err
+				list := sourceFollowUpCommand(st, org.ID, instance.ID, "sources list --all")
+				return fmt.Errorf("source creation failed; if the save outcome is uncertain, check `%s` before adding again: %w", list, err)
 			}
 			env.Out = io.Discard
 			receipt, err := commands.StartRun(cmd.Context(), env, job.ID, commands.RunOptions{})
@@ -403,8 +439,8 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 			})
 		}}
 		action.Flags().StringVar(&connection, "connection", "", "source connection ID")
-		action.Flags().StringVar(&resource, "resource", "drive", "Workspace service: drive, gmail, or calendar")
-		action.Flags().StringSliceVar(&selected, "select", nil, "GCS object prefix or folder, label, calendar, or channel IDs")
+		action.Flags().StringVar(&resource, "resource", "drive", "service: drive, gmail, calendar, sharepoint, or onedrive")
+		action.Flags().StringSliceVar(&selected, "select", nil, "SharePoint browser URL, GCS object prefix, or folder, label, calendar, or channel IDs")
 		action.Flags().BoolVar(&pageProvenance, "page-provenance", false, "validate and preserve original PDF page citations on GCS text objects")
 		action.Flags().BoolVar(&attachments, "attachments", false, "extract attachment contents")
 		action.Flags().StringVar(&name, "name", "", "source name")
@@ -412,7 +448,6 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 		action.Flags().DurationVar(&every, "every", 15*time.Minute, "content sync interval")
 		action.Flags().DurationVar(&permissionTTL, "permission-ttl", 15*time.Minute, "maximum age of source access checks, independent of --every (1m..24h)")
 		action.Flags().BoolVar(&shared, "shared", false, "share with all readers authorized for the destination table (default: only you)")
-		action.AddCommand(newMicrosoftSourceCommand(stateFor, previewOnly))
 		command.AddCommand(action)
 	}
 	return command

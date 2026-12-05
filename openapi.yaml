@@ -59,9 +59,6 @@ tags:
   - name: CloudSources
     description: Authorize source providers, select content and synchronize canonical source documents.
     x-displayName: CloudSources
-  - name: SharedSearch
-    description: Publish and read a manually updated Drive copy.
-    x-displayName: SharedSearch
   - name: CloudObservability
     description: Observability metrics for cloud instances
     x-displayName: CloudObservability
@@ -1826,7 +1823,7 @@ paths:
         description: Production
     get:
       summary: List cloud billing commitments
-      description: List committed-capacity charges and refunds for cloud instances. Owners and Admins see the full organization history. Developers see only non-deleted instances accessible through their current direct or group grants. Filtering applies before pagination and to the total count; an inaccessible instance filter returns an empty list. Organization management keys require cloud.metrics.read and retain organization-wide access.
+      description: List committed-capacity charges and refunds for cloud instances.
       operationId: listCloudCommitments
       tags:
         - CloudBilling
@@ -3822,10 +3819,54 @@ paths:
                       - calendar
                       - onedrive
                       - sharepoint
-                  description: 'Provider-specific read-only services: Google Workspace drive/gmail/calendar or Microsoft 365 onedrive/sharepoint. The server validates services against the selected provider.'
                 auth_id:
                   type: string
-      description: Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
+      security:
+        - BearerAuth: []
+  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-approval:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - CloudSources
+      operationId: startMicrosoftAdminApproval
+      summary: Create a SharePoint administrator approval link
+      parameters:
+        - name: org_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: instance_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Shareable approval link and private polling identifier. Poll the source installation status operation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - approval_url
+                  - flow_id
+                properties:
+                  approval_url:
+                    type: string
+                    format: uri
+                  flow_id:
+                    type: string
+                    pattern: ^[a-f0-9]{64}$
+        '401':
+          description: Authentication required
+        '403':
+          description: Membership or instance access is required
+        '503':
+          description: Microsoft source installation is not configured
       security:
         - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id}:
@@ -3882,7 +3923,6 @@ paths:
           description: Connection or flow unavailable
         '503':
           description: Provider installation is not configured
-      description: Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
       security:
         - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resources:
@@ -4188,7 +4228,6 @@ paths:
           description: Connection or flow unavailable
         '503':
           description: Provider installation is not configured
-      description: Lists jobs visible under the existing instance and source-management policy, including eligible member-owned Only me Microsoft sources with table-read access for setup recovery.
       security:
         - BearerAuth: []
     post:
@@ -4209,13 +4248,6 @@ paths:
           schema:
             type: string
             format: uuid
-        - name: Idempotency-Key
-          in: header
-          required: false
-          schema:
-            type: string
-            format: uuid
-          description: Optional canonical UUID for Microsoft source saves. Reuse the same key and request body to recover the same source after a lost response. Bound to the signed-in user and instance; changed input/declarations conflict and removed sources are not recreated. Other providers do not support this header.
       responses:
         '201':
           description: Success
@@ -4231,10 +4263,6 @@ paths:
           description: Access denied
         '404':
           description: Connection or flow unavailable
-        '409':
-          description: Save key conflicts with original input or the saved source declaration has changed.
-        '410':
-          description: The source saved by this request was removed; the key cannot recreate it.
         '503':
           description: Provider installation is not configured
       requestBody:
@@ -4243,7 +4271,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateConnectedSource'
-      description: Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
       security:
         - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/run:
@@ -4299,7 +4326,6 @@ paths:
           description: Connection or flow unavailable
         '503':
           description: Provider installation is not configured
-      description: Legacy run endpoint requiring destination table-write access. Member-owned private Microsoft sources use the shared sources/v1 source-run endpoint for personal sync with an idempotency key.
       security:
         - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id}/authorize:
@@ -4347,10 +4373,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/SourceAuthorization'
         '403':
-          description: Current source setup access required; members may authorize only their own Microsoft flow
+          description: Source manager access required
         '404':
           description: Flow expired or belongs to another user
-      description: Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
       security:
         - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}:
@@ -4447,1455 +4472,6 @@ paths:
           description: Access denied
         '404':
           description: Connection not found
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - CloudSources
-      operationId: resolveMicrosoftSource
-      summary: Resolve a SharePoint link or the signed-in user's OneDrive
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: auth_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftSourceResolution'
-        '400':
-          description: Invalid selection or consent
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '404':
-          description: Connection or flow unavailable
-        '429':
-          description: Shared tenant throttle; retry after the indicated interval
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '503':
-          description: Provider installation is not configured
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - type: object
-                  additionalProperties: false
-                  required:
-                    - url
-                  properties:
-                    url:
-                      type: string
-                      format: uri
-                      maxLength: 8192
-                    own_onedrive:
-                      type: boolean
-                      enum:
-                        - false
-                - type: object
-                  additionalProperties: false
-                  required:
-                    - own_onedrive
-                  properties:
-                    own_onedrive:
-                      type: boolean
-                      enum:
-                        - true
-      description: Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/search-microsoft-sites:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - CloudSources
-      operationId: searchMicrosoftSites
-      summary: Search readable SharePoint sites by keyword
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: auth_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Bounded site discovery results
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftSiteSearch'
-        '400':
-          description: Invalid selection or consent
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '404':
-          description: Connection or flow unavailable
-        '429':
-          description: Shared tenant throttle; retry after the indicated interval
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '503':
-          description: Provider installation is not configured
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required:
-                - query
-              properties:
-                query:
-                  type: string
-                  minLength: 1
-                  maxLength: 256
-      description: Returns one bounded page of site metadata under delegated Sites.Read.All. Results are discovery hints; resolve the selected webUrl before creating a source. More indicates that the user should refine the search or paste a link. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/followed-microsoft-sites:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - CloudSources
-      operationId: listFollowedMicrosoftSites
-      summary: List the signed-in member's followed SharePoint sites
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: auth_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Bounded site discovery results
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftSiteSearch'
-        '400':
-          description: Invalid selection or consent
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '404':
-          description: Connection or flow unavailable
-        '429':
-          description: Shared tenant throttle; retry after the indicated interval
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '503':
-          description: Provider installation is not configured
-      description: Returns one bounded read-only metadata page under delegated Sites.Read.All. More indicates that additional followed sites exist; search by keyword or paste a link to find them. Choosing a site still requires root resolution. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/browse-microsoft-folders:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - CloudSources
-      operationId: browseMicrosoftFolders
-      summary: Browse child folders under a verified Microsoft drive selection
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: auth_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Verified current folder and bounded children
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftFolderPage'
-        '400':
-          description: Invalid selection or consent
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '404':
-          description: Connection or flow unavailable
-        '429':
-          description: Shared tenant throttle; retry after the indicated interval
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '503':
-          description: Provider installation is not configured
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required:
-                - config
-              properties:
-                config:
-                  type: object
-                  additionalProperties: false
-                  required:
-                    - drive_id
-                    - folder_item_id
-                  properties:
-                    resource:
-                      type: string
-                      enum:
-                        - drive
-                    site_id:
-                      type: string
-                      maxLength: 512
-                      description: Pinned Microsoft 365 site ID from source resolution; omitted for the connected user's own OneDrive.
-                    drive_id:
-                      type: string
-                      maxLength: 512
-                      description: Pinned Microsoft 365 drive ID from source resolution. Microsoft selections require drive_id and folder_item_id.
-                    folder_item_id:
-                      type: string
-                      maxLength: 512
-                      description: Pinned Microsoft 365 root/folder item ID from source resolution; do not use the Google folder_id field.
-                    source_url:
-                      type: string
-                      format: uri
-                      description: Canonical Microsoft content link for display. Pinned provider IDs remain authoritative.
-                cursor:
-                  type: string
-                  maxLength: 4096
-      description: Checks the selected folder under current delegated authority and returns one page of at most 100 child folders. Files.Read is restricted to the signed-in member's own business drive. No content download or source publication occurs. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key}:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - CloudSources
-      operationId: createMicrosoftAdminRequest
-      summary: createMicrosoftAdminRequest
-      description: Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: request_key
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Approval request; response is not cacheable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftAdminRequest'
-        '400':
-          description: Invalid, conflicting or unavailable request
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '503':
-          description: Microsoft installation is not configured
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              properties:
-                provider_auth_id:
-                  type: string
-                  format: uuid
-                  description: Optional existing managed connection; its verified identity pins the expected tenant.
-      security:
-        - BearerAuth: []
-    get:
-      tags:
-        - CloudSources
-      operationId: getMicrosoftAdminRequest
-      summary: getMicrosoftAdminRequest
-      description: Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: request_key
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Approval request; response is not cacheable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftAdminRequest'
-        '400':
-          description: Invalid, conflicting or unavailable request
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '503':
-          description: Microsoft installation is not configured
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - CloudSources
-      operationId: listMicrosoftAdminNotices
-      summary: listMicrosoftAdminNotices
-      description: Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Up to 100 oldest unread notices. Acknowledge to drain the inbox.
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - data
-                properties:
-                  data:
-                    type: array
-                    maxItems: 100
-                    items:
-                      $ref: '#/components/schemas/MicrosoftAdminNotice'
-        '400':
-          description: Invalid identifiers
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '503':
-          description: Notifications unavailable
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices/{notice_id}/read:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - CloudSources
-      operationId: acknowledgeMicrosoftAdminNotice
-      summary: acknowledgeMicrosoftAdminNotice
-      description: Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: notice_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: Acknowledged; retries preserve the first read time.
-        '400':
-          description: Invalid identifiers
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '404':
-          description: Notice unavailable in the current scope
-        '503':
-          description: Notifications unavailable
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - CloudSources
-      operationId: listMicrosoftPendingAdminRequests
-      summary: listMicrosoftPendingAdminRequests
-      description: Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable. Requester-only discovery of the 20 most recent active requests for the configured client. No public approval tokens are returned. Responses are not cacheable.
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: provider_auth_id
-          in: query
-          required: false
-          schema:
-            type: string
-            format: uuid
-          description: Filter by the verified tenant of this managed connection. Omit to find connection-free requests.
-      responses:
-        '200':
-          description: Recent active pending requests.
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - data
-                properties:
-                  data:
-                    type: array
-                    maxItems: 20
-                    items:
-                      $ref: '#/components/schemas/MicrosoftPendingAdminRequest'
-        '400':
-          description: Invalid scope or connection
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '503':
-          description: Requests unavailable or Microsoft installation unconfigured
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-status:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - CloudSources
-      operationId: getMicrosoftSourceStatus
-      summary: getMicrosoftSourceStatus
-      description: Requires current table-read and source-audience access, or organization administrator access. Diagnostic visibility does not restore withdrawn source rows. Searchability depends on the accepted publication, catalog and current access leases. No provider credentials or raw failure prose are returned.
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: job_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Current observed status; not cacheable.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftSourceStatus'
-        '400':
-          description: Microsoft source required
-        '401':
-          description: Authentication required
-        '403':
-          description: Access denied
-        '404':
-          description: Job unavailable
-        '500':
-          description: Status could not be observed
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-coverage:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - CloudSources
-      operationId: getMicrosoftSourceCoverage
-      summary: getMicrosoftSourceCoverage
-      description: Requires source-manager and table-write access, or current membership, table-read access and an eligible owned Microsoft source whose exact audience is the caller alone in its persisted destination table. Changing the organization default affects new creation, not control of existing owned sources. Private-owner admission does not expose other sources or excluded filenames to shared readers. The accepted view reads accepted-generation coverage matching the current declaration. The attempt view reads incomplete quarantine observations from the current latest run matching that declaration; it does not imply publication, complete inventory or current access. No-store; CSV uses attachment disposition and formula-safe cells. No provider request is made.
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: job_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: reason
-          in: query
-          required: false
-          schema:
-            type: string
-            enum:
-              - format_not_supported
-              - protected
-              - unreadable
-              - too_large
-        - name: format
-          in: query
-          required: false
-          schema:
-            type: string
-            enum:
-              - json
-              - csv
-            default: json
-        - name: view
-          in: query
-          required: false
-          schema:
-            type: string
-            enum:
-              - accepted
-              - attempt
-            default: accepted
-      responses:
-        '200':
-          description: Selected coverage report or filtered CSV list. Attempt reports always have published=false and complete=false.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MicrosoftCoverage'
-            text/csv:
-              schema:
-                type: string
-        '400':
-          description: Invalid reason, format or view
-        '401':
-          description: Authentication required
-        '403':
-          description: Manager or table access denied
-        '404':
-          description: Matching selected coverage unavailable
-        '500':
-          description: Coverage unavailable
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      operationId: reselectMicrosoftSource
-      summary: Reselect the folder of an existing Microsoft source
-      description: Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
-      tags:
-        - CloudSources
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: job_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: If-Match
-          in: header
-          required: true
-          schema:
-            type: string
-            pattern: ^"r1-[a-f0-9]{64}"$
-          description: Quoted current source revision.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/MicrosoftSourceSelection'
-      responses:
-        '200':
-          description: Selection saved. Start a sync to verify and publish the new selection.
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - source_id
-                  - revision
-                properties:
-                  source_id:
-                    type: string
-                    format: uuid
-                  revision:
-                    type: string
-        '400':
-          description: Invalid selection or revision
-        '401':
-          description: Authentication required
-        '403':
-          description: Source-manager and table-write access required
-        '404':
-          description: Microsoft source not found
-        '409':
-          description: Run in progress, retired source or configuration changed during validation
-        '412':
-          description: Source revision no longer matches
-        '428':
-          description: Source revision is required
-        '500':
-          description: Selection outcome could not be confirmed; inspect the source before retrying
-      security:
-        - BearerAuth: []
-  /organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      operationId: takeoverMicrosoftSource
-      summary: Take over a Microsoft source with a same-tenant member connection
-      description: Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
-      tags:
-        - CloudSources
-      parameters:
-        - name: org_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: instance_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: job_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: If-Match
-          in: header
-          required: true
-          schema:
-            type: string
-            pattern: ^"r1-[a-f0-9]{64}"$
-          description: Quoted current source revision.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required:
-                - connection
-              properties:
-                connection:
-                  type: string
-                  format: uuid
-                  description: Replacement interactive Microsoft connection owned by the caller.
-      responses:
-        '200':
-          description: Connection replaced. Start a sync to acquire and verify content before publication.
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - source_id
-                  - revision
-                properties:
-                  source_id:
-                    type: string
-                    format: uuid
-                  revision:
-                    type: string
-        '400':
-          description: Invalid replacement connection, tenant/provider change or invalid revision
-        '401':
-          description: Authentication required
-        '403':
-          description: Source-manager and table-write access required
-        '404':
-          description: Microsoft source not found
-        '409':
-          description: Run in progress, retired source, expired preflight, changed connection or configuration
-        '412':
-          description: Source revision no longer matches
-        '428':
-          description: Source revision is required
-        '500':
-          description: Selection outcome could not be confirmed; inspect the source before retrying
-      security:
-        - BearerAuth: []
-  /shared-searches:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - SharedSearch
-      operationId: discoverSharedSearches
-      summary: List accessible searches and pending invitations
-      parameters: []
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchCatalog'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-    post:
-      tags:
-        - SharedSearch
-      operationId: createSharedSearch
-      summary: Create an owner-hosted Lite destination
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 128
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchSource'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SharedSearchCreate'
-            example:
-              name: Design reviews
-              folders:
-                - id: drive-folder
-                  name: Design reviews
-              accept_lite_terms: true
-              claim_lite_intro: true
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - SharedSearch
-      operationId: getSharedSearch
-      summary: Get the caller's role and published capabilities
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchSource'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-    patch:
-      tags:
-        - SharedSearch
-      operationId: editSharedSearch
-      summary: Update the name and selected Drive folders
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchSource'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SharedSearchMetadata'
-      security:
-        - BearerAuth: []
-    delete:
-      tags:
-        - SharedSearch
-      operationId: deleteSharedSearch
-      summary: Delete the search and deprovision the instance
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: Success
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/transfer:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: transferSharedSearch
-      summary: Transfer management within the current host organization
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  owner_id:
-                    type: string
-                    format: uuid
-                required:
-                  - owner_id
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                user_id:
-                  type: string
-                  format: uuid
-              required:
-                - user_id
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/people:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - SharedSearch
-      operationId: listSharedSearchPeople
-      summary: List the owner, pending invitations and guests
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  owner_id:
-                    type: string
-                    format: uuid
-                  people:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/SharedSearchPerson'
-                required:
-                  - owner_id
-                  - people
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/invitations:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: inviteSharedSearchGuest
-      summary: Invite a reader to a published copy
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchPerson'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                email:
-                  type: string
-                  format: email
-              required:
-                - email
-            example:
-              email: reader@example.test
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/people/{invite}:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    delete:
-      tags:
-        - SharedSearch
-      operationId: revokeSharedSearchGuest
-      summary: Revoke an invitation or accepted guest
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: invite
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  state:
-                    type: string
-                required:
-                  - state
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /shared-searches/invitations/{invite}/accept:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: acceptSharedSearchInvite
-      summary: Accept a verified recipient's invitation
-      parameters:
-        - name: invite
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchPerson'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /shared-searches/invitations/{invite}/decline:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: declineSharedSearchInvite
-      summary: Decline a verified recipient's invitation
-      parameters:
-        - name: invite
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchPerson'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/publications:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: startSharedSearchPublication
-      summary: Reserve a bounded upload for a specific generation
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 128
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchOperation'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SharedSearchArtifact'
-            example:
-              expected_generation: ''
-              sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-              size_bytes: 2400000
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/publications/{operation}:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - SharedSearch
-      operationId: getSharedSearchPublication
-      summary: Inspect upload progress or publication status
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: operation
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchOperation'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/publications/{operation}/upload:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    put:
-      tags:
-        - SharedSearch
-      operationId: uploadSharedSearchChunk
-      summary: Append up to 4 MiB at the acknowledged offset
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: operation
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: Upload-Offset
-          in: header
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchOperation'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      requestBody:
-        required: true
-        content:
-          application/octet-stream:
-            schema:
-              type: string
-              format: binary
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/publications/{operation}/publish:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: publishSharedSearch
-      summary: Queue explicit validation and activation
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: operation
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchOperation'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /shared-searches/{source}/publications/{operation}/cancel:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: cancelSharedSearchPublication
-      summary: Cancel before the activation fence
-      parameters:
-        - name: source
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: operation
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SharedSearchOperation'
-        default:
-          description: RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime.
-      security:
-        - BearerAuth: []
-  /cloud/v1/{instance}/db/v1/tables/{table}/query:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    post:
-      tags:
-        - SharedSearch
-      operationId: queryPublishedSharedSearch
-      summary: Query the published generation
-      servers:
-        - url: https://platform.antfly.io
-      parameters:
-        - in: path
-          name: instance
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: table
-          required: true
-          schema:
-            type: string
-        - in: query
-          name: generation
-          required: false
-          description: Decimal generation from discovery. A stale reference returns 409.
-          schema:
-            type: string
-      responses:
-        '200':
-          description: The current caller is authorized to read the selected generation.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PublishedSearchResults'
-        '503':
-          description: Sleeping or temporarily unavailable.
-          headers:
-            Retry-After:
-              schema:
-                type: integer
-        default:
-          description: RFC 7807 problem
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PublishedSearchQuery'
-            example:
-              text: solar
-              limit: 20
-      security:
-        - BearerAuth: []
-  /cloud/v1/{instance}/db/v1/tables/{table}/lookup/{key}:
-    servers:
-      - url: https://platform.antfly.io/api/v1
-    get:
-      tags:
-        - SharedSearch
-      operationId: readPublishedSharedSearchRow
-      summary: Read extracted text from the published generation
-      servers:
-        - url: https://platform.antfly.io
-      parameters:
-        - in: path
-          name: instance
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: table
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: key
-          required: true
-          schema:
-            type: string
-        - in: query
-          name: generation
-          required: false
-          description: Decimal generation from discovery. A stale reference returns 409.
-          schema:
-            type: string
-      responses:
-        '200':
-          description: The current caller is authorized to read the selected generation.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PublishedSearchRead'
-        '503':
-          description: Sleeping or temporarily unavailable.
-          headers:
-            Retry-After:
-              schema:
-                type: integer
-        default:
-          description: RFC 7807 problem
       security:
         - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/metrics/panels:
@@ -6028,57 +4604,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthError'
-  /signup/config:
-    servers:
-      - url: https://auth.antfly.io/auth/v1
-        description: Production
-    get:
-      summary: Get public signup verification configuration
-      operationId: getAuthSignupConfig
-      tags:
-        - Signup
-      security: []
-      responses:
-        '200':
-          description: Public verification configuration (never a secret)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SignupConfig'
-  /signup/social:
-    servers:
-      - url: https://auth.antfly.io/auth/v1
-        description: Production
-    post:
-      summary: Complete a pending verified-provider signup with a bot challenge
-      description: Requires the short-lived HttpOnly continuation cookie and exact auth Origin. The continuation is consumed once; no identity fields are accepted from the browser.
-      operationId: postAuthSignupSocial
-      tags:
-        - Signup
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SocialSignupRequest'
-      responses:
-        '200':
-          description: Account sign-in continuation
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LoginResponse'
-        '400':
-          description: Invalid or expired signup continuation
-        '403':
-          description: Invalid origin or bot verification
-        '409':
-          description: Restart sign-in to reconnect an existing account
-        '429':
-          description: Too many signup attempts
-        '503':
-          description: Signup temporarily unavailable
   /signup:
     servers:
       - url: https://auth.antfly.io/auth/v1
@@ -6108,22 +4633,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthError'
-        '403':
-          description: Signup verification failed or expired
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthError'
         '409':
           description: User already exists
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthError'
-        '429':
-          description: Signup rate limit exceeded
-        '503':
-          description: Signup rate limit store unavailable
   /verify-email:
     servers:
       - url: https://auth.antfly.io/auth/v1
@@ -7196,11 +5711,6 @@ components:
         - created_at
         - updated_at
       properties:
-        current_user_role:
-          allOf:
-            - $ref: '#/components/schemas/OrganizationRole'
-          readOnly: true
-          description: Current active membership role, returned by the organization detail endpoint for authenticated human callers. Omitted for machine principals and other organization representations.
         id:
           $ref: '#/components/schemas/UUID'
         name:
@@ -8528,22 +7038,14 @@ components:
         deployment_profile:
           $ref: '#/components/schemas/CloudDeploymentProfile'
           readOnly: true
-        shared_search_image:
-          type: string
-          readOnly: true
-          description: Colony supervisor init image pinned at shared search creation. The primary container uses the qualified stock Antfly release.
         lite_import_operation_id:
           type: string
           readOnly: true
           description: Server-bound import operation that must finish before the database starts serving.
-        lite_transfer_agent_image:
-          type: string
-          readOnly: true
-          description: Digest-pinned transfer agent installed by the operator for portable Lite snapshots.
         lite_runtime_image:
           type: string
           readOnly: true
-          description: Digest-pinned Antfly runtime selected by the server for Lite.
+          description: Server-admitted immutable runtime image for an isolated Lite evaluation. Never supplied through capacity updates.
         hot_standby:
           $ref: '#/components/schemas/CloudHotStandby'
           readOnly: true
@@ -8600,7 +7102,7 @@ components:
           enum:
             - enabled
             - disabled
-          description: Desired Antfly shared inference state. Managed Lite and standard databases default to enabled. Isolated shared-search copies use local inference.
+          description: Desired Antfly shared inference state. Omitted defaults to enabled for existing instances.
     CloudInstance:
       type: object
       required:
@@ -8612,16 +7114,9 @@ components:
         - mode
         - status
         - region
-        - shared_inference_enabled
         - created_at
         - updated_at
       properties:
-        allowed_actions:
-          type: array
-          items:
-            type: string
-          readOnly: true
-          description: Current caller's effective instance actions, returned by the instance detail endpoint. These UI hints never replace authorization of individual requests; table actions still require access to the target table.
         lite_free_until:
           type: string
           format: date-time
@@ -8654,7 +7149,8 @@ components:
           example: us-central1
         shared_inference_enabled:
           type: boolean
-          description: Effective shared inference setting. Managed databases default to true. Explicitly disabled databases and isolated shared-search copies report false.
+          description: Whether this instance may use Antfly shared inference.
+          default: true
         node_config:
           $ref: '#/components/schemas/NodeConfig'
         storage:
@@ -8907,10 +7403,6 @@ components:
         - antfly_inference_proxy_url
         - status
       properties:
-        pgwire_url:
-          type: string
-          format: uri
-          description: TLS PostgreSQL URL when pgwire is available. Use an instance Cloud API key as the password. Sessions reconnect after four minutes; hot standby and Lite do not expose pgwire.
         proxy_url:
           type: string
           format: uri
@@ -10173,26 +8665,28 @@ components:
             - drive
             - gmail
             - calendar
+        service:
+          type: string
+          enum:
+            - sharepoint
+            - onedrive
+          description: Microsoft 365 service to resolve for preview. Save the returned selection config.
+        source_url:
+          type: string
+          description: Microsoft SharePoint browser URL to resolve, or the canonical URL in a resolved selection.
+        publication:
+          type: string
+          description: Microsoft 365 previews and saved sources use text publication.
+        site_id:
+          type: string
+        drive_id:
+          type: string
+        folder_item_id:
+          type: string
         folder_id:
           type: string
         shared_drive_id:
           type: string
-        site_id:
-          type: string
-          maxLength: 512
-          description: Pinned Microsoft 365 site ID from source resolution; omitted for the connected user's own OneDrive.
-        drive_id:
-          type: string
-          maxLength: 512
-          description: Pinned Microsoft 365 drive ID from source resolution. Microsoft selections require drive_id and folder_item_id.
-        folder_item_id:
-          type: string
-          maxLength: 512
-          description: Pinned Microsoft 365 root/folder item ID from source resolution; do not use the Google folder_id field.
-        source_url:
-          type: string
-          format: uri
-          description: Canonical Microsoft content link for display. Pinned provider IDs remain authoritative.
         label_ids:
           type: array
           items:
@@ -10215,13 +8709,6 @@ components:
         attachments:
           type: boolean
           default: false
-        publication:
-          type: string
-          enum:
-            - native
-            - text
-            - media
-          description: Microsoft 365 supports text publication only. Other providers may support native or media publication.
         permissions:
           type: object
           properties:
@@ -10234,13 +8721,12 @@ components:
           required:
             - public
             - readers
-          description: Microsoft 365 requires a private audience of active organization users/groups; public and API-key readers are unsupported.
         permission_ttl_seconds:
           type: integer
           minimum: 60
           maximum: 86400
           default: 900
-          description: Maximum age of successful provider access checks. Refreshed independently of the content sync schedule; expired leases stop search. Microsoft 365 defaults to 3600 seconds and rejects values above 3600; other providers default to 900.
+          description: Maximum age of successful provider access checks. Refreshed independently of the content sync schedule; expired leases stop search.
     SourceConnection:
       type: object
       properties:
@@ -10288,6 +8774,8 @@ components:
             - connected
             - denied
             - failed
+            - returned
+          description: Returned records only an administrator browser return. A signed-in delegated grant must still be verified.
         provider_auth_id:
           type: string
           format: uuid
@@ -10325,6 +8813,36 @@ components:
     SourceContentPreview:
       type: object
       properties:
+        diagnostics:
+          type: array
+          nullable: true
+          items:
+            type: object
+            additionalProperties: true
+        selection:
+          type: object
+          description: Resolved Microsoft 365 selection. If needs_library is true, choose a library and preview its webUrl.
+          required:
+            - config
+            - name
+          properties:
+            config:
+              $ref: '#/components/schemas/SourceSelection'
+            name:
+              type: string
+            needs_library:
+              type: boolean
+            libraries:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  webUrl:
+                    type: string
         data:
           type: array
           items:
@@ -10343,8 +8861,6 @@ components:
               - path
               - uri
               - text
-        microsoft_summary:
-          $ref: '#/components/schemas/MicrosoftPreviewSummary'
       required:
         - data
     ConnectedSourceJob:
@@ -10421,663 +8937,6 @@ components:
           type: string
           minLength: 1
           maxLength: 200
-    MicrosoftSourceResolution:
-      type: object
-      required:
-        - config
-        - name
-      properties:
-        config:
-          type: object
-          required:
-            - resource
-          properties:
-            resource:
-              type: string
-            site_id:
-              type: string
-            drive_id:
-              type: string
-            folder_item_id:
-              type: string
-            source_url:
-              type: string
-        name:
-          type: string
-        needs_library:
-          type: boolean
-        libraries:
-          type: array
-          maxItems: 1000
-          items:
-            type: object
-            required:
-              - id
-              - name
-              - webUrl
-              - driveType
-            properties:
-              id:
-                type: string
-              name:
-                type: string
-              webUrl:
-                type: string
-              driveType:
-                type: string
-    MicrosoftSiteSearch:
-      type: object
-      required:
-        - sites
-        - more
-      properties:
-        sites:
-          type: array
-          maxItems: 100
-          items:
-            type: object
-            required:
-              - id
-              - name
-              - webUrl
-            properties:
-              id:
-                type: string
-              name:
-                type: string
-              webUrl:
-                type: string
-                format: uri
-        more:
-          type: boolean
-    MicrosoftFolderPage:
-      type: object
-      required:
-        - folder
-        - folders
-      properties:
-        folder:
-          $ref: '#/components/schemas/MicrosoftSourceResolution'
-        folders:
-          type: array
-          maxItems: 100
-          items:
-            $ref: '#/components/schemas/MicrosoftSourceResolution'
-        next_cursor:
-          type: string
-          maxLength: 4096
-    MicrosoftPreviewSummary:
-      type: object
-      required:
-        - observed_files
-        - omitted_large_files
-        - protected_samples
-        - unreadable_samples
-        - count_is_lower_bound
-        - unsupported_formats
-      properties:
-        observed_files:
-          type: integer
-          minimum: 0
-        omitted_large_files:
-          type: integer
-          minimum: 0
-        protected_samples:
-          type: integer
-          minimum: 0
-        unreadable_samples:
-          type: integer
-          minimum: 0
-        count_is_lower_bound:
-          type: boolean
-        unsupported_formats:
-          type: object
-          additionalProperties:
-            type: integer
-            minimum: 0
-    MicrosoftAdminRequest:
-      type: object
-      description: Requester-scoped approval request. return_received is advisory; access_ready records a verified sign-in and is not a live data-access grant.
-      required:
-        - id
-        - status
-        - requester_name
-        - share_url
-        - expires_at
-      properties:
-        id:
-          type: string
-          format: uuid
-        status:
-          type: string
-          enum:
-            - pending
-            - return_received
-            - access_ready
-            - cancelled
-            - expired
-        requester_name:
-          type: string
-        share_url:
-          type: string
-          format: uri
-        expires_at:
-          type: string
-          format: date-time
-    MicrosoftAdminNotice:
-      type: object
-      description: Historical verified-sign-in notice; not continuing access authority.
-      required:
-        - id
-        - request_id
-        - created_at
-      properties:
-        id:
-          type: string
-          format: uuid
-        request_id:
-          type: string
-          format: uuid
-        created_at:
-          type: string
-          format: date-time
-    MicrosoftPendingAdminRequest:
-      type: object
-      required:
-        - id
-        - request_key
-        - status
-        - expires_at
-      properties:
-        id:
-          type: string
-          format: uuid
-        request_key:
-          type: string
-          format: uuid
-        status:
-          type: string
-          enum:
-            - pending
-            - return_received
-        expires_at:
-          type: string
-          format: date-time
-    MicrosoftSourceStatus:
-      type: object
-      description: Observed user status derived from accepted publication evidence separately from the latest attempt. Optional counts are recorded measurements, not estimates.
-      required:
-        - state
-        - reason
-        - syncing
-        - observed_at
-      properties:
-        state:
-          type: string
-          enum:
-            - setting_up
-            - searchable
-            - searchable_not_updating
-            - not_searchable
-        reason:
-          type: string
-          enum:
-            - publication_unavailable
-            - removed_from_search
-            - connection_needs_access
-            - current_publication
-            - paused
-            - sync_needs_attention
-            - initial_sync
-            - initial_sync_needs_attention
-            - protected_copy_detected
-            - access_check_failed
-            - access_check_required
-            - access_checks_expired
-            - root_not_found
-        syncing:
-          type: boolean
-        updated_at:
-          type: string
-          format: date-time
-        searchable_files:
-          type: integer
-          minimum: 0
-        observed_at:
-          type: string
-          format: date-time
-        connection_owner:
-          type: string
-          description: Recorded connection owner display name when the user is active. No email address is returned.
-        incident_cause:
-          type: string
-          enum:
-            - consent_required
-            - reconnect_required
-            - policy_blocked
-          description: Current incident classification for this exact source and credential generation. Omitted for recovered, stale or out-of-scope evidence. Does not imply tenant-wide failure.
-        access_expired_at:
-          type: string
-          format: date-time
-          description: Persisted access lease expiry when expired. Omitted when no reliable timestamp is recorded.
-        partial:
-          type: boolean
-          description: The searchable publication contains an additive subset while full acquisition remains incomplete.
-        root_not_found_since:
-          type: string
-          format: date-time
-          description: 'First selected-root 404 in the current qualified series: at least three observations spanning two hours, with no gap over six hours. Omitted for a single 404, stale or different-authority evidence. Diagnostic only; never deletion authority.'
-        access_valid_until:
-          type: string
-          format: date-time
-          description: Earliest accepted root/file/catalog access lease deadline, present only for a currently verified searchable publication. Search is withdrawn if verification is not renewed; permission or policy changes can withdraw it earlier.
-    MicrosoftCoverageFile:
-      type: object
-      required:
-        - id
-        - title
-        - path
-        - url
-        - reason
-        - attempts
-        - retry_at
-        - retained_previous_copy
-      properties:
-        id:
-          type: string
-        title:
-          type: string
-        path:
-          type: string
-        url:
-          type: string
-        retry_at:
-          type: string
-        reason:
-          type: string
-          enum:
-            - format_not_supported
-            - protected
-            - unreadable
-            - too_large
-        attempts:
-          type: integer
-        retained_previous_copy:
-          type: boolean
-    MicrosoftCoverage:
-      type: object
-      description: Coverage of the accepted generation. Published identifies the retained generation and does not prove current searchability. Contains safe manager-facing provenance only.
-      required:
-        - source_id
-        - published
-        - complete
-        - checked_at
-        - eligible_files
-        - included_files
-        - not_included_files
-        - new_failures
-        - failure_rate
-        - files
-      properties:
-        source_id:
-          type: string
-          format: uuid
-        published:
-          type: boolean
-        complete:
-          type: boolean
-        checked_at:
-          type: string
-          format: date-time
-        eligible_files:
-          type: integer
-        included_files:
-          type: integer
-        not_included_files:
-          type: integer
-        new_failures:
-          type: integer
-        failure_rate:
-          type: number
-        files:
-          type: array
-          items:
-            $ref: '#/components/schemas/MicrosoftCoverageFile'
-    MicrosoftSourceSelection:
-      type: object
-      additionalProperties: false
-      required:
-        - resource
-        - drive_id
-        - folder_item_id
-      properties:
-        resource:
-          type: string
-          enum:
-            - drive
-        site_id:
-          type: string
-        drive_id:
-          type: string
-        folder_item_id:
-          type: string
-        source_url:
-          type: string
-          description: Optional canonical Microsoft browser provenance from the resolver.
-    SharedSearchMetadata:
-      type: object
-      properties:
-        name:
-          type: string
-        folders:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-              name:
-                type: string
-            required:
-              - id
-              - name
-      required:
-        - name
-        - folders
-    SharedSearchSource:
-      type: object
-      properties:
-        source_id:
-          type: string
-          format: uuid
-        instance_id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        role:
-          type: string
-          enum:
-            - owner
-            - reader
-        generation:
-          type: string
-        folders:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-              name:
-                type: string
-            required:
-              - id
-              - name
-        manifest:
-          type: object
-          nullable: true
-          additionalProperties: true
-          description: Validated stock standalone corpus manifest. The ready publication operation carries the enclosing file SHA-256 and expected generation.
-          properties:
-            format:
-              type: string
-              enum:
-                - searchaf-standalone-v1
-            contract_version:
-              type: integer
-              enum:
-                - 1
-            corpus_revision:
-              type: string
-            mapping:
-              type: object
-              example:
-                table: files
-                physical_table: files
-                keyword_index: full_text_index_v0
-                vector_index: chunk_vectors
-                text_field: content
-                document_prefix: 'd:'
-                chunk_prefix: 'c:'
-            embedding:
-              type: object
-            coverage:
-              type: object
-              example:
-                selected_files: 12
-                extracted_documents: 10
-                excluded_files: 2
-                failed_files: 0
-                keyword_documents: 10
-                keyword_chunks: 21
-                total_chunks: 21
-                semantic_chunks: 1
-        owner_id:
-          type: string
-          format: uuid
-        owner_name:
-          type: string
-        published_at:
-          type: string
-          format: date-time
-      required:
-        - source_id
-        - instance_id
-        - name
-        - role
-        - generation
-        - folders
-        - manifest
-        - owner_id
-        - owner_name
-    SharedSearchPerson:
-      type: object
-      properties:
-        invitation_id:
-          type: string
-          format: uuid
-        source_id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        email:
-          type: string
-          format: email
-        state:
-          type: string
-        expires_at:
-          type: string
-          format: date-time
-        user_id:
-          type: string
-          format: uuid
-        owner_name:
-          type: string
-      required:
-        - invitation_id
-        - source_id
-        - name
-        - email
-        - state
-        - expires_at
-        - owner_name
-    SharedSearchCatalog:
-      type: object
-      properties:
-        sources:
-          type: array
-          items:
-            $ref: '#/components/schemas/SharedSearchSource'
-        invitations:
-          type: array
-          items:
-            $ref: '#/components/schemas/SharedSearchPerson'
-      required:
-        - sources
-        - invitations
-    SharedSearchOperation:
-      type: object
-      properties:
-        operation_id:
-          type: string
-          format: uuid
-        phase:
-          type: string
-          enum:
-            - uploading
-            - queued
-            - prepared
-            - activating
-            - ready
-            - failed
-            - cancelled
-        uploaded_bytes:
-          type: integer
-          format: int64
-        size_bytes:
-          type: integer
-          format: int64
-        expected_generation:
-          type: string
-        sha256:
-          type: string
-        error_code:
-          type: string
-      required:
-        - operation_id
-        - phase
-        - uploaded_bytes
-        - size_bytes
-        - expected_generation
-        - sha256
-    SharedSearchCreate:
-      type: object
-      properties:
-        name:
-          type: string
-        folders:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-              name:
-                type: string
-            required:
-              - id
-              - name
-        accept_lite_terms:
-          type: boolean
-          description: Explicit owner acceptance of the existing Lite hosting terms.
-        claim_lite_intro:
-          type: boolean
-          description: Request existing Lite intro admission; never fall back to paid creation.
-      required:
-        - name
-        - folders
-        - accept_lite_terms
-    SharedSearchArtifact:
-      type: object
-      properties:
-        sha256:
-          type: string
-          pattern: ^[0-9a-f]{64}$
-        size_bytes:
-          type: integer
-          format: int64
-        expected_generation:
-          type: string
-      required:
-        - sha256
-        - size_bytes
-        - expected_generation
-    PublishedSearchQuery:
-      type: object
-      additionalProperties: false
-      properties:
-        text:
-          type: string
-        limit:
-          type: integer
-          minimum: 1
-          maximum: 100
-        page_size:
-          type: integer
-        cursor:
-          $ref: '#/components/schemas/PublishedSearchCursor'
-        vector:
-          type: array
-          minItems: 768
-          maxItems: 768
-          items:
-            type: number
-            format: float
-        embedding:
-          type: object
-          description: Exact embedding profile returned in the published manifest.
-      oneOf:
-        - required:
-            - text
-        - required:
-            - vector
-            - embedding
-    PublishedSearchResults:
-      type: object
-      required:
-        - generation
-        - hits
-      properties:
-        generation:
-          type: integer
-          format: int64
-        hits:
-          type: array
-          items:
-            type: object
-            required:
-              - _id
-              - _source
-            properties:
-              _id:
-                type: string
-              _source:
-                type: object
-                additionalProperties: true
-        next_cursor:
-          $ref: '#/components/schemas/PublishedSearchCursor'
-    PublishedSearchRead:
-      type: object
-      required:
-        - generation
-        - _id
-        - _source
-      properties:
-        _id:
-          type: string
-        _source:
-          type: object
-          additionalProperties: true
-        generation:
-          type: integer
-          format: int64
-    PublishedSearchCursor:
-      type: object
-      required:
-        - generation
-        - offset
-        - binding
-      properties:
-        generation:
-          type: integer
-          format: int64
-        offset:
-          type: integer
-          minimum: 1
-        binding:
-          type: string
     MetricPanel:
       type: object
       required:
@@ -11230,25 +9089,6 @@ components:
         redirect_url:
           type: string
           description: URL to redirect to after login
-    SignupConfig:
-      type: object
-      required:
-        - enabled
-      properties:
-        enabled:
-          type: boolean
-        site_key:
-          type: string
-        action:
-          type: string
-    SocialSignupRequest:
-      type: object
-      required:
-        - turnstile_token
-      properties:
-        turnstile_token:
-          type: string
-          maxLength: 2048
     SignupRequest:
       type: object
       required:
@@ -11256,10 +9096,6 @@ components:
         - password
         - display_name
       properties:
-        turnstile_token:
-          type: string
-          maxLength: 2048
-          description: Required when signup verification is enabled. Validated before creating the account.
         email:
           type: string
           format: email
@@ -11625,9 +9461,6 @@ x-tagGroups:
   - name: Antfly Cloud Source Connections
     tags:
       - CloudSources
-  - name: Antfly Cloud Shared Searches
-    tags:
-      - SharedSearch
   - name: Colony Cloud Metrics API
     tags:
       - CloudObservability

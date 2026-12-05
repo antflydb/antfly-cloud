@@ -5,26 +5,38 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/google/uuid"
 )
 
-func TestMicrosoftURLSourceFlow(t *testing.T) {
+func TestMicrosoftSourceFlow(t *testing.T) {
 	const org = "9a17e518-6274-4f79-8dff-80eb53e6d86c"
 	const instance = "3bf7206e-c22c-47df-8126-366d4f53752d"
 	const auth = "1631a891-318b-4ebd-82f2-9360cb419365"
 	const job = "74751713-c795-4403-9cdd-357625ed800c"
 	const user = "7b092f06-5621-4ea0-89dd-4e1674d12cf3"
 	const link = "https://contoso.sharepoint.com/sites/research/Documents"
+	const canonical = link + "/Reports"
 	base := "/api/v1/organizations/" + org + "/cloud/instances/" + instance
-	for _, scenario := range []string{"add-retry", "preview", "own-onedrive", "site", "site-json", "incomplete", "explicit-key", "disabled", "unmanaged", "changed-selection", "lost-run-response"} {
-		t.Run(scenario, func(t *testing.T) {
+	for _, scenario := range []struct {
+		name, command, service, wantError string
+		creates, runs                     int
+	}{
+		{name: "SharePoint add", command: "add", service: "sharepoint", creates: 1, runs: 1},
+		{name: "SharePoint preview", command: "preview", service: "sharepoint"},
+		{name: "OneDrive add", command: "add", service: "onedrive", creates: 1, runs: 1},
+		{name: "library required", command: "add", service: "sharepoint", wantError: "choose a library"},
+		{name: "incomplete selection", command: "add", service: "sharepoint", wantError: "complete drive and folder"},
+		{name: "missing selection", command: "preview", service: "sharepoint", wantError: "did not return a Microsoft source selection"},
+		{name: "uncertain save", command: "add", service: "sharepoint", wantError: "sources list", creates: 1},
+		{name: "uncertain run", command: "add", service: "sharepoint", wantError: "sources run", creates: 1, runs: 1},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
 			var output bytes.Buffer
-			var creates, queues, previews, resolves int
-			var saved, key string
+			var previews, creates, runs int
+			var runKey string
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				if r.Header.Get("Authorization") != "Bearer management" {
@@ -33,94 +45,109 @@ func TestMicrosoftURLSourceFlow(t *testing.T) {
 				var result any
 				switch r.URL.Path {
 				case "/api/v1/organizations":
-					result = map[string]any{"data": []any{map[string]any{"id": org, "slug": "antfly", "name": "Antfly"}}}
+					result = map[string]any{"data": []any{map[string]any{"id": org, "slug": "antfly"}}}
 				case "/api/v1/organizations/" + org + "/cloud/instances":
-					result = map[string]any{"data": []any{map[string]any{"id": instance, "slug": "test", "name": "Test"}}}
+					result = map[string]any{"data": []any{map[string]any{"id": instance, "slug": "test"}}}
 				case "/api/v1/users/me":
 					result = map[string]any{"id": user}
-				case base + "/import-jobs/capabilities":
-					providers := []any{}
-					if scenario != "disabled" {
-						providers = append(providers, map[string]any{"provider": "microsoft_365", "modes": []string{"source"}})
+				case base + "/provider-auths":
+					if r.URL.Query().Get("provider") != "microsoft_365" {
+						t.Error("Microsoft preview must use the member-scoped connection list")
+						w.WriteHeader(http.StatusForbidden)
+						return
 					}
-					result = map[string]any{"data": map[string]any{"default_knowledge_table": "team_knowledge", "providers": providers}}
+					result = map[string]any{"data": []any{map[string]any{"id": auth, "provider": "microsoft_365", "enabled": true, "status": "active"}}}
 				case base + "/provider-auths/" + auth + "/source-selection":
-					if r.URL.Query().Get("target_table") != "team_knowledge" {
-						t.Error("default destination was not used")
+					if r.URL.Query().Get("target_table") != "knowledge" {
+						t.Error("destination was not sent to selection")
 					}
 					result = map[string]any{"id": auth, "provider": "microsoft_365", "enabled": true, "status": "active", "config": map[string]any{}}
-				case base + "/provider-auths/" + auth + "/resolve-microsoft-source":
-					resolves++
-					if scenario == "unmanaged" {
-						http.Error(w, "managed Microsoft connection required", http.StatusForbidden)
-						return
-					}
-					var input map[string]any
-					if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-						t.Fatal(err)
-					}
-					if scenario == "own-onedrive" {
-						if input["own_onedrive"] != true || input["url"] != nil {
-							t.Error("own OneDrive mode lost")
-						}
-					} else if input["url"] != link {
-						t.Error("URL not passed to resolver")
-					}
-					folder := "root"
-					if scenario == "incomplete" {
-						folder = ""
-					}
-					if scenario == "changed-selection" && resolves > 1 {
-						folder = "retargeted"
-					}
-					result = map[string]any{"name": "Documents", "config": map[string]any{"resource": "drive", "drive_id": "drive", "folder_item_id": folder, "site_id": "site"}, "needs_library": strings.HasPrefix(scenario, "site"), "libraries": []any{map[string]any{"name": "Documents", "webUrl": link}}}
 				case base + "/provider-auths/" + auth + "/preview-source":
 					previews++
-					result = map[string]any{"data": []any{map[string]any{"path": "Plan.txt", "text": "Sample text"}}}
+					var input map[string]any
+					if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+						t.Error(err)
+					}
+					want := map[string]any{"service": scenario.service, "publication": "text"}
+					if scenario.service == "sharepoint" {
+						want["source_url"] = link
+					}
+					if r.Method != http.MethodPost || !reflect.DeepEqual(input, want) {
+						t.Errorf("preview request = %s %v, want POST %v", r.Method, input, want)
+					}
+					config := map[string]any{"resource": "drive", "drive_id": "drive", "folder_item_id": "folder", "publication": "text"}
+					if scenario.service == "sharepoint" {
+						config["site_id"] = "site"
+						config["source_url"] = canonical
+					}
+					selection := map[string]any{"name": "Reports", "config": config}
+					response := map[string]any{"data": []any{map[string]any{"path": "Plan.txt", "uri": canonical + "/Plan.txt", "text": "Sample text"}}, "selection": selection}
+					switch scenario.name {
+					case "library required":
+						selection["config"] = map[string]any{"site_id": "site"}
+						selection["needs_library"] = true
+						selection["libraries"] = []any{map[string]any{"id": "drive", "name": "Documents", "webUrl": canonical}}
+						response["data"] = []any{}
+					case "incomplete selection":
+						delete(config, "folder_item_id")
+					case "missing selection":
+						delete(response, "selection")
+					}
+					result = response
 				case base + "/import-jobs":
 					creates++
+					if r.Method != http.MethodPost || r.Header.Get("Idempotency-Key") != "" {
+						t.Error("source creation must issue a single unkeyed POST")
+					}
 					var body map[string]any
 					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-						t.Fatal(err)
+						t.Error(err)
 					}
-					encoded, _ := json.Marshal(body)
-					requestKey := r.Header.Get("Idempotency-Key")
-					if scenario == "explicit-key" && requestKey != job {
-						t.Error("explicit save key not retained")
+					config := map[string]any{
+						"resource": "drive", "drive_id": "drive", "folder_item_id": "folder", "publication": "text",
+						"permission_ttl_seconds": float64(3600), "permissions": map[string]any{"public": false, "readers": []any{"user:" + user}},
 					}
-					if _, err := uuid.Parse(requestKey); err != nil {
-						t.Error("missing valid save key")
+					if scenario.service == "sharepoint" {
+						config["site_id"] = "site"
+						config["source_url"] = canonical
 					}
-					if saved != "" && (key != requestKey || saved != string(encoded)) {
-						if scenario != "changed-selection" {
-							t.Error("retry changed the save request")
-						}
-						http.Error(w, "changed request", 409)
-						return
+					want := map[string]any{
+						"name": "Reports", "target_table": "knowledge", "provider_auth_id": auth, "mode": "source",
+						"run_policy": "scheduled", "schedule_interval_seconds": float64(3600), "source_config": config,
 					}
-					saved, key = string(encoded), requestKey
-					config := body["source_config"].(map[string]any)
-					permissions := config["permissions"].(map[string]any)
-					if body["target_table"] != "team_knowledge" || body["name"] != "Documents" || body["mode"] != "source" || body["schedule_interval_seconds"] != float64(3600) || permissions["public"] != false || permissions["readers"].([]any)[0] != "user:"+user || config["publication"] != "text" || config["drive_id"] != "drive" || config["folder_item_id"] != "root" {
-						t.Errorf("unexpected source: %s", encoded)
+					if !reflect.DeepEqual(body, want) {
+						t.Errorf("create request = %v, want %v", body, want)
 					}
+					if scenario.name == "uncertain save" {
+						w.WriteHeader(http.StatusServiceUnavailable)
+						break
+					}
+					w.WriteHeader(http.StatusCreated)
 					result = map[string]any{"id": job}
+				case base + "/sources/v1/capabilities":
+					result = map[string]any{"per_source_runs": true}
+				case base + "/sources/v1/sources/" + job:
+					result = map[string]any{"id": job, "name": "Reports"}
 				case base + "/sources/v1/sources/" + job + "/runs":
-					queues++
-					if key == "" || r.Header.Get("Idempotency-Key") != key {
-						t.Error("initial run receipt not stable")
+					runs++
+					key := r.Header.Get("Idempotency-Key")
+					if r.Method != http.MethodPost || key == "" || (runKey != "" && key != runKey) {
+						t.Error("expected a keyed POST and the same key on retry")
 					}
-					if scenario == "lost-run-response" && queues == 1 {
-						http.Error(w, "uncertain response", 503)
-						return
+					runKey = key
+					if scenario.name == "uncertain run" && runs == 1 {
+						w.WriteHeader(http.StatusServiceUnavailable)
+						result = map[string]any{"version": 1, "code": "run_queue_unavailable"}
+						break
 					}
-					result = map[string]any{"id": "run", "state": "queued"}
+					w.WriteHeader(http.StatusAccepted)
+					result = map[string]any{"id": "run", "source_id": job, "state": "pending"}
 				default:
-					t.Errorf("unexpected request %s", r.URL)
+					t.Errorf("unexpected request %s %s", r.Method, r.URL)
 					http.NotFound(w, r)
 					return
 				}
-				json.NewEncoder(w).Encode(result)
+				_ = json.NewEncoder(w).Encode(result)
 			}))
 			defer server.Close()
 			client, err := NewClient(server.URL+"/api/v1", "management", server.Client())
@@ -128,74 +155,46 @@ func TestMicrosoftURLSourceFlow(t *testing.T) {
 				t.Fatal(err)
 			}
 			factory := func(bool) (*appState, error) {
-				return &appState{cfg: Config{APIURL: server.URL + "/api/v1", Org: org, Instance: instance}, client: client, out: Output{W: &output, JSON: scenario == "site-json"}, timeout: time.Second}, nil
+				return &appState{cfg: Config{APIURL: server.URL + "/api/v1", Org: org, Instance: instance, Token: "management"}, client: client, out: Output{W: &output}, timeout: time.Second}, nil
 			}
-			run := func() error {
+			execute := func(args ...string) error {
 				command := newSourcesCommand(factory)
-				verb := "add"
-				if scenario == "preview" {
-					verb = "preview"
-				}
-				args := []string{verb, "microsoft-365", "--connection", auth, "--audience", "me"}
-				if scenario == "own-onedrive" {
-					args = append(args, "--my-onedrive")
-				} else {
-					args = append(args, "--url", link)
-				}
-				if scenario == "explicit-key" {
-					args = append(args, "--save-key", job)
-				}
 				command.SetArgs(args)
 				command.SetOut(&output)
 				command.SetErr(&output)
-				return command.Execute()
+				return command.ExecuteContext(t.Context())
 			}
-			err = run()
-			if strings.HasPrefix(scenario, "site") || scenario == "incomplete" || scenario == "disabled" || scenario == "unmanaged" {
-				if err == nil || creates != 0 || queues != 0 || previews != 0 {
-					t.Fatalf("unsafe failed setup: err=%v creates=%d queues=%d previews=%d", err, creates, queues, previews)
+			args := []string{scenario.command, "--connection", auth, "--resource", scenario.service}
+			if scenario.command == "add" {
+				args = append(args, "--name", "Reports", "--table", "knowledge")
+			}
+			if scenario.service == "sharepoint" {
+				args = append(args, "--select", link)
+			}
+			err = execute(args...)
+			if scenario.wantError == "" && err != nil || scenario.wantError != "" && (err == nil || !strings.Contains(err.Error(), scenario.wantError)) {
+				t.Fatalf("command error = %v, want %q", err, scenario.wantError)
+			}
+			if previews != 1 || creates != scenario.creates || runs != scenario.runs {
+				t.Fatalf("requests = %d previews, %d creates, %d runs", previews, creates, runs)
+			}
+			switch scenario.name {
+			case "SharePoint preview":
+				if !strings.Contains(output.String(), "Sample text") {
+					t.Fatal("preview did not print sample")
 				}
-				return
-			}
-			if scenario == "lost-run-response" {
-				if err == nil || !strings.Contains(err.Error(), job) {
-					t.Fatalf("missing saved-source recovery: %v", err)
+			case "library required":
+				if !strings.Contains(output.String(), canonical) {
+					t.Fatal("library choice did not include the browser URL")
 				}
-			} else if err != nil {
-				t.Fatal(err)
-			}
-			if scenario == "preview" {
-				if creates != 0 || queues != 0 || previews != 1 {
-					t.Fatal("preview wrote a source")
+			case "uncertain run":
+				if !strings.Contains(err.Error(), job) || !strings.Contains(err.Error(), runKey) {
+					t.Fatalf("retry missing saved source or key: %v", err)
 				}
-				return
-			}
-			err = run()
-			if scenario == "changed-selection" {
-				if err == nil || queues != 1 {
-					t.Fatalf("retarget did not fail closed: %v queues=%d", err, queues)
+				if err := execute("run", job, "--idempotency-key", runKey); err != nil || creates != 1 || runs != 2 {
+					t.Fatalf("run retry = %v, %d creates, %d runs", err, creates, runs)
 				}
-				return
-			}
-			if err != nil || creates != 2 || queues != 2 {
-				t.Fatalf("retry failed: %v creates=%d queues=%d", err, creates, queues)
 			}
 		})
-	}
-}
-
-func TestMicrosoftSourceRejectsAmbiguousInputBeforeAuthentication(t *testing.T) {
-	for _, args := range [][]string{
-		{"--url", "https://contoso.sharepoint.com/sites/research"},
-		{"--connection", "id"},
-		{"--connection", "id", "--url", "https://contoso.sharepoint.com/sites/research", "--my-onedrive"},
-		{"--connection", "id", "--my-onedrive", "--audience", "public"},
-		{"--connection", "id", "--my-onedrive", "--save-key", "invalid"},
-	} {
-		command := newMicrosoftSourceCommand(func(bool) (*appState, error) { t.Fatal("invalid input reached authentication"); return nil, nil }, false)
-		command.SetArgs(args)
-		if err := command.Execute(); err == nil {
-			t.Fatalf("accepted %v", args)
-		}
 	}
 }

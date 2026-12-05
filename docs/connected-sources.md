@@ -2,8 +2,8 @@
 
 These commands require a compatible Colony API with source installation enabled.
 Provider credentials belong to the hosted service. Users authorize Google
-Workspace, Microsoft 365, Slack or Discord in their browser; no client secret or bot token is
-entered into the CLI.
+Workspace, Microsoft 365, Slack or Discord in their browser. Provider tokens
+and client secrets are managed by the hosted service.
 
 Select your organization and instance using the existing flags or saved context:
 
@@ -86,28 +86,23 @@ antfly-cloud connections connect microsoft-365
 # Or start with your own work OneDrive:
 antfly-cloud connections connect microsoft-365 --services onedrive
 
-antfly-cloud sources preview microsoft-365 --connection CONNECTION_ID --url 'https://contoso.sharepoint.com/sites/research/Documents'
-antfly-cloud sources add microsoft-365 --connection CONNECTION_ID --url 'https://contoso.sharepoint.com/sites/research/Documents' --audience me
+antfly-cloud sources preview --connection CONNECTION_ID --resource sharepoint --select 'https://contoso.sharepoint.com/sites/research/Documents'
+antfly-cloud sources add --connection CONNECTION_ID --resource sharepoint --select 'https://contoso.sharepoint.com/sites/research/Documents' --name Reports --table knowledge
 # Own OneDrive instead of a SharePoint link:
-antfly-cloud sources add microsoft-365 --connection CONNECTION_ID --my-onedrive --audience me
+antfly-cloud sources add --connection CONNECTION_ID --resource onedrive --name 'My OneDrive' --table knowledge
 ```
 
-The server resolves and pins the drive and folder IDs. A site-only link returns
-the available libraries and stops; repeat with a library or folder link. A
-preview reads samples and creates no source. Source creation defaults to the
-resolved folder name, your organization's knowledge table, hourly content sync
-and one-hour maximum access-check age. Override the name or destination with
-`--name` and `--table`. The audience is private; use the dashboard to select
-Specific people. Microsoft sources do not accept `--shared` or attachment flags.
+The server resolves the drive and folder IDs during preview. If a site-only
+link returns libraries, choose one and repeat with its browser URL. CLI sources
+are private to the signed-in user and default to hourly sync and a one-hour
+access lease. Use the dashboard for Specific people or to request tenant
+administrator approval.
 
-Repeating the same add command reuses its source-save and initial-sync receipts.
-If a response is uncertain, retry the same command. A changed resolved selection
-or payload is rejected instead of silently replacing the source. The error prints
-the save key for explicit recovery with `--save-key UUID`. Use a new save key
-only when intentionally creating a separate source, including recreation after
-deletion. Do not change the audience, connection or destination during recovery.
-Queued sync does not mean that indexing is complete.
-
+If the response to a save is uncertain, inspect `sources list --all` before running
+`sources add` again. If the source was saved but its first sync could not be
+confirmed, use the `sources run` command printed by the CLI. That command
+targets the saved source and reuses the run key if a submission was attempted.
+Use the printed watch command to check progress after the run is queued.
 
 Content sync and permission checks have separate schedules. For example,
 `--every 24h --permission-ttl 1m` refreshes content daily and requires successful

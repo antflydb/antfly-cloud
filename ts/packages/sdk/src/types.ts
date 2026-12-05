@@ -731,7 +731,7 @@ export interface paths {
         };
         /**
          * List cloud billing commitments
-         * @description List committed-capacity charges and refunds for cloud instances. Owners and Admins see the full organization history. Developers see only non-deleted instances accessible through their current direct or group grants. Filtering applies before pagination and to the total count; an inaccessible instance filter returns an empty list. Organization management keys require cloud.metrics.read and retain organization-wide access.
+         * @description List committed-capacity charges and refunds for cloud instances.
          */
         get: operations["listCloudCommitments"];
         put?: never;
@@ -1629,11 +1629,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * startSourceInstallation
-         * @description Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
-         */
+        /** startSourceInstallation */
         post: operations["startSourceInstallation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a SharePoint administrator approval link */
+        post: operations["startMicrosoftAdminApproval"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1647,10 +1661,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * getSourceInstallationStatus
-         * @description Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
-         */
+        /** getSourceInstallationStatus */
         get: operations["getSourceInstallationStatus"];
         put?: never;
         post?: never;
@@ -1735,16 +1746,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * listConnectedSourceJobs
-         * @description Lists jobs visible under the existing instance and source-management policy, including eligible member-owned Only me Microsoft sources with table-read access for setup recovery.
-         */
+        /** listConnectedSourceJobs */
         get: operations["listConnectedSourceJobs"];
         put?: never;
-        /**
-         * createConnectedSource
-         * @description Requires destination table-write access, except that a current member may create an Only me Microsoft source from their own managed connection in the configured default knowledge destination with ordinary table-read access. The personal path excludes knowledge/processing declarations and custom artifacts/streams. Sharing remains a manager action; no general table-write authority is granted.
-         */
+        /** createConnectedSource */
         post: operations["createConnectedSource"];
         delete?: never;
         options?: never;
@@ -1761,10 +1766,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * syncConnectedSource
-         * @description Legacy run endpoint requiring destination table-write access. Member-owned private Microsoft sources use the shared sources/v1 source-run endpoint for personal sync with an idempotency key.
-         */
+        /** syncConnectedSource */
         post: operations["syncConnectedSource"];
         delete?: never;
         options?: never;
@@ -1781,10 +1783,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Authenticate the initiating browser before provider consent
-         * @description Authenticated Microsoft members with instance-read access may set up their own personal connection. Existing Microsoft connections must belong to the member unless the caller is a source manager. Other providers retain source-manager setup. Management API keys retain provider-auth write requirements; personal setup does not grant general credential writes.
-         */
+        /** Authenticate the initiating browser before provider consent */
         post: operations["authorizeSourceInstallation"];
         delete?: never;
         options?: never;
@@ -1826,508 +1825,6 @@ export interface paths {
          * @description Check that a source connection's hosted credentials are still usable and return its current status. No provider secret is returned.
          */
         post: operations["validateSourceConnection"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/resolve-microsoft-source": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resolve a SharePoint link or the signed-in user's OneDrive
-         * @description Resolves a SharePoint path link or the signed-in user's own business OneDrive under the current managed Microsoft connection. OneDrive quick start uses Files.Read without site discovery. Site links return library choices. Does not create a source or grant access. Opaque sharing links and Teams application deep links are not yet supported. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-         */
-        post: operations["resolveMicrosoftSource"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/search-microsoft-sites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Search readable SharePoint sites by keyword
-         * @description Returns one bounded page of site metadata under delegated Sites.Read.All. Results are discovery hints; resolve the selected webUrl before creating a source. More indicates that the user should refine the search or paste a link. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-         */
-        post: operations["searchMicrosoftSites"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/followed-microsoft-sites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the signed-in member's followed SharePoint sites
-         * @description Returns one bounded read-only metadata page under delegated Sites.Read.All. More indicates that additional followed sites exist; search by keyword or paste a link to find them. Choosing a site still requires root resolution. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-         */
-        get: operations["listFollowedMicrosoftSites"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{auth_id}/browse-microsoft-folders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Browse child folders under a verified Microsoft drive selection
-         * @description Checks the selected folder under current delegated authority and returns one page of at most 100 child folders. Files.Read is restricted to the signed-in member's own business drive. No content download or source publication occurs. Active members may select only their own managed Microsoft connection; source managers retain their existing selection access.
-         */
-        post: operations["browseMicrosoftFolders"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests/{request_key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * getMicrosoftAdminRequest
-         * @description Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
-         */
-        get: operations["getMicrosoftAdminRequest"];
-        put?: never;
-        /**
-         * createMicrosoftAdminRequest
-         * @description Active Microsoft source members with instance-read access may create and recover their own approval requests. An existing connection used to bind the tenant must be owned by the member unless the caller is a source manager. Management API keys retain provider-auth write requirements. The request UUID is scoped to requester, organization and instance; this operation establishes neither a Microsoft credential nor approval.
-         */
-        post: operations["createMicrosoftAdminRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * listMicrosoftAdminNotices
-         * @description Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
-         */
-        get: operations["listMicrosoftAdminNotices"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-notices/{notice_id}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * acknowledgeMicrosoftAdminNotice
-         * @description Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable.
-         */
-        post: operations["acknowledgeMicrosoftAdminNotice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * listMicrosoftPendingAdminRequests
-         * @description Active Microsoft source members with instance-read access may read or acknowledge their own approval notices. Management API keys retain provider-auth write requirements. Scoped to the original requester; responses are not cacheable. Requester-only discovery of the 20 most recent active requests for the configured client. No public approval tokens are returned. Responses are not cacheable.
-         */
-        get: operations["listMicrosoftPendingAdminRequests"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * getMicrosoftSourceStatus
-         * @description Requires current table-read and source-audience access, or organization administrator access. Diagnostic visibility does not restore withdrawn source rows. Searchability depends on the accepted publication, catalog and current access leases. No provider credentials or raw failure prose are returned.
-         */
-        get: operations["getMicrosoftSourceStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-coverage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * getMicrosoftSourceCoverage
-         * @description Requires source-manager and table-write access, or current membership, table-read access and an eligible owned Microsoft source whose exact audience is the caller alone in its persisted destination table. Changing the organization default affects new creation, not control of existing owned sources. Private-owner admission does not expose other sources or excluded filenames to shared readers. The accepted view reads accepted-generation coverage matching the current declaration. The attempt view reads incomplete quarantine observations from the current latest run matching that declaration; it does not imply publication, complete inventory or current access. No-store; CSV uses attachment disposition and formula-safe cells. No provider request is made.
-         */
-        get: operations["getMicrosoftSourceCoverage"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-reselect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reselect the folder of an existing Microsoft source
-         * @description Source-manager and destination-write access required. Preserves connection, identity, destination, audience and private processing fields. Uses the current source declaration revision from the source-management GET. Rejects active runs, retired sources, stale revisions and unauthorized selections. Does not start a sync or grant search authority.
-         */
-        post: operations["reselectMicrosoftSource"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/organizations/{org_id}/cloud/instances/{instance_id}/import-jobs/{job_id}/microsoft-takeover": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Take over a Microsoft source with a same-tenant member connection
-         * @description Requires source-manager and destination-write access. The replacement managed Microsoft connection must belong to the caller and the same tenant. Preserves pinned drive/root IDs, source identity, destination, audience and processing fields. Performs a complete baseline and per-file metadata/ancestry preflight, then fences the current declaration revision, replacement identity, credential generation and proof expiry at update. Rejects active runs and retired sources. Does not start a sync or grant publication authority; content must be acquired and checked before publication.
-         */
-        post: operations["takeoverMicrosoftSource"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List accessible searches and pending invitations */
-        get: operations["discoverSharedSearches"];
-        put?: never;
-        /** Create an owner-hosted Lite destination */
-        post: operations["createSharedSearch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the caller's role and published capabilities */
-        get: operations["getSharedSearch"];
-        put?: never;
-        post?: never;
-        /** Delete the search and deprovision the instance */
-        delete: operations["deleteSharedSearch"];
-        options?: never;
-        head?: never;
-        /** Update the name and selected Drive folders */
-        patch: operations["editSharedSearch"];
-        trace?: never;
-    };
-    "/shared-searches/{source}/transfer": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Transfer management within the current host organization */
-        post: operations["transferSharedSearch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/people": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the owner, pending invitations and guests */
-        get: operations["listSharedSearchPeople"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/invitations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Invite a reader to a published copy */
-        post: operations["inviteSharedSearchGuest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/people/{invite}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Revoke an invitation or accepted guest */
-        delete: operations["revokeSharedSearchGuest"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/invitations/{invite}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Accept a verified recipient's invitation */
-        post: operations["acceptSharedSearchInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/invitations/{invite}/decline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Decline a verified recipient's invitation */
-        post: operations["declineSharedSearchInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/publications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reserve a bounded upload for a specific generation */
-        post: operations["startSharedSearchPublication"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/publications/{operation}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Inspect upload progress or publication status */
-        get: operations["getSharedSearchPublication"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/publications/{operation}/upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Append up to 4 MiB at the acknowledged offset */
-        put: operations["uploadSharedSearchChunk"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/publications/{operation}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Queue explicit validation and activation */
-        post: operations["publishSharedSearch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/shared-searches/{source}/publications/{operation}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel before the activation fence */
-        post: operations["cancelSharedSearchPublication"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/cloud/v1/{instance}/db/v1/tables/{table}/query": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Query the published generation */
-        post: operations["queryPublishedSharedSearch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/cloud/v1/{instance}/db/v1/tables/{table}/lookup/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read extracted text from the published generation */
-        get: operations["readPublishedSharedSearchRow"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2379,43 +1876,6 @@ export interface paths {
         put?: never;
         /** Login with email and password */
         post: operations["postAuthLogin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/signup/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get public signup verification configuration */
-        get: operations["getAuthSignupConfig"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/signup/social": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Complete a pending verified-provider signup with a bot challenge
-         * @description Requires the short-lived HttpOnly continuation cookie and exact auth Origin. The continuation is consumed once; no identity fields are accepted from the browser.
-         */
-        post: operations["postAuthSignupSocial"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3022,8 +2482,6 @@ export interface components {
          */
         OrganizationStatus: "active" | "frozen" | "deleted";
         Organization: {
-            /** @description Current active membership role, returned by the organization detail endpoint for authenticated human callers. Omitted for machine principals and other organization representations. */
-            readonly current_user_role?: components["schemas"]["OrganizationRole"];
             id: components["schemas"]["UUID"];
             /**
              * @description Organization display name
@@ -3684,13 +3142,9 @@ export interface components {
             /** @description Recorded engine placement from the creation request's storage object. Separate from the legacy per-node storage capacity field; immutable after creation. */
             readonly engine_storage?: components["schemas"]["CloudStorage"];
             readonly deployment_profile?: components["schemas"]["CloudDeploymentProfile"];
-            /** @description Colony supervisor init image pinned at shared search creation. The primary container uses the qualified stock Antfly release. */
-            readonly shared_search_image?: string;
             /** @description Server-bound import operation that must finish before the database starts serving. */
             readonly lite_import_operation_id?: string;
-            /** @description Digest-pinned transfer agent installed by the operator for portable Lite snapshots. */
-            readonly lite_transfer_agent_image?: string;
-            /** @description Digest-pinned Antfly runtime selected by the server for Lite. */
+            /** @description Server-admitted immutable runtime image for an isolated Lite evaluation. Never supplied through capacity updates. */
             readonly lite_runtime_image?: string;
             readonly hot_standby?: components["schemas"]["CloudHotStandby"];
             /**
@@ -3742,14 +3196,12 @@ export interface components {
                 count?: number;
             };
             /**
-             * @description Desired Antfly shared inference state. Managed Lite and standard databases default to enabled. Isolated shared-search copies use local inference.
+             * @description Desired Antfly shared inference state. Omitted defaults to enabled for existing instances.
              * @enum {string}
              */
             shared_inference_mode?: "enabled" | "disabled";
         };
         CloudInstance: {
-            /** @description Current caller's effective instance actions, returned by the instance detail endpoint. These UI hints never replace authorization of individual requests; table actions still require access to the target table. */
-            readonly allowed_actions?: string[];
             /**
              * Format: date-time
              * @description Exclusive end of this database's introductory free year. Present only when this instance owns the organization's grant.
@@ -3776,7 +3228,10 @@ export interface components {
              * @example us-central1
              */
             region: string;
-            /** @description Effective shared inference setting. Managed databases default to true. Explicitly disabled databases and isolated shared-search copies report false. */
+            /**
+             * @description Whether this instance may use Antfly shared inference.
+             * @default true
+             */
             shared_inference_enabled: boolean;
             node_config?: components["schemas"]["NodeConfig"];
             /** @description Recorded creation-time engine storage placement. Immutable; relocating storage.artifacts requires an explicit migration. */
@@ -3931,11 +3386,6 @@ export interface components {
             };
         };
         ConnectionDetails: {
-            /**
-             * Format: uri
-             * @description TLS PostgreSQL URL when pgwire is available. Use an instance Cloud API key as the password. Sessions reconnect after four minutes; hot standby and Lite do not expose pgwire.
-             */
-            pgwire_url?: string;
             /**
              * Format: uri
              * @description Colony proxy URL for accessing this instance
@@ -4633,19 +4083,20 @@ export interface components {
         SourceSelection: {
             /** @enum {string} */
             resource?: "drive" | "gmail" | "calendar";
+            /**
+             * @description Microsoft 365 service to resolve for preview. Save the returned selection config.
+             * @enum {string}
+             */
+            service?: "sharepoint" | "onedrive";
+            /** @description Microsoft SharePoint browser URL to resolve, or the canonical URL in a resolved selection. */
+            source_url?: string;
+            /** @description Microsoft 365 previews and saved sources use text publication. */
+            publication?: string;
+            site_id?: string;
+            drive_id?: string;
+            folder_item_id?: string;
             folder_id?: string;
             shared_drive_id?: string;
-            /** @description Pinned Microsoft 365 site ID from source resolution; omitted for the connected user's own OneDrive. */
-            site_id?: string;
-            /** @description Pinned Microsoft 365 drive ID from source resolution. Microsoft selections require drive_id and folder_item_id. */
-            drive_id?: string;
-            /** @description Pinned Microsoft 365 root/folder item ID from source resolution; do not use the Google folder_id field. */
-            folder_item_id?: string;
-            /**
-             * Format: uri
-             * @description Canonical Microsoft content link for display. Pinned provider IDs remain authoritative.
-             */
-            source_url?: string;
             label_ids?: string[];
             calendar_ids?: string[];
             team_id?: string;
@@ -4655,18 +4106,12 @@ export interface components {
             include_threads: boolean;
             /** @default false */
             attachments: boolean;
-            /**
-             * @description Microsoft 365 supports text publication only. Other providers may support native or media publication.
-             * @enum {string}
-             */
-            publication?: "native" | "text" | "media";
-            /** @description Microsoft 365 requires a private audience of active organization users/groups; public and API-key readers are unsupported. */
             permissions?: {
                 public: boolean;
                 readers: string[];
             };
             /**
-             * @description Maximum age of successful provider access checks. Refreshed independently of the content sync schedule; expired leases stop search. Microsoft 365 defaults to 3600 seconds and rejects values above 3600; other providers default to 900.
+             * @description Maximum age of successful provider access checks. Refreshed independently of the content sync schedule; expired leases stop search.
              * @default 900
              */
             permission_ttl_seconds: number;
@@ -4691,8 +4136,11 @@ export interface components {
             flow_id: string;
         };
         SourceInstallationStatus: {
-            /** @enum {string} */
-            status: "pending" | "exchanging" | "connected" | "denied" | "failed";
+            /**
+             * @description Returned records only an administrator browser return. A signed-in delegated grant must still be verified.
+             * @enum {string}
+             */
+            status: "pending" | "exchanging" | "connected" | "denied" | "failed" | "returned";
             /** Format: uuid */
             provider_auth_id?: string | null;
         };
@@ -4708,6 +4156,20 @@ export interface components {
             next_cursor?: string;
         };
         SourceContentPreview: {
+            diagnostics?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** @description Resolved Microsoft 365 selection. If needs_library is true, choose a library and preview its webUrl. */
+            selection?: {
+                config: components["schemas"]["SourceSelection"];
+                name: string;
+                needs_library?: boolean;
+                libraries?: {
+                    id?: string;
+                    name?: string;
+                    webUrl?: string;
+                }[];
+            };
             data: {
                 path: string;
                 uri: string;
@@ -4716,7 +4178,6 @@ export interface components {
                     [key: string]: unknown;
                 };
             }[];
-            microsoft_summary?: components["schemas"]["MicrosoftPreviewSummary"];
         };
         ConnectedSourceJob: {
             /** Format: uuid */
@@ -4745,295 +4206,6 @@ export interface components {
         };
         SourceConnectionUpdate: {
             display_name: string;
-        };
-        MicrosoftSourceResolution: {
-            config: {
-                resource: string;
-                site_id?: string;
-                drive_id?: string;
-                folder_item_id?: string;
-                source_url?: string;
-            };
-            name: string;
-            needs_library?: boolean;
-            libraries?: {
-                id: string;
-                name: string;
-                webUrl: string;
-                driveType: string;
-            }[];
-        };
-        MicrosoftSiteSearch: {
-            sites: {
-                id: string;
-                name: string;
-                /** Format: uri */
-                webUrl: string;
-            }[];
-            more: boolean;
-        };
-        MicrosoftFolderPage: {
-            folder: components["schemas"]["MicrosoftSourceResolution"];
-            folders: components["schemas"]["MicrosoftSourceResolution"][];
-            next_cursor?: string;
-        };
-        MicrosoftPreviewSummary: {
-            observed_files: number;
-            omitted_large_files: number;
-            protected_samples: number;
-            unreadable_samples: number;
-            count_is_lower_bound: boolean;
-            unsupported_formats: {
-                [key: string]: number;
-            };
-        };
-        /** @description Requester-scoped approval request. return_received is advisory; access_ready records a verified sign-in and is not a live data-access grant. */
-        MicrosoftAdminRequest: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            status: "pending" | "return_received" | "access_ready" | "cancelled" | "expired";
-            requester_name: string;
-            /** Format: uri */
-            share_url: string;
-            /** Format: date-time */
-            expires_at: string;
-        };
-        /** @description Historical verified-sign-in notice; not continuing access authority. */
-        MicrosoftAdminNotice: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            request_id: string;
-            /** Format: date-time */
-            created_at: string;
-        };
-        MicrosoftPendingAdminRequest: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            request_key: string;
-            /** @enum {string} */
-            status: "pending" | "return_received";
-            /** Format: date-time */
-            expires_at: string;
-        };
-        /** @description Observed user status derived from accepted publication evidence separately from the latest attempt. Optional counts are recorded measurements, not estimates. */
-        MicrosoftSourceStatus: {
-            /** @enum {string} */
-            state: "setting_up" | "searchable" | "searchable_not_updating" | "not_searchable";
-            /** @enum {string} */
-            reason: "publication_unavailable" | "removed_from_search" | "connection_needs_access" | "current_publication" | "paused" | "sync_needs_attention" | "initial_sync" | "initial_sync_needs_attention" | "protected_copy_detected" | "access_check_failed" | "access_check_required" | "access_checks_expired" | "root_not_found";
-            syncing: boolean;
-            /** Format: date-time */
-            updated_at?: string;
-            searchable_files?: number;
-            /** Format: date-time */
-            observed_at: string;
-            /** @description Recorded connection owner display name when the user is active. No email address is returned. */
-            connection_owner?: string;
-            /**
-             * @description Current incident classification for this exact source and credential generation. Omitted for recovered, stale or out-of-scope evidence. Does not imply tenant-wide failure.
-             * @enum {string}
-             */
-            incident_cause?: "consent_required" | "reconnect_required" | "policy_blocked";
-            /**
-             * Format: date-time
-             * @description Persisted access lease expiry when expired. Omitted when no reliable timestamp is recorded.
-             */
-            access_expired_at?: string;
-            /** @description The searchable publication contains an additive subset while full acquisition remains incomplete. */
-            partial?: boolean;
-            /**
-             * Format: date-time
-             * @description First selected-root 404 in the current qualified series: at least three observations spanning two hours, with no gap over six hours. Omitted for a single 404, stale or different-authority evidence. Diagnostic only; never deletion authority.
-             */
-            root_not_found_since?: string;
-            /**
-             * Format: date-time
-             * @description Earliest accepted root/file/catalog access lease deadline, present only for a currently verified searchable publication. Search is withdrawn if verification is not renewed; permission or policy changes can withdraw it earlier.
-             */
-            access_valid_until?: string;
-        };
-        MicrosoftCoverageFile: {
-            id: string;
-            title: string;
-            path: string;
-            url: string;
-            retry_at: string;
-            /** @enum {string} */
-            reason: "format_not_supported" | "protected" | "unreadable" | "too_large";
-            attempts: number;
-            retained_previous_copy: boolean;
-        };
-        /** @description Coverage of the accepted generation. Published identifies the retained generation and does not prove current searchability. Contains safe manager-facing provenance only. */
-        MicrosoftCoverage: {
-            /** Format: uuid */
-            source_id: string;
-            published: boolean;
-            complete: boolean;
-            /** Format: date-time */
-            checked_at: string;
-            eligible_files: number;
-            included_files: number;
-            not_included_files: number;
-            new_failures: number;
-            failure_rate: number;
-            files: components["schemas"]["MicrosoftCoverageFile"][];
-        };
-        MicrosoftSourceSelection: {
-            /** @enum {string} */
-            resource: "drive";
-            site_id?: string;
-            drive_id: string;
-            folder_item_id: string;
-            /** @description Optional canonical Microsoft browser provenance from the resolver. */
-            source_url?: string;
-        };
-        SharedSearchMetadata: {
-            name: string;
-            folders: {
-                id: string;
-                name: string;
-            }[];
-        };
-        SharedSearchSource: {
-            /** Format: uuid */
-            source_id: string;
-            /** Format: uuid */
-            instance_id: string;
-            name: string;
-            /** @enum {string} */
-            role: "owner" | "reader";
-            generation: string;
-            folders: {
-                id: string;
-                name: string;
-            }[];
-            /** @description Validated stock standalone corpus manifest. The ready publication operation carries the enclosing file SHA-256 and expected generation. */
-            manifest: ({
-                /** @enum {string} */
-                format?: "searchaf-standalone-v1";
-                /** @enum {integer} */
-                contract_version?: 1;
-                corpus_revision?: string;
-                /**
-                 * @example {
-                 *       "table": "files",
-                 *       "physical_table": "files",
-                 *       "keyword_index": "full_text_index_v0",
-                 *       "vector_index": "chunk_vectors",
-                 *       "text_field": "content",
-                 *       "document_prefix": "d:",
-                 *       "chunk_prefix": "c:"
-                 *     }
-                 */
-                mapping?: Record<string, never>;
-                embedding?: Record<string, never>;
-                /**
-                 * @example {
-                 *       "selected_files": 12,
-                 *       "extracted_documents": 10,
-                 *       "excluded_files": 2,
-                 *       "failed_files": 0,
-                 *       "keyword_documents": 10,
-                 *       "keyword_chunks": 21,
-                 *       "total_chunks": 21,
-                 *       "semantic_chunks": 1
-                 *     }
-                 */
-                coverage?: Record<string, never>;
-            } & {
-                [key: string]: unknown;
-            }) | null;
-            /** Format: uuid */
-            owner_id: string;
-            owner_name: string;
-            /** Format: date-time */
-            published_at?: string;
-        };
-        SharedSearchPerson: {
-            /** Format: uuid */
-            invitation_id: string;
-            /** Format: uuid */
-            source_id: string;
-            name: string;
-            /** Format: email */
-            email: string;
-            state: string;
-            /** Format: date-time */
-            expires_at: string;
-            /** Format: uuid */
-            user_id?: string;
-            owner_name: string;
-        };
-        SharedSearchCatalog: {
-            sources: components["schemas"]["SharedSearchSource"][];
-            invitations: components["schemas"]["SharedSearchPerson"][];
-        };
-        SharedSearchOperation: {
-            /** Format: uuid */
-            operation_id: string;
-            /** @enum {string} */
-            phase: "uploading" | "queued" | "prepared" | "activating" | "ready" | "failed" | "cancelled";
-            /** Format: int64 */
-            uploaded_bytes: number;
-            /** Format: int64 */
-            size_bytes: number;
-            expected_generation: string;
-            sha256: string;
-            error_code?: string;
-        };
-        SharedSearchCreate: {
-            name: string;
-            folders: {
-                id: string;
-                name: string;
-            }[];
-            /** @description Explicit owner acceptance of the existing Lite hosting terms. */
-            accept_lite_terms: boolean;
-            /** @description Request existing Lite intro admission; never fall back to paid creation. */
-            claim_lite_intro?: boolean;
-        };
-        SharedSearchArtifact: {
-            sha256: string;
-            /** Format: int64 */
-            size_bytes: number;
-            expected_generation: string;
-        };
-        PublishedSearchQuery: {
-            text?: string;
-            limit?: number;
-            page_size?: number;
-            cursor?: components["schemas"]["PublishedSearchCursor"];
-            vector?: number[];
-            /** @description Exact embedding profile returned in the published manifest. */
-            embedding?: Record<string, never>;
-        } & (unknown | unknown);
-        PublishedSearchResults: {
-            /** Format: int64 */
-            generation: number;
-            hits: {
-                _id: string;
-                _source: {
-                    [key: string]: unknown;
-                };
-            }[];
-            next_cursor?: components["schemas"]["PublishedSearchCursor"];
-        };
-        PublishedSearchRead: {
-            _id: string;
-            _source: {
-                [key: string]: unknown;
-            };
-            /** Format: int64 */
-            generation: number;
-        };
-        PublishedSearchCursor: {
-            /** Format: int64 */
-            generation: number;
-            offset: number;
-            binding: string;
         };
         MetricPanel: {
             id: string;
@@ -5102,17 +4274,7 @@ export interface components {
             /** @description URL to redirect to after login */
             redirect_url?: string;
         };
-        SignupConfig: {
-            enabled: boolean;
-            site_key?: string;
-            action?: string;
-        };
-        SocialSignupRequest: {
-            turnstile_token: string;
-        };
         SignupRequest: {
-            /** @description Required when signup verification is enabled. Validated before creating the account. */
-            turnstile_token?: string;
             /** Format: email */
             email: string;
             /** Format: password */
@@ -8759,7 +7921,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description Provider-specific read-only services: Google Workspace drive/gmail/calendar or Microsoft 365 onedrive/sharepoint. The server validates services against the selected provider. */
                     services?: ("drive" | "gmail" | "calendar" | "onedrive" | "sharepoint")[];
                     auth_id?: string;
                 };
@@ -8804,6 +7965,54 @@ export interface operations {
                 content?: never;
             };
             /** @description Provider installation is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startMicrosoftAdminApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shareable approval link and private polling identifier. Poll the source installation status operation. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        approval_url: string;
+                        flow_id: string;
+                    };
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Membership or instance access is required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Microsoft source installation is not configured */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9193,10 +8402,7 @@ export interface operations {
     createConnectedSource: {
         parameters: {
             query?: never;
-            header?: {
-                /** @description Optional canonical UUID for Microsoft source saves. Reuse the same key and request body to recover the same source after a lost response. Bound to the signed-in user and instance; changed input/declarations conflict and removed sources are not recreated. Other providers do not support this header. */
-                "Idempotency-Key"?: string;
-            };
+            header?: never;
             path: {
                 org_id: string;
                 instance_id: string;
@@ -9241,20 +8447,6 @@ export interface operations {
             };
             /** @description Connection or flow unavailable */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Save key conflicts with original input or the saved source declaration has changed. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The source saved by this request was removed; the key cannot recreate it. */
-            410: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9355,7 +8547,7 @@ export interface operations {
                     "application/json": components["schemas"]["SourceAuthorization"];
                 };
             };
-            /** @description Current source setup access required; members may authorize only their own Microsoft flow */
+            /** @description Source manager access required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9479,1530 +8671,6 @@ export interface operations {
             };
         };
     };
-    resolveMicrosoftSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                auth_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: uri */
-                    url: string;
-                    /** @enum {boolean} */
-                    own_onedrive?: false;
-                } | {
-                    /** @enum {boolean} */
-                    own_onedrive: true;
-                };
-            };
-        };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftSourceResolution"];
-                };
-            };
-            /** @description Invalid selection or consent */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Connection or flow unavailable */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Shared tenant throttle; retry after the indicated interval */
-            429: {
-                headers: {
-                    "Retry-After"?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Provider installation is not configured */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    searchMicrosoftSites: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                auth_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    query: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Bounded site discovery results */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftSiteSearch"];
-                };
-            };
-            /** @description Invalid selection or consent */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Connection or flow unavailable */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Shared tenant throttle; retry after the indicated interval */
-            429: {
-                headers: {
-                    "Retry-After"?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Provider installation is not configured */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listFollowedMicrosoftSites: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                auth_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Bounded site discovery results */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftSiteSearch"];
-                };
-            };
-            /** @description Invalid selection or consent */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Connection or flow unavailable */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Shared tenant throttle; retry after the indicated interval */
-            429: {
-                headers: {
-                    "Retry-After"?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Provider installation is not configured */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    browseMicrosoftFolders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                auth_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    config: {
-                        /** @enum {string} */
-                        resource?: "drive";
-                        /** @description Pinned Microsoft 365 site ID from source resolution; omitted for the connected user's own OneDrive. */
-                        site_id?: string;
-                        /** @description Pinned Microsoft 365 drive ID from source resolution. Microsoft selections require drive_id and folder_item_id. */
-                        drive_id: string;
-                        /** @description Pinned Microsoft 365 root/folder item ID from source resolution; do not use the Google folder_id field. */
-                        folder_item_id: string;
-                        /**
-                         * Format: uri
-                         * @description Canonical Microsoft content link for display. Pinned provider IDs remain authoritative.
-                         */
-                        source_url?: string;
-                    };
-                    cursor?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Verified current folder and bounded children */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftFolderPage"];
-                };
-            };
-            /** @description Invalid selection or consent */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Connection or flow unavailable */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Shared tenant throttle; retry after the indicated interval */
-            429: {
-                headers: {
-                    "Retry-After"?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Provider installation is not configured */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getMicrosoftAdminRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                request_key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Approval request; response is not cacheable. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftAdminRequest"];
-                };
-            };
-            /** @description Invalid, conflicting or unavailable request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Microsoft installation is not configured */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    createMicrosoftAdminRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                request_key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /**
-                     * Format: uuid
-                     * @description Optional existing managed connection; its verified identity pins the expected tenant.
-                     */
-                    provider_auth_id?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Approval request; response is not cacheable. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftAdminRequest"];
-                };
-            };
-            /** @description Invalid, conflicting or unavailable request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Microsoft installation is not configured */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listMicrosoftAdminNotices: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Up to 100 oldest unread notices. Acknowledge to drain the inbox. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["MicrosoftAdminNotice"][];
-                    };
-                };
-            };
-            /** @description Invalid identifiers */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Notifications unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    acknowledgeMicrosoftAdminNotice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                notice_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Acknowledged; retries preserve the first read time. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid identifiers */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Notice unavailable in the current scope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Notifications unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listMicrosoftPendingAdminRequests: {
-        parameters: {
-            query?: {
-                /** @description Filter by the verified tenant of this managed connection. Omit to find connection-free requests. */
-                provider_auth_id?: string;
-            };
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Recent active pending requests. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["MicrosoftPendingAdminRequest"][];
-                    };
-                };
-            };
-            /** @description Invalid scope or connection */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Requests unavailable or Microsoft installation unconfigured */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getMicrosoftSourceStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Current observed status; not cacheable. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftSourceStatus"];
-                };
-            };
-            /** @description Microsoft source required */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Job unavailable */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Status could not be observed */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getMicrosoftSourceCoverage: {
-        parameters: {
-            query?: {
-                reason?: "format_not_supported" | "protected" | "unreadable" | "too_large";
-                format?: "json" | "csv";
-                view?: "accepted" | "attempt";
-            };
-            header?: never;
-            path: {
-                org_id: string;
-                instance_id: string;
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Selected coverage report or filtered CSV list. Attempt reports always have published=false and complete=false. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MicrosoftCoverage"];
-                    "text/csv": string;
-                };
-            };
-            /** @description Invalid reason, format or view */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Manager or table access denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Matching selected coverage unavailable */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Coverage unavailable */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    reselectMicrosoftSource: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Quoted current source revision. */
-                "If-Match": string;
-            };
-            path: {
-                org_id: string;
-                instance_id: string;
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MicrosoftSourceSelection"];
-            };
-        };
-        responses: {
-            /** @description Selection saved. Start a sync to verify and publish the new selection. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        source_id: string;
-                        revision: string;
-                    };
-                };
-            };
-            /** @description Invalid selection or revision */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Source-manager and table-write access required */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Microsoft source not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Run in progress, retired source or configuration changed during validation */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Source revision no longer matches */
-            412: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Source revision is required */
-            428: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Selection outcome could not be confirmed; inspect the source before retrying */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    takeoverMicrosoftSource: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Quoted current source revision. */
-                "If-Match": string;
-            };
-            path: {
-                org_id: string;
-                instance_id: string;
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /**
-                     * Format: uuid
-                     * @description Replacement interactive Microsoft connection owned by the caller.
-                     */
-                    connection: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Connection replaced. Start a sync to acquire and verify content before publication. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        source_id: string;
-                        revision: string;
-                    };
-                };
-            };
-            /** @description Invalid replacement connection, tenant/provider change or invalid revision */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Source-manager and table-write access required */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Microsoft source not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Run in progress, retired source, expired preflight, changed connection or configuration */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Source revision no longer matches */
-            412: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Source revision is required */
-            428: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Selection outcome could not be confirmed; inspect the source before retrying */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    discoverSharedSearches: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchCatalog"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    createSharedSearch: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "name": "Design reviews",
-                 *       "folders": [
-                 *         {
-                 *           "id": "drive-folder",
-                 *           "name": "Design reviews"
-                 *         }
-                 *       ],
-                 *       "accept_lite_terms": true,
-                 *       "claim_lite_intro": true
-                 *     }
-                 */
-                "application/json": components["schemas"]["SharedSearchCreate"];
-            };
-        };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchSource"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getSharedSearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchSource"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    deleteSharedSearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    editSharedSearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SharedSearchMetadata"];
-            };
-        };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchSource"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    transferSharedSearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: uuid */
-                    user_id: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        owner_id: string;
-                    };
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listSharedSearchPeople: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        owner_id: string;
-                        people: components["schemas"]["SharedSearchPerson"][];
-                    };
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    inviteSharedSearchGuest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "email": "reader@example.test"
-                 *     }
-                 */
-                "application/json": {
-                    /** Format: email */
-                    email: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchPerson"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    revokeSharedSearchGuest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-                invite: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        state: string;
-                    };
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    acceptSharedSearchInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                invite: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchPerson"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    declineSharedSearchInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                invite: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchPerson"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    startSharedSearchPublication: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path: {
-                source: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "expected_generation": "",
-                 *       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                 *       "size_bytes": 2400000
-                 *     }
-                 */
-                "application/json": components["schemas"]["SharedSearchArtifact"];
-            };
-        };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchOperation"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getSharedSearchPublication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-                operation: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchOperation"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    uploadSharedSearchChunk: {
-        parameters: {
-            query?: never;
-            header: {
-                "Upload-Offset": number;
-            };
-            path: {
-                source: string;
-                operation: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/octet-stream": string;
-            };
-        };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchOperation"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    publishSharedSearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-                operation: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchOperation"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    cancelSharedSearchPublication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                source: string;
-                operation: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SharedSearchOperation"];
-                };
-            };
-            /** @description RFC 7807 problem. 401 invalid credential, 404 absent or inaccessible, 409 conflicting state, 413 size limit, 503 unavailable policy or runtime. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    queryPublishedSharedSearch: {
-        parameters: {
-            query?: {
-                /** @description Decimal generation from discovery. A stale reference returns 409. */
-                generation?: string;
-            };
-            header?: never;
-            path: {
-                instance: string;
-                table: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "text": "solar",
-                 *       "limit": 20
-                 *     }
-                 */
-                "application/json": components["schemas"]["PublishedSearchQuery"];
-            };
-        };
-        responses: {
-            /** @description The current caller is authorized to read the selected generation. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublishedSearchResults"];
-                };
-            };
-            /** @description Sleeping or temporarily unavailable. */
-            503: {
-                headers: {
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description RFC 7807 problem */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    readPublishedSharedSearchRow: {
-        parameters: {
-            query?: {
-                /** @description Decimal generation from discovery. A stale reference returns 409. */
-                generation?: string;
-            };
-            header?: never;
-            path: {
-                instance: string;
-                table: string;
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The current caller is authorized to read the selected generation. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublishedSearchRead"];
-                };
-            };
-            /** @description Sleeping or temporarily unavailable. */
-            503: {
-                headers: {
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description RFC 7807 problem */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     listMetricPanels: {
         parameters: {
             query?: never;
@@ -11118,85 +8786,6 @@ export interface operations {
             };
         };
     };
-    getAuthSignupConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Public verification configuration (never a secret) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SignupConfig"];
-                };
-            };
-        };
-    };
-    postAuthSignupSocial: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SocialSignupRequest"];
-            };
-        };
-        responses: {
-            /** @description Account sign-in continuation */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
-            };
-            /** @description Invalid or expired signup continuation */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid origin or bot verification */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Restart sign-in to reconnect an existing account */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Too many signup attempts */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Signup temporarily unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     postAuthSignup: {
         parameters: {
             query?: never;
@@ -11228,15 +8817,6 @@ export interface operations {
                     "application/json": components["schemas"]["AuthError"];
                 };
             };
-            /** @description Signup verification failed or expired */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthError"];
-                };
-            };
             /** @description User already exists */
             409: {
                 headers: {
@@ -11245,20 +8825,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuthError"];
                 };
-            };
-            /** @description Signup rate limit exceeded */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Signup rate limit store unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

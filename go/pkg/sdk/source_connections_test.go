@@ -357,57 +357,6 @@ func TestRenameSourceConnectionRejectsBadNamesWithoutRequest(t *testing.T) {
 	}
 }
 
-func TestMicrosoftSourceResolutionClientContract(t *testing.T) {
-	org, instance, auth := "9a17e518-6274-4f79-8dff-80eb53e6d86c", "3bf7206e-c22c-47df-8126-366d4f53752d", "631cd87b-035c-4e05-ae2e-421eae4c0f96"
-	calls := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		calls++
-		if r.Method != "POST" || !strings.HasSuffix(r.URL.Path, "/"+auth+"/resolve-microsoft-source") || r.Header.Get("Authorization") != "Bearer management-token" {
-			t.Errorf("unexpected resolution request: %s %s", r.Method, r.URL.Path)
-		}
-		var input MicrosoftSourceRequest
-		if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-			t.Error(err)
-		}
-		if calls == 1 && !input.OwnOneDrive {
-			t.Error("own OneDrive choice missing")
-		}
-		if calls == 2 && input.URL != "https://contoso.sharepoint.com/sites/team" {
-			t.Error("pasted link missing")
-		}
-		w.Header().Set("Content-Type", "application/json")
-		if calls == 1 {
-			io.WriteString(w, `{"name":"My OneDrive","config":{"resource":"drive","drive_id":"own","folder_item_id":"root"}}`)
-		} else {
-			io.WriteString(w, `{"name":"Team","config":{"resource":"drive","site_id":"site"},"needs_library":true,"libraries":[{"id":"drive","name":"Documents","webUrl":"https://contoso.sharepoint.com/sites/team/Documents","driveType":"documentLibrary"}]}`)
-		}
-	}))
-	defer server.Close()
-	client, err := NewClient(server.URL+"/api/v1", "management-token", server.Client())
-	if err != nil {
-		t.Fatal(err)
-	}
-	oneDrive, err := client.ResolveMicrosoftSource(context.Background(), org, instance, auth, MicrosoftSourceRequest{OwnOneDrive: true})
-	if err != nil || oneDrive.Config.DriveId != "own" || oneDrive.Config.SiteId != "" {
-		t.Fatalf("OneDrive: %+v %v", oneDrive, err)
-	}
-	site, err := client.ResolveMicrosoftSource(context.Background(), org, instance, auth, MicrosoftSourceRequest{URL: "https://contoso.sharepoint.com/sites/team"})
-	if err != nil || !site.NeedsLibrary || len(site.Libraries) != 1 {
-		t.Fatalf("site: %+v %v", site, err)
-	}
-	for _, input := range []MicrosoftSourceRequest{{}, {OwnOneDrive: true, URL: "https://contoso.sharepoint.com/sites/team"}} {
-		if _, err := client.ResolveMicrosoftSource(context.Background(), org, instance, auth, input); err == nil {
-			t.Fatal("ambiguous selection accepted")
-		}
-	}
-	if _, err := client.ResolveMicrosoftSource(context.Background(), org, instance, "../token", MicrosoftSourceRequest{OwnOneDrive: true}); err == nil {
-		t.Fatal("unsafe connection ID accepted")
-	}
-	if calls != 2 {
-		t.Fatalf("invalid requests reached server: %d calls", calls)
-	}
-}
-
 func TestMicrosoftInstallationClientUsesManagementBootstrap(t *testing.T) {
 	org, instance := "9a17e518-6274-4f79-8dff-80eb53e6d86c", "3bf7206e-c22c-47df-8126-366d4f53752d"
 	flow := strings.Repeat("a", 64)
@@ -440,45 +389,5 @@ func TestMicrosoftInstallationClientUsesManagementBootstrap(t *testing.T) {
 	}
 	if err := client.ValidateSourceInstallationURL("https://login.microsoftonline.com/authorize", "microsoft_365", result.FlowID); err == nil {
 		t.Fatal("provider URL must not replace the management bootstrap")
-	}
-}
-
-func TestMicrosoftCreateSourceSaveKeyStaysInHeader(t *testing.T) {
-	org, instance := "9a17e518-6274-4f79-8dff-80eb53e6d86c", "3bf7206e-c22c-47df-8126-366d4f53752d"
-	key := "631cd87b-035c-4e05-ae2e-421eae4c0f96"
-	calls := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		calls++
-		if r.Header.Get("Idempotency-Key") != key {
-			t.Error("save key missing")
-		}
-		var body map[string]any
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Fatal(err)
-		}
-		if _, exists := body["IdempotencyKey"]; exists {
-			t.Error("save key leaked into body")
-		}
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(201)
-		io.WriteString(w, `{"id":"source"}`)
-	}))
-	defer server.Close()
-	client, err := NewClient(server.URL, "management", server.Client())
-	if err != nil {
-		t.Fatal(err)
-	}
-	input := CreateSourceRequest{IdempotencyKey: key, Name: "Reports", ProviderAuthID: key, TargetTable: "knowledge", SourceConfig: map[string]any{"drive_id": "drive", "folder_item_id": "folder", "publication": "text"}}
-	for range 2 {
-		if _, err := client.CreateSource(t.Context(), org, instance, input); err != nil {
-			t.Fatal(err)
-		}
-	}
-	input.IdempotencyKey = "invalid"
-	if _, err := client.CreateSource(t.Context(), org, instance, input); err == nil {
-		t.Error("accepted invalid save key")
-	}
-	if calls != 2 {
-		t.Errorf("unexpected HTTP count %d", calls)
 	}
 }
