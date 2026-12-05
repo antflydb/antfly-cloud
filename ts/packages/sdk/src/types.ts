@@ -1637,6 +1637,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a SharePoint administrator approval link */
+        post: operations["startMicrosoftAdminApproval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id}": {
         parameters: {
             query?: never;
@@ -4050,6 +4067,18 @@ export interface components {
         SourceSelection: {
             /** @enum {string} */
             resource?: "drive" | "gmail" | "calendar";
+            /**
+             * @description Microsoft 365 service to resolve for preview. Save the returned selection config.
+             * @enum {string}
+             */
+            service?: "sharepoint" | "onedrive";
+            /** @description Microsoft SharePoint browser URL to resolve, or the canonical URL in a resolved selection. */
+            source_url?: string;
+            /** @description Microsoft 365 previews and saved sources use text publication. */
+            publication?: string;
+            site_id?: string;
+            drive_id?: string;
+            folder_item_id?: string;
             folder_id?: string;
             shared_drive_id?: string;
             label_ids?: string[];
@@ -4091,8 +4120,11 @@ export interface components {
             flow_id: string;
         };
         SourceInstallationStatus: {
-            /** @enum {string} */
-            status: "pending" | "exchanging" | "connected" | "denied" | "failed";
+            /**
+             * @description Returned records only an administrator browser return. A signed-in delegated grant must still be verified.
+             * @enum {string}
+             */
+            status: "pending" | "exchanging" | "connected" | "denied" | "failed" | "returned";
             /** Format: uuid */
             provider_auth_id?: string | null;
         };
@@ -4108,6 +4140,20 @@ export interface components {
             next_cursor?: string;
         };
         SourceContentPreview: {
+            diagnostics?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** @description Resolved Microsoft 365 selection. If needs_library is true, choose a library and preview its webUrl. */
+            selection?: {
+                config: components["schemas"]["SourceSelection"];
+                name: string;
+                needs_library?: boolean;
+                libraries?: {
+                    id?: string;
+                    name?: string;
+                    webUrl?: string;
+                }[];
+            };
             data: {
                 path: string;
                 uri: string;
@@ -7850,14 +7896,14 @@ export interface operations {
             path: {
                 org_id: string;
                 instance_id: string;
-                provider: "google_workspace" | "slack" | "discord";
+                provider: "google_workspace" | "slack" | "discord" | "microsoft_365";
             };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    services?: ("drive" | "gmail" | "calendar")[];
+                    services?: ("drive" | "gmail" | "calendar" | "onedrive" | "sharepoint")[];
                     auth_id?: string;
                 };
             };
@@ -7909,6 +7955,54 @@ export interface operations {
             };
         };
     };
+    startMicrosoftAdminApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shareable approval link and private polling identifier. Poll the source installation status operation. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        approval_url: string;
+                        flow_id: string;
+                    };
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Membership or instance access is required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Microsoft source installation is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getSourceInstallationStatus: {
         parameters: {
             query?: never;
@@ -7916,7 +8010,7 @@ export interface operations {
             path: {
                 org_id: string;
                 instance_id: string;
-                provider: "google_workspace" | "slack" | "discord";
+                provider: "google_workspace" | "slack" | "discord" | "microsoft_365";
                 flow_id: string;
             };
             cookie?: never;
@@ -8421,7 +8515,7 @@ export interface operations {
             path: {
                 org_id: string;
                 instance_id: string;
-                provider: "google_workspace" | "slack" | "discord";
+                provider: "google_workspace" | "slack" | "discord" | "microsoft_365";
                 flow_id: string;
             };
             cookie?: never;

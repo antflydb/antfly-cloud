@@ -491,3 +491,56 @@ func TestGCSConnectionAndPageSourceFlow(t *testing.T) {
 		t.Fatalf("missing source or keyed run receipt: %s (%v)", output.String(), err)
 	}
 }
+
+func TestMicrosoftConnectionsConnectUsesProviderSpecificServices(t *testing.T) {
+	for _, service := range []string{"sharepoint", "onedrive"} {
+		t.Run(service, func(t *testing.T) {
+			const org = "9a17e518-6274-4f79-8dff-80eb53e6d86c"
+			const instance = "3bf7206e-c22c-47df-8126-366d4f53752d"
+			var output bytes.Buffer
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch r.URL.Path {
+				case "/api/v1/organizations":
+					json.NewEncoder(w).Encode(map[string]any{"data": []any{map[string]any{"id": org, "slug": "antfly"}}})
+				case "/api/v1/organizations/" + org + "/cloud/instances":
+					json.NewEncoder(w).Encode(map[string]any{"data": []any{map[string]any{"id": instance, "slug": "test"}}})
+				case "/api/v1/organizations/" + org + "/cloud/instances/" + instance + "/provider-auths/microsoft_365/install":
+					var body struct {
+						Services []string `json:"services"`
+					}
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+						t.Fatal(err)
+					}
+					if len(body.Services) != 1 || body.Services[0] != service {
+						t.Errorf("expected %s baseline, got %v", service, body.Services)
+					}
+					flow := strings.Repeat("a", 64)
+					json.NewEncoder(w).Encode(map[string]string{"authorization_url": "http://" + r.Host + "/api/v1/source-oauth/microsoft_365/install/" + flow, "flow_id": flow})
+				default:
+					http.Error(w, r.URL.Path, 404)
+				}
+			}))
+			defer server.Close()
+			client, err := NewClient(server.URL+"/api/v1", "management", server.Client())
+			if err != nil {
+				t.Fatal(err)
+			}
+			factory := func(bool) (*appState, error) {
+				return &appState{cfg: Config{APIURL: server.URL + "/api/v1", Org: org, Instance: instance}, client: client, out: Output{W: &output}, timeout: time.Second}, nil
+			}
+			command := newSourceConnectionsCommand(factory)
+			args := []string{"connect", "microsoft-365", "--no-wait"}
+			if service == "onedrive" {
+				args = append(args, "--services", "onedrive")
+			}
+			command.SetArgs(args)
+			if err := command.Execute(); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(output.String(), "/source-oauth/microsoft_365/install/") {
+				t.Fatal("missing management bootstrap")
+			}
+		})
+	}
+}

@@ -3778,6 +3778,7 @@ paths:
               - google_workspace
               - slack
               - discord
+              - microsoft_365
       responses:
         '200':
           description: Success
@@ -3810,8 +3811,56 @@ paths:
                       - drive
                       - gmail
                       - calendar
+                      - onedrive
+                      - sharepoint
                 auth_id:
                   type: string
+      security:
+        - BearerAuth: []
+  /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/microsoft_365/admin-approval:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+    post:
+      tags:
+        - CloudSources
+      operationId: startMicrosoftAdminApproval
+      summary: Create a SharePoint administrator approval link
+      parameters:
+        - name: org_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: instance_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Shareable approval link and private polling identifier. Poll the source installation status operation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - approval_url
+                  - flow_id
+                properties:
+                  approval_url:
+                    type: string
+                    format: uri
+                  flow_id:
+                    type: string
+                    pattern: ^[a-f0-9]{64}$
+        '401':
+          description: Authentication required
+        '403':
+          description: Membership or instance access is required
+        '503':
+          description: Microsoft source installation is not configured
       security:
         - BearerAuth: []
   /organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install/{flow_id}:
@@ -3844,6 +3893,7 @@ paths:
               - google_workspace
               - slack
               - discord
+              - microsoft_365
         - name: flow_id
           in: path
           required: true
@@ -4303,6 +4353,7 @@ paths:
               - google_workspace
               - slack
               - discord
+              - microsoft_365
         - name: flow_id
           in: path
           required: true
@@ -8589,6 +8640,24 @@ components:
             - drive
             - gmail
             - calendar
+        service:
+          type: string
+          enum:
+            - sharepoint
+            - onedrive
+          description: Microsoft 365 service to resolve for preview. Save the returned selection config.
+        source_url:
+          type: string
+          description: Microsoft SharePoint browser URL to resolve, or the canonical URL in a resolved selection.
+        publication:
+          type: string
+          description: Microsoft 365 previews and saved sources use text publication.
+        site_id:
+          type: string
+        drive_id:
+          type: string
+        folder_item_id:
+          type: string
         folder_id:
           type: string
         shared_drive_id:
@@ -8680,6 +8749,8 @@ components:
             - connected
             - denied
             - failed
+            - returned
+          description: Returned records only an administrator browser return. A signed-in delegated grant must still be verified.
         provider_auth_id:
           type: string
           format: uuid
@@ -8717,6 +8788,36 @@ components:
     SourceContentPreview:
       type: object
       properties:
+        diagnostics:
+          type: array
+          nullable: true
+          items:
+            type: object
+            additionalProperties: true
+        selection:
+          type: object
+          description: Resolved Microsoft 365 selection. If needs_library is true, choose a library and preview its webUrl.
+          required:
+            - config
+            - name
+          properties:
+            config:
+              $ref: '#/components/schemas/SourceSelection'
+            name:
+              type: string
+            needs_library:
+              type: boolean
+            libraries:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  webUrl:
+                    type: string
         data:
           type: array
           items:

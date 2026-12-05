@@ -60,6 +60,7 @@ output-options:
     - listSourceConnections
     - authorizeSourceInstallation
     - startSourceInstallation
+    - startMicrosoftAdminApproval
     - getSourceInstallationStatus
     - listSourceResources
     - previewConnectedSource

@@ -2,8 +2,8 @@
 
 These commands require a compatible Colony API with source installation enabled.
 Provider credentials belong to the hosted service. Users authorize Google
-Workspace, Slack or Discord in their browser; no client secret or bot token is
-entered into the CLI.
+Workspace, Microsoft 365, Slack or Discord in their browser. Provider tokens
+and client secrets are managed by the hosted service.
 
 Select your organization and instance using the existing flags or saved context:
 
@@ -75,6 +75,34 @@ versions and unavailable installations return explicit errors.
 Organization owners/admins can select source connections. A destination table write
 grant alone does not authorize importing another user’s private provider content.
 
+## Microsoft 365
+
+Microsoft sources require a compatible server with Microsoft 365 enabled.
+Connect a work or school account; SharePoint usually requires administrator
+approval. OneDrive quick start requests only access to your own work OneDrive.
+
+```sh
+antfly-cloud connections connect microsoft-365
+# Or start with your own work OneDrive:
+antfly-cloud connections connect microsoft-365 --services onedrive
+
+antfly-cloud sources preview --connection CONNECTION_ID --resource sharepoint --select 'https://contoso.sharepoint.com/sites/research/Documents'
+antfly-cloud sources add --connection CONNECTION_ID --resource sharepoint --select 'https://contoso.sharepoint.com/sites/research/Documents' --name Reports --table knowledge
+# Own OneDrive instead of a SharePoint link:
+antfly-cloud sources add --connection CONNECTION_ID --resource onedrive --name 'My OneDrive' --table knowledge
+```
+
+The server resolves the drive and folder IDs during preview. If a site-only
+link returns libraries, choose one and repeat with its browser URL. CLI sources
+are private to the signed-in user and default to hourly sync and a one-hour
+access lease. Use the dashboard for Specific people or to request tenant
+administrator approval.
+
+If the response to a save is uncertain, inspect `sources list --all` before running
+`sources add` again. If the source was saved but its first sync could not be
+confirmed, use the `sources run` command printed by the CLI. That command
+targets the saved source and reuses the run key if a submission was attempted.
+Use the printed watch command to check progress after the run is queued.
 
 Content sync and permission checks have separate schedules. For example,
 `--every 24h --permission-ttl 1m` refreshes content daily and requires successful

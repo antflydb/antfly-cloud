@@ -356,3 +356,38 @@ func TestRenameSourceConnectionRejectsBadNamesWithoutRequest(t *testing.T) {
 		t.Errorf("bad names made %d requests, want 0", got)
 	}
 }
+
+func TestMicrosoftInstallationClientUsesManagementBootstrap(t *testing.T) {
+	org, instance := "9a17e518-6274-4f79-8dff-80eb53e6d86c", "3bf7206e-c22c-47df-8126-366d4f53752d"
+	flow := strings.Repeat("a", 64)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasSuffix(r.URL.Path, "/provider-auths/microsoft_365/install") {
+			t.Errorf("unexpected path %s", r.URL.Path)
+		}
+		var body struct {
+			Services []string `json:"services"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(body.Services, []string{"onedrive"}) {
+			t.Errorf("unexpected scopes: %v", body.Services)
+		}
+		json.NewEncoder(w).Encode(SourceInstallation{AuthorizationURL: "http://" + r.Host + "/api/v1/source-oauth/microsoft_365/install/" + flow, FlowID: flow})
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL+"/api/v1", "management-token", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := client.StartSourceInstallation(t.Context(), org, instance, "microsoft_365", "", []string{"onedrive"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := client.ValidateSourceInstallationURL(result.AuthorizationURL, "microsoft_365", result.FlowID); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.ValidateSourceInstallationURL("https://login.microsoftonline.com/authorize", "microsoft_365", result.FlowID); err == nil {
+		t.Fatal("provider URL must not replace the management bootstrap")
+	}
+}
