@@ -225,7 +225,11 @@ func sourceFollowUpCommand(st *appState, orgID, instanceID, command string, args
 }
 
 func newSourcesCommand(stateFor stateFactory) *cobra.Command {
-	command := &cobra.Command{Use: "sources", Short: "Manage connected sources, runs, and processing readiness"}
+	command := &cobra.Command{
+		Use: "sources", Short: "Manage connected sources, runs, and processing readiness",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
+	}
 	addSourceManagementCommands(command, stateFor)
 	command.AddCommand(newSourceManifestCommand("plan", stateFor), newSourceManifestCommand("apply", stateFor))
 	for _, previewOnly := range []bool{true, false} {

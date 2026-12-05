@@ -78,10 +78,7 @@ func addSourceManagementCommands(command *cobra.Command, stateFor stateFactory) 
 			return err
 		})})
 
-	command.AddCommand(newSourceRunCommand("run", stateFor))
-	sync := newSourceRunCommand("sync", stateFor)
-	sync.Deprecated = "use `antfly-cloud sources run`"
-	command.AddCommand(sync, newSourceRunsCommand(stateFor))
+	command.AddCommand(newSourceRunCommand(stateFor), newSourceRunsCommand(stateFor))
 
 	command.AddCommand(&cobra.Command{
 		Use:   "archive <source>",
@@ -161,12 +158,12 @@ func newSourceScheduleCommand(action string, stateFor stateFactory) *cobra.Comma
 	}
 }
 
-func newSourceRunCommand(name string, stateFor stateFactory) *cobra.Command {
+func newSourceRunCommand(stateFor stateFactory) *cobra.Command {
 	var opts commands.RunOptions
 	var wait bool
 	var waitTimeout time.Duration
 	command := &cobra.Command{
-		Use:   name + " <source>",
+		Use:   "run <source>",
 		Short: "Start a source acquisition run",
 		Args:  cobra.ExactArgs(1),
 		Long:  "Start a source acquisition run. With --wait, watch acquisition progress without cancelling the hosted run on timeout or interruption. With --wait --json, print one receipt containing the final or last-observed run and its idempotency key, even if watching fails.",
