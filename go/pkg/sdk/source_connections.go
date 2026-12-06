@@ -47,13 +47,27 @@ type SourceResourcePage struct {
 	NextCursor string           `json:"next_cursor,omitempty"`
 }
 type SourcePreview struct {
-	VerifiedBy string `json:"verified_by,omitempty"`
-	Data       []struct {
+	VerifiedBy  string                    `json:"verified_by,omitempty"`
+	Selection   *MicrosoftSourceSelection `json:"selection,omitempty"`
+	Diagnostics json.RawMessage           `json:"diagnostics,omitempty"`
+	Data        []struct {
 		Path     string         `json:"path"`
 		URI      string         `json:"uri"`
 		Text     string         `json:"text"`
 		Metadata map[string]any `json:"metadata,omitempty"`
 	} `json:"data"`
+}
+
+// MicrosoftSourceSelection contains the canonical configuration returned by preview.
+type MicrosoftSourceSelection struct {
+	Config       map[string]any `json:"config"`
+	Name         string         `json:"name"`
+	NeedsLibrary bool           `json:"needs_library,omitempty"`
+	Libraries    []struct {
+		ID     string `json:"id"`
+		Name   string `json:"name"`
+		WebURL string `json:"webUrl"`
+	} `json:"libraries,omitempty"`
 }
 type SourceJob struct {
 	ID           string         `json:"id"`
@@ -185,7 +199,7 @@ func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, pro
 		return SourceInstallation{}, err
 	}
 	switch provider {
-	case "google_workspace", "slack", "discord":
+	case "google_workspace", "slack", "discord", "microsoft_365":
 	default:
 		return SourceInstallation{}, fmt.Errorf("unsupported source provider")
 	}
@@ -357,7 +371,7 @@ func (c *Client) ValidateSourceInstallationURL(raw, provider, flow string) error
 	if _, err := hex.DecodeString(flow); err != nil || len(flow) != 64 {
 		return fmt.Errorf("invalid installation flow")
 	}
-	if provider != "google_workspace" && provider != "slack" && provider != "discord" {
+	if provider != "google_workspace" && provider != "slack" && provider != "discord" && provider != "microsoft_365" {
 		return fmt.Errorf("invalid installation provider")
 	}
 	target, err := url.Parse(raw)
