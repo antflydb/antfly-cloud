@@ -98,6 +98,10 @@ are private to the signed-in user and default to hourly sync and a one-hour
 access lease. Use the dashboard for Specific people or to request tenant
 administrator approval.
 
+A source manager must create the first managed source in the `knowledge`
+table before members can add their own. OneDrive selects the whole work drive.
+Large drives may exceed the permission audit limit and fail to sync.
+
 If the response to a save is uncertain, inspect `sources list --all` before running
 `sources add` again. If the source was saved but its first sync could not be
 confirmed, use the `sources run` command printed by the CLI. That command
