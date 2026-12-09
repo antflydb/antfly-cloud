@@ -470,6 +470,21 @@ func TestSourcesRunsCancel(t *testing.T) {
 	}
 }
 
+func TestWaitPartialRunPreservesReceiptAndFails(t *testing.T) {
+	run := runsTestRunValue("completed")
+	run.Outcome, run.Code = "partial", "userRateLimitExceeded"
+	f := newRunsTestFixture(t, func(w http.ResponseWriter, r *http.Request) {
+		managementTestJSON(t, w, run)
+	})
+	err := f.execute(context.Background(), "runs", "wait", managementTestSource, runsTestRun, "--json")
+	runsTestExit(t, err, 8)
+	var got management.Run
+	runsTestSingleJSON(t, &f.output, &got)
+	if got != run {
+		t.Fatalf("receipt = %+v, want %+v", got, run)
+	}
+}
+
 func TestSourcesRunsWait(t *testing.T) {
 	for _, mode := range []string{"human", "json", "timeout", "interrupt"} {
 		t.Run(mode, func(t *testing.T) {
