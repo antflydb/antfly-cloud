@@ -217,5 +217,5 @@ func newLiteCommand(stateFor stateFactory) *cobra.Command {
 	return root
 }
 func liteCreateRequest(name, slug, region, storage string, accept, intro bool) sdk.CreateInstanceRequest {
-	return sdk.CreateInstanceRequest{AcceptLiteTerms: accept, ClaimLiteIntro: intro, Name: name, Slug: slug, Region: region, Mode: "single", Tier: "lite", DeploymentProfile: "lite", VersionPolicy: "pinned", NodeConfig: oapi.NodeConfigUpdate{DataStorage: storage}}
+	return sdk.CreateInstanceRequest{AcceptLiteTerms: accept, ClaimLiteIntro: intro, Name: name, Slug: slug, Region: region, Mode: "single", Tier: "lite", DeploymentProfile: "lite", NodeConfig: oapi.NodeConfigUpdate{DataStorage: storage}}
 }
