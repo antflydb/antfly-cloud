@@ -319,6 +319,9 @@ func waitSourceRun(cmd *cobra.Command, env commands.Env, sourceID, runID string,
 		waitEnv.Out = io.Discard
 	}
 	run, err := commands.Wait(cmd.Context(), waitEnv, sourceID, runID, commands.WaitOptions{Timeout: timeout})
+	if err == nil && run.State == "completed" && (run.Outcome == "failed" || run.Outcome == "partial") {
+		err = &commands.Error{Code: commands.CodeRunFailed, ServerCode: run.Code, Message: fmt.Sprintf("source run %s completed with outcome %s", runID, run.Outcome)}
+	}
 	var failure *commands.Error
 	if !env.JSON && errors.As(err, &failure) && (failure.Code == commands.CodeTimeout || failure.Code == commands.CodeInterrupted) {
 		fmt.Fprintf(env.Out, "Resume watching with: antfly-cloud sources runs wait %s %s\n", sourceID, runID)
