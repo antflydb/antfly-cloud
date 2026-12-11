@@ -326,6 +326,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invitations/{token}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline invitation
+         * @description Decline an invitation as the authenticated, verified invitee. The invitation stops being pending and cannot be accepted afterwards; an organization owner or admin must issue a new one. Only the person the invitation was sent to may decline it. No organization membership is required, and the organization's multi-factor and SSO-required policies do not apply; the account's own sign-in policy does. A session from a company SSO provider can decline only an invitation to that provider's organization, and is otherwise answered 403. An invitation that is unknown, expired, revoked, accepted or already declined answers 404, as it does for acceptance.
+         */
+        post: operations["declineInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invitations/{token}/resend": {
         parameters: {
             query?: never;
@@ -2909,6 +2929,11 @@ export interface components {
             organization_id: components["schemas"]["UUID"];
             organization_name: string;
             role: string;
+            /** @description Who sent the invitation, by display name only. This response needs no sign-in, so it never carries the inviter's user ID. */
+            invited_by: {
+                /** @description The inviter's display name. Empty when the inviter has no display name. */
+                display_name: string;
+            };
             expires_at: components["schemas"]["Timestamp"];
         };
         "AcceptInvitationResponse-2": {
@@ -3549,7 +3574,7 @@ export interface components {
             claim_lite_intro?: boolean;
             /** @description Explicit consent to the Lite price of USD 20 per month after any free year, including while sleeping with retained storage. Required for Lite creation. */
             accept_lite_terms?: boolean;
-            /** @description Select Lite only when the environment and organization are enabled for evaluation. Requires single mode and a pinned runtime policy. */
+            /** @description Select Lite only when the environment and organization are enabled for evaluation. Requires single mode. Ordinary Lite instances default to patch_auto and support explicit runtime targets. */
             deployment_profile?: components["schemas"]["CloudDeploymentProfile"];
             /**
              * @description Display name
@@ -5661,6 +5686,32 @@ export interface operations {
             500: components["responses"]["InternalServerError"];
         };
     };
+    declineInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bearer invitation token, or non-secret UUID reference requiring authenticated invitee access */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invitation declined successfully */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
     resendInvitation: {
         parameters: {
             query?: never;
@@ -5723,6 +5774,8 @@ export interface operations {
                 offset?: components["parameters"]["Offset"];
                 /** @description Maximum number of items to return */
                 limit?: components["parameters"]["Limit"];
+                /** @description Match one audit event by its ID within this organization. */
+                event_id?: string;
                 entity_type?: components["schemas"]["EntityType"];
                 entity_id?: components["schemas"]["UUID"];
                 action?: components["schemas"]["AuditAction"];
