@@ -921,6 +921,40 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /invitations/{token}/decline:
+    servers:
+      - url: https://platform.antfly.io/api/v1
+        description: Production
+    post:
+      summary: Decline invitation
+      description: Decline an invitation as the authenticated, verified invitee. The invitation stops being pending and cannot be accepted afterwards; an organization owner or admin must issue a new one. Only the person the invitation was sent to may decline it. No organization membership is required, and the organization's multi-factor and SSO-required policies do not apply; the account's own sign-in policy does. A session from a company SSO provider can decline only an invitation to that provider's organization, and is otherwise answered 403. An invitation that is unknown, expired, revoked, accepted or already declined answers 404, as it does for acceptance.
+      operationId: declineInvitation
+      tags:
+        - Organizations
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 36
+            maxLength: 64
+          description: Bearer invitation token, or non-secret UUID reference requiring authenticated invitee access
+      responses:
+        '204':
+          description: Invitation declined successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /invitations/{token}/resend:
     servers:
       - url: https://platform.antfly.io/api/v1
@@ -996,6 +1030,13 @@ paths:
         - $ref: '#/components/parameters/OrgId'
         - $ref: '#/components/parameters/Offset'
         - $ref: '#/components/parameters/Limit'
+        - name: event_id
+          in: query
+          description: Match one audit event by its ID within this organization.
+          schema:
+            type: string
+            format: uuid
+            x-go-type-skip-optional-pointer: false
         - name: entity_type
           in: query
           schema:
@@ -6685,6 +6726,7 @@ components:
         - organization_id
         - organization_name
         - role
+        - invited_by
         - expires_at
       properties:
         invitation_id:
@@ -6698,6 +6740,15 @@ components:
           type: string
         role:
           type: string
+        invited_by:
+          type: object
+          description: Who sent the invitation, by display name only. This response needs no sign-in, so it never carries the inviter's user ID.
+          required:
+            - display_name
+          properties:
+            display_name:
+              type: string
+              description: The inviter's display name. Empty when the inviter has no display name.
         expires_at:
           $ref: '#/components/schemas/Timestamp'
     AcceptInvitationResponse-2:
@@ -7957,7 +8008,7 @@ components:
           description: Explicit consent to the Lite price of USD 20 per month after any free year, including while sleeping with retained storage. Required for Lite creation.
         deployment_profile:
           $ref: '#/components/schemas/CloudDeploymentProfile'
-          description: Select Lite only when the environment and organization are enabled for evaluation. Requires single mode and a pinned runtime policy.
+          description: Select Lite only when the environment and organization are enabled for evaluation. Requires single mode. Ordinary Lite instances default to patch_auto and support explicit runtime targets.
         name:
           type: string
           minLength: 1
