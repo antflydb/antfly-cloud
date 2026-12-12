@@ -17,10 +17,10 @@ type connectionProfile struct {
 	CredentialCommand        []string `json:"credential_command"`
 }
 
-func newUseCommand(stateFor stateFactory, configFile *string) *cobra.Command {
+func newUseCommand(stateFor stateFactory) *cobra.Command {
 	var name string
 	cmd := &cobra.Command{Use: "use <instance-id-or-slug>", Short: "Select an Antfly connection profile for source tools", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		_, ctx, err := antflyContextForCommand(cmd, stateFor, args)
+		st, ctx, err := antflyContextForCommand(cmd, stateFor, args)
 		if err != nil {
 			return err
 		}
@@ -34,9 +34,14 @@ func newUseCommand(stateFor stateFactory, configFile *string) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		config, err := configPath(*configFile)
-		if err != nil {
-			return err
+		// Preserve directory overrides so context uses the same YAML/JSON
+		// search order, even when invoked from a different working directory.
+		config := st.configOverride
+		if config == "" {
+			config, err = configPath("")
+			if err != nil {
+				return err
+			}
 		}
 		config, err = filepath.Abs(config)
 		if err != nil {
@@ -48,6 +53,9 @@ func newUseCommand(stateFor stateFactory, configFile *string) *cobra.Command {
 		}
 		url := strings.TrimSuffix(ctx.URL, "/db/v1") + "/db/v1"
 		profile := connectionProfile{RequirePublicationProofs: true, URL: url, CredentialCommand: []string{cli, "context", ctx.Instance, "--org", ctx.Org, "--config", config, "--json"}}
+		if cmd.Flags().Changed("api-url") || os.Getenv("ANTFLY_CLOUD_API_URL") != "" {
+			profile.CredentialCommand = append(profile.CredentialCommand, "--api-url", st.cfg.APIURL)
+		}
 		data, err := json.MarshalIndent(profile, "", "  ")
 		if err != nil {
 			return err
@@ -63,8 +71,10 @@ func newUseCommand(stateFor stateFactory, configFile *string) *cobra.Command {
 		if err = writeCurrentProfile(dir, name); err != nil {
 			return err
 		}
-		fmt.Fprintf(cmd.OutOrStdout(), "Selected Antfly profile %s\n", name)
-		return nil
+		return st.out.Print(map[string]string{"profile": name}, func() error {
+			_, err := fmt.Fprintf(cmd.OutOrStdout(), "Selected Antfly profile %s\n", name)
+			return err
+		})
 	}}
 	cmd.Flags().StringVar(&name, "profile", "", "Connection profile name (defaults to instance slug)")
 	return cmd

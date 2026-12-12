@@ -388,6 +388,44 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 	if json.Unmarshal(raw, &profile) != nil || profile.URL != srv.URL+"/cloud/v1/"+instID+"/db/v1" || bytes.Contains(raw, []byte("id-token")) {
 		t.Fatal("invalid profile")
 	}
+	// A directory containing only config.json and an explicit API override
+	// must remain usable when the saved command runs in another process.
+	override := t.TempDir()
+	cfg.APIURL = "http://127.0.0.1:1/api/v1"
+	encoded, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(override, "config.json"), encoded, 0600); err != nil {
+		t.Fatal(err)
+	}
+	var selection bytes.Buffer
+	selectCmd := newRootCommand(&selection, &bytes.Buffer{})
+	selectCmd.SetArgs([]string{"--config", override, "--api-url", srv.URL + "/api/v1", "use", "prod", "--profile", "alternate", "--json"})
+	if err := selectCmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	if !json.Valid(selection.Bytes()) {
+		t.Fatal("expected JSON selection")
+	}
+	raw, err = os.ReadFile(filepath.Join(dir, "profiles", "alternate.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &profile); err != nil {
+		t.Fatal(err)
+	}
+	var refreshed bytes.Buffer
+	helper := newRootCommand(&refreshed, &bytes.Buffer{})
+	helper.SetArgs(profile.CredentialCommand[1:])
+	if err := helper.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	var renewed antflyContext
+	if json.Unmarshal(refreshed.Bytes(), &renewed) != nil || renewed.URL+"/db/v1" != profile.URL || renewed.Token != "id-token" {
+		t.Fatal("helper did not reproduce context")
+	}
+
 	var useOut, useErr bytes.Buffer
 	useCmd := newRootCommand(&useOut, &useErr)
 	useCmd.SetArgs([]string{"--config", configPath, "instance", "use", "prod"})

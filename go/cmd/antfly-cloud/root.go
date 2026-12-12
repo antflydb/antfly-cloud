@@ -124,7 +124,7 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 	cmd.AddCommand(newInstanceCommand(stateFor, &configFile))
 	cmd.AddCommand(newAntflyEnvCommand(stateFor))
 	cmd.AddCommand(newAntflyContextCommand(stateFor))
-	cmd.AddCommand(newUseCommand(stateFor, &configFile))
+	cmd.AddCommand(newUseCommand(stateFor))
 	cmd.AddCommand(newAccessCommand(stateFor))
 	cmd.AddCommand(newConnectionCommand(stateFor))
 	cmd.AddCommand(newSourceConnectionsCommand(stateFor))
