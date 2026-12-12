@@ -367,6 +367,27 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	for i := 0; i < 2; i++ {
+		selectCmd := newRootCommand(&bytes.Buffer{}, &bytes.Buffer{})
+		selectCmd.SetArgs([]string{"--config", configPath, "use", "prod"})
+		if err := selectCmd.Execute(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir := filepath.Join(home, ".config", "antfly")
+	if active, err := os.ReadFile(filepath.Join(dir, "current")); err != nil || string(active) != "prod\n" {
+		t.Fatal("profile was not selected")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "profiles", "prod.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var profile connectionProfile
+	if json.Unmarshal(raw, &profile) != nil || profile.URL != srv.URL+"/cloud/v1/"+instID+"/db/v1" || bytes.Contains(raw, []byte("id-token")) {
+		t.Fatal("invalid profile")
+	}
 	var useOut, useErr bytes.Buffer
 	useCmd := newRootCommand(&useOut, &useErr)
 	useCmd.SetArgs([]string{"--config", configPath, "instance", "use", "prod"})
