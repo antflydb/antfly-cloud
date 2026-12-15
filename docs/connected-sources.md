@@ -122,3 +122,16 @@ Retry-After deadline across worker restarts; repeated manual sync requests are
 unnecessary during that cooldown. Adding a Google service to the same Workspace
 account preserves running backfill checkpoints as well as published access checks.
 Account, selection and processing changes still require a fresh run.
+
+### Authorize each viewer through Drive or Microsoft 365
+
+For a managed Google Workspace Drive folder, OneDrive work drive or SharePoint
+library, add `--provider-permissions` to `antfly-cloud sources add`. This selects
+direct text acquisition. Use a permission lease of at most one hour. Leave
+`--shared` off. Each reader needs table access and a separate personal OAuth
+connection for the matching provider. Choose SharePoint for team libraries.
+
+The source is available through ranked search. Raw table access and exhaustive
+grep cannot perform these checks. Revoking personal consent removes that
+reader's delegated access without stopping the shared import. Choose a new
+source when changing between provider checks and a static audience.
