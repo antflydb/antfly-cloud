@@ -248,7 +248,7 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 		previewOnly := previewOnly
 		var connection, resource, name, target string
 		var selected []string
-		var attachments, shared, pageProvenance bool
+		var attachments, shared, pageProvenance, providerPermissions bool
 		var every, permissionTTL time.Duration
 		use, short := "add", "Create a private source from selected content"
 		if previewOnly {
@@ -398,13 +398,19 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 				return err
 			}
 			readers := []string{}
-			if !shared {
+			if !shared && !providerPermissions {
 				if user == nil || user.ID == "" {
 					return fmt.Errorf("the current user could not be verified")
 				}
 				readers = append(readers, "user:"+user.ID)
 			}
-			config["permissions"] = map[string]any{"public": shared, "readers": readers}
+			if providerPermissions {
+				if err := setViewerPermissions(config, chosen.Provider, shared, permissionTTL); err != nil {
+					return err
+				}
+			} else {
+				config["permissions"] = map[string]any{"public": shared, "readers": readers}
+			}
 			seconds := int(every / time.Second)
 			valid := false
 			for _, allowed := range []int{300, 900, 1800, 3600, 21600, 43200, 86400} {
@@ -451,6 +457,9 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 		action.Flags().StringVar(&target, "table", "", "destination table")
 		action.Flags().DurationVar(&every, "every", 15*time.Minute, "content sync interval")
 		action.Flags().DurationVar(&permissionTTL, "permission-ttl", 15*time.Minute, "maximum age of source access checks, independent of --every (1m..24h)")
+		if !previewOnly {
+			action.Flags().BoolVar(&providerPermissions, "provider-permissions", false, "check each viewer’s Google Drive or Microsoft 365 access during ranked search")
+		}
 		action.Flags().BoolVar(&shared, "shared", false, "share with all readers authorized for the destination table (default: only you)")
 		command.AddCommand(action)
 	}
@@ -523,4 +532,14 @@ func sourceConnectionCommand(ctx context.Context, stateFor stateFactory, ref str
 	}
 	id, err := matchSourceConnectionName(connections, ref)
 	return st, org, instance, id, err
+}
+
+func setViewerPermissions(config map[string]any, provider string, shared bool, ttl time.Duration) error {
+	if shared || (provider != "google_workspace" && provider != "microsoft_365") || config["resource"] != "drive" || ttl > time.Hour {
+		return fmt.Errorf("--provider-permissions requires Drive or Microsoft 365, no --shared, and a lease of at most one hour")
+	}
+	config["permissions"] = map[string]any{"mode": "provider", "public": false, "readers": []string{}}
+	config["publication"] = "text"
+	config["acquisition_mode"] = "direct"
+	return nil
 }

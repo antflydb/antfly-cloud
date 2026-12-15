@@ -182,3 +182,22 @@ aliases and merge keys remain supported with bounded expansion. Equivalent
 numeric spellings compare unchanged after PostgreSQL normalization. Planning
 requests declaration-only source views, keeping native readiness inspection in
 status commands.
+
+### Provider permissions
+
+For a new managed Drive or Microsoft 365 text source, declare the following
+fields alongside the selected folder or library in the source entry.
+
+```yaml
+publication: text
+permission_ttl_seconds: 900
+permissions:
+  mode: provider
+  public: false
+  readers: []
+```
+
+Use `resource: drive` in the source config. Omit any derived knowledge graph.
+See [connected sources](connected-sources.md#authorize-each-viewer-through-drive-or-microsoft-365)
+for viewer setup. Older CLI builds may reject the new field. Upgrade instead
+of substituting a public audience.
