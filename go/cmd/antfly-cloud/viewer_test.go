@@ -2,8 +2,11 @@ package main
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/antflydb/antfly/go/pkg/sources/management/commands"
 )
 
 func TestViewerPermissions(t *testing.T) {
@@ -18,5 +21,15 @@ func TestViewerPermissions(t *testing.T) {
 		if setViewerPermissions(map[string]any{"resource": "gmail"}, provider, false, time.Hour) == nil {
 			t.Fatal("mail")
 		}
+	}
+}
+
+func TestViewerManifestPreservesMode(t *testing.T) {
+	m, err := commands.DecodeManifest(strings.NewReader(`{"version":1,"sources":[{"key":"engineering","connection":"workspace","table":"knowledge","config":{"resource":"drive","folder_id":"folder"},"publication":"text","permission_ttl_seconds":900,"permissions":{"mode":"provider","public":false,"readers":[]}}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := m.Sources[0].Permissions; p == nil || p.Mode != "provider" {
+		t.Fatalf("lost provider permissions: %+v", p)
 	}
 }
