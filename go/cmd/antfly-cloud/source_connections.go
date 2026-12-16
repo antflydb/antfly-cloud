@@ -487,7 +487,7 @@ func sourceCommandInstance(ctx context.Context, stateFor stateFactory) (*appStat
 	if st.cfg.Instance == "" {
 		return nil, Organization{}, CloudInstance{}, fmt.Errorf("select an instance with --instance or antfly-cloud instance use")
 	}
-	instance, err := resolveInstance(ctx, st, org.ID, st.cfg.Instance)
+	instance, err := resolveActiveInstance(ctx, st, org.ID, "")
 	return st, org, instance, err
 }
 

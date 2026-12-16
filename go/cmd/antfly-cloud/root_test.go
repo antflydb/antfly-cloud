@@ -11,6 +11,85 @@ import (
 	"testing"
 )
 
+func TestSelectionErrorOrigin(t *testing.T) {
+	for _, key := range []string{"ANTFLY_CLOUD_CONFIG", "ANTFLY_CLOUD_API_URL", "ANTFLY_CLOUD_TOKEN", "ANTFLY_CLOUD_ORG", "ANTFLY_CLOUD_INSTANCE"} {
+		t.Setenv(key, "")
+	}
+	t.Setenv("HOME", t.TempDir())
+	t.Chdir(t.TempDir())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/organizations":
+			_, _ = w.Write([]byte(`{"data":[{"id":"222471ca-4458-410d-a0ce-ea841b1385c4","slug":"active"}]}`))
+		case "/organizations/222471ca-4458-410d-a0ce-ea841b1385c4/cloud/instances":
+			_, _ = w.Write([]byte(`{"data":[]}`))
+		case "/token":
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":"invalid_grant"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := filepath.Join(os.Getenv("HOME"), configDirName, "config.yaml")
+	local := filepath.Join(cwd, configDirName, "config.json")
+	cfg := Config{APIURL: srv.URL, Token: "private-token", Org: "gone", Instance: "old"}
+	if err := saveConfig(home, cfg); err != nil {
+		t.Fatal(err)
+	}
+	check := func(args []string, want, source, flag string) {
+		t.Helper()
+		cmd := newRootCommand(&bytes.Buffer{}, &bytes.Buffer{})
+		cmd.SetArgs(args)
+		err := cmd.Execute()
+		if err == nil || !strings.Contains(err.Error(), want) || strings.Contains(err.Error(), cfg.Token) {
+			t.Fatalf("%v: %v", args, err)
+		}
+		if source == "" {
+			if strings.Contains(err.Error(), "from ") {
+				t.Fatalf("explicit selection blamed a default: %v", err)
+			}
+		} else if !strings.Contains(err.Error(), source) || !strings.Contains(err.Error(), flag) {
+			t.Fatalf("%v: expected %q and %q in %v", args, source, flag, err)
+		}
+	}
+	check([]string{"instances"}, `organization "gone" not found`, home, "--org")
+	cfg.Org = "active"
+	if err := saveConfig(local, cfg); err != nil {
+		t.Fatal(err)
+	}
+	const missing = `instance "old" not found`
+	check([]string{"connections", "connect", "slack"}, missing, local, "--instance")
+	check([]string{"--config", filepath.Dir(local), "context"}, missing, local, "--instance")
+	t.Setenv("ANTFLY_CLOUD_INSTANCE", "old")
+	check([]string{"context"}, missing, "ANTFLY_CLOUD_INSTANCE", "--instance")
+	check([]string{"context", "old"}, missing, "", "")
+	check([]string{"--instance", "old", "connections", "list"}, missing, "", "")
+	t.Setenv("ANTFLY_CLOUD_ORG", "gone")
+	check([]string{"instances"}, `organization "gone" not found`, "ANTFLY_CLOUD_ORG", "--org")
+	check([]string{"--org", "gone", "instances"}, `organization "gone" not found`, "", "")
+	t.Setenv("ANTFLY_CLOUD_CONFIG", filepath.Dir(local))
+	if err := os.WriteFile(local, []byte(`{}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	check([]string{"whoami"}, "not logged in", local, "login")
+	if err := saveConfig(local, Config{Auth: AuthConfig{
+		Type: authTypeOIDC, Issuer: srv.URL, ClientID: "cli", IDToken: "old", RefreshToken: cfg.Token,
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	check([]string{"whoami"}, "refresh failed", local, "login")
+	if err := os.WriteFile(local, []byte(`{`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	check([]string{"whoami"}, "read config", local, "config.json")
+}
+
 func TestOrganizationGuidanceSelectsDefault(t *testing.T) {
 	const orgID = "9a17e518-6274-4f79-8dff-80eb53e6d86c"
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

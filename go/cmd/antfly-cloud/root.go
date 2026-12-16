@@ -20,6 +20,8 @@ import (
 type appState struct {
 	cfg            Config
 	configOverride string
+	orgSource      string
+	instanceSource string
 	client         *Client
 	out            Output
 	timeout        time.Duration
@@ -27,6 +29,25 @@ type appState struct {
 	// caller's context so cancellation and deadlines apply. Tests that build
 	// appState directly may leave it nil.
 	token func(context.Context) (string, error)
+}
+
+// Attribute overrides by precedence, not by comparing values: the same
+// stale slug can be present in several places.
+func selectionSource(flagValue, envKey, file string) string {
+	if flagValue != "" {
+		return ""
+	}
+	if os.Getenv(envKey) != "" {
+		return envKey
+	}
+	return file
+}
+
+func selectionHint(source, flag string) string {
+	if source == "" {
+		return ""
+	}
+	return fmt.Sprintf(" (from %q; override with --%s)", source, flag)
 }
 
 func newRootCommand(stdout, stderr io.Writer) *cobra.Command {
@@ -66,7 +87,7 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 		return current.cfg.bearerToken(), nil
 	}
 	loadState = func(ctx context.Context, requireToken bool) (*appState, error) {
-		cfg, err := loadConfig(configFile)
+		cfg, file, err := loadConfigWithPath(configFile)
 		if err != nil {
 			return nil, err
 		}
@@ -85,6 +106,9 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 			var refreshed bool
 			cfg, refreshed, err = refreshConfigIfNeeded(ctx, cfg, httpClient)
 			if err != nil {
+				if file != "" {
+					return nil, fmt.Errorf("session in %q: %w", file, err)
+				}
 				return nil, err
 			}
 			if refreshed {
@@ -95,6 +119,9 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 		}
 		token := cfg.bearerToken()
 		if requireToken && token == "" {
+			if file != "" {
+				return nil, fmt.Errorf("not logged in: no credentials in %q; run `antfly-cloud login` or set ANTFLY_CLOUD_TOKEN", file)
+			}
 			return nil, fmt.Errorf("not logged in: run `antfly-cloud login` or set ANTFLY_CLOUD_TOKEN")
 		}
 		client, err := sdk.NewClientWithTokenSource(cfg.APIURL, tokenFor, httpClient)
@@ -105,7 +132,16 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 		if configOverride == "" {
 			configOverride = os.Getenv("ANTFLY_CLOUD_CONFIG")
 		}
-		return &appState{cfg: cfg, configOverride: configOverride, client: client, out: Output{JSON: jsonOut, W: stdout}, timeout: timeout, token: tokenFor}, nil
+		return &appState{
+			cfg:            cfg,
+			configOverride: configOverride,
+			orgSource:      selectionSource(org, "ANTFLY_CLOUD_ORG", file),
+			instanceSource: selectionSource(instance, "ANTFLY_CLOUD_INSTANCE", file),
+			client:         client,
+			out:            Output{JSON: jsonOut, W: stdout},
+			timeout:        timeout,
+			token:          tokenFor,
+		}, nil
 	}
 	stateFor := func(requireToken bool) (*appState, error) { return loadState(runCtx, requireToken) }
 
@@ -228,7 +264,7 @@ func resolveOrg(ctx context.Context, st *appState) (Organization, error) {
 				return o, nil
 			}
 		}
-		return Organization{}, fmt.Errorf("organization %q not found; run `antfly-cloud orgs`", st.cfg.Org)
+		return Organization{}, fmt.Errorf("organization %q not found%s; run `antfly-cloud orgs`", st.cfg.Org, selectionHint(st.orgSource, "org"))
 	}
 	if len(orgs) == 1 {
 		return orgs[0], nil
@@ -244,29 +280,19 @@ func resolveInstance(ctx context.Context, st *appState, orgID, ref string) (Clou
 	if err != nil {
 		return CloudInstance{}, err
 	}
-	for _, inst := range instances {
-		if inst.ID == ref || inst.Slug == ref {
-			return inst, nil
-		}
-	}
-	return CloudInstance{}, fmt.Errorf("instance %q not found in org %s", ref, orgID)
+	return matchInstance(instances, orgID, ref, "")
 }
 
 func resolveActiveInstance(ctx context.Context, st *appState, orgID, ref string) (CloudInstance, error) {
-	if ref == "" {
-		ref = st.cfg.Instance
-	}
 	instances, err := st.client.Instances(ctx, orgID)
 	if err != nil {
 		return CloudInstance{}, err
 	}
 	if ref != "" {
-		for _, inst := range instances {
-			if inst.ID == ref || inst.Slug == ref {
-				return inst, nil
-			}
-		}
-		return CloudInstance{}, fmt.Errorf("instance %q not found in org %s", ref, orgID)
+		return matchInstance(instances, orgID, ref, "")
+	}
+	if st.cfg.Instance != "" {
+		return matchInstance(instances, orgID, st.cfg.Instance, st.instanceSource)
 	}
 	if len(instances) == 1 {
 		return instances[0], nil
@@ -275,4 +301,13 @@ func resolveActiveInstance(ctx context.Context, st *appState, orgID, ref string)
 		return CloudInstance{}, errors.New("no cloud instances found")
 	}
 	return CloudInstance{}, errors.New("multiple cloud instances found; run `antfly-cloud instance use <instance-id-or-slug>` or pass --instance")
+}
+
+func matchInstance(instances []CloudInstance, orgID, ref, source string) (CloudInstance, error) {
+	for _, inst := range instances {
+		if inst.ID == ref || inst.Slug == ref {
+			return inst, nil
+		}
+	}
+	return CloudInstance{}, fmt.Errorf("instance %q not found in org %s%s", ref, orgID, selectionHint(source, "instance"))
 }
