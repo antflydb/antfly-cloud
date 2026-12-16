@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/antflydb/antfly/go/pkg/sources/management"
 	"github.com/antflydb/antfly/go/pkg/sources/management/commands"
 )
 
@@ -48,6 +49,57 @@ func TestViewerManifestRequiresRankedSearchBeforeAnyWrite(t *testing.T) {
 	}
 	if len(f.writes) != 2 || f.writes[1].source.Permissions.Mode != "provider" {
 		t.Fatalf("expected provider permissions on second write: %v", f.writes)
+	}
+}
+
+func TestViewerManifestInheritedPermissions(t *testing.T) {
+	const mixed = manifestTestYAML + `    permissions: {public: false, readers: ['user:bob']}
+  - key: delegated
+    connection: company-google
+    table: knowledge
+    config: {resource: drive, folder_id: changed}
+`
+	id := manifestTestExpectedID("delegated")
+	for _, tc := range []struct {
+		name      string
+		federated bool
+		override  string
+		wantMode  string
+	}{
+		{"unsupported", false, "", "provider"},
+		{"supported", true, "", "provider"},
+		{"replace with static", false, "    permissions: {public: false, readers: ['user:alice']}\n", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newManifestTestFixture(t)
+			f.federatedSearch = tc.federated
+			f.sources[id] = management.Source{
+				Id: id, Name: "delegated", Table: "knowledge", Connection: manifestTestConnection,
+				Config:      map[string]any{"resource": "drive", "folder_id": "original"},
+				Publication: "text", Permissions: management.Permissions{Mode: "provider"},
+			}
+			for _, action := range []string{"plan", "apply"} {
+				_, err := f.execute(true, mixed+tc.override, action, "--file", "-")
+				if !tc.federated && tc.override == "" {
+					if errorExitCode(err) != 6 || managementTestErrorJSON(t, err)["code"] != "unsupported" || len(f.writes) != 0 {
+						t.Fatalf("%s: err=%v writes=%v", action, err, f.writes)
+					}
+					continue
+				}
+				if err != nil {
+					t.Fatalf("%s: %v", action, err)
+				}
+				if action == "apply" {
+					got := f.sources[id]
+					if got.Config["folder_id"] != "changed" || got.Permissions.Mode != tc.wantMode {
+						t.Fatalf("unexpected update: %+v", got)
+					}
+					if tc.override != "" && (got.Permissions.Public || !reflect.DeepEqual(got.Permissions.Readers, []string{"user:alice"})) {
+						t.Fatalf("wrong static audience: %+v", got.Permissions)
+					}
+				}
+			}
+		})
 	}
 }
 

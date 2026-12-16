@@ -27,6 +27,52 @@ func sourceManifestID(instanceID, key string) (string, error) {
 	return uuid.NewSHA1(instance, []byte("antfly-cloud/sources/"+key)).String(), nil
 }
 
+// The planner reads capabilities once, then declarations, before any writes.
+// An omitted audience inherits the declaration's permissions on update.
+type manifestSourceClient struct {
+	*management.Client
+	manifest   commands.Manifest
+	instanceID string
+	caps       management.Capabilities
+	static     map[string]bool
+}
+
+func (c *manifestSourceClient) Capabilities(ctx context.Context) (management.Capabilities, error) {
+	caps, err := c.Client.Capabilities(ctx)
+	if err != nil {
+		return caps, err
+	}
+	c.caps = caps
+	if !caps.FederatedSearch {
+		for _, entry := range c.manifest.Sources {
+			if entry.Permissions == nil {
+				continue
+			}
+			if entry.Permissions.Mode == "provider" {
+				return caps, providerPermissionsUnsupported(caps.Runtime)
+			}
+			// Explicit static permissions replace, rather than inherit, provider mode.
+			id, err := sourceManifestID(c.instanceID, entry.Key)
+			if err != nil {
+				return caps, err
+			}
+			if c.static == nil {
+				c.static = make(map[string]bool)
+			}
+			c.static[id] = true
+		}
+	}
+	return caps, nil
+}
+
+func (c *manifestSourceClient) GetSourceDeclaration(ctx context.Context, id string) (management.Source, error) {
+	source, err := c.Client.GetSourceDeclaration(ctx, id)
+	if err == nil && !c.caps.FederatedSearch && !c.static[id] && source.Permissions.Mode == "provider" {
+		return source, providerPermissionsUnsupported(c.caps.Runtime)
+	}
+	return source, err
+}
+
 func newSourceManifestCommand(action string, stateFor stateFactory) *cobra.Command {
 	var file string
 	short := "Plan source changes from a manifest without writing"
@@ -60,13 +106,8 @@ Sources absent from the manifest are left untouched.`,
 			if err != nil {
 				return err
 			}
-			env := commands.Env{API: client, Out: st.out.W, JSON: st.out.JSON}
-			for _, entry := range manifest.Sources {
-				if p := entry.Permissions; p != nil && p.Mode == "provider" {
-					env.API = viewerSourceClient{client}
-					break
-				}
-			}
+			api := &manifestSourceClient{Client: client, manifest: manifest, instanceID: instance.ID}
+			env := commands.Env{API: api, Out: st.out.W, JSON: st.out.JSON}
 			opts := sourceManifestOptions(st, org.ID, instance.ID)
 			if action == "plan" {
 				_, err = commands.PlanManifest(cmd.Context(), env, manifest, opts)
