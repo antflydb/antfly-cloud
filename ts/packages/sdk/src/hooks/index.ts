@@ -1,4 +1,5 @@
 // Export all hooks from this file
+export type { User } from "../index";
 export * from "./audit";
 export * from "./use-antfly-inference-daily-cost";
 export * from "./use-antfly-inference-logs";

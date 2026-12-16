@@ -38,6 +38,10 @@ docs/                Public client documentation
 - Go SDK import path: `github.com/antflydb/antfly-cloud/go/pkg/sdk`
 - CLI command: `antfly-cloud`
 
+The TypeScript client and constants do not require a UI framework. For
+`@antfly/cloud-sdk/hooks`, install React 19, Next.js 16, TanStack React Query 5
+and Sonner 2 in your application.
+
 ## Install the CLI
 
 Prebuilt macOS and Linux binaries, checksum verification, and release discovery
@@ -45,25 +49,28 @@ are documented in [CLI releases](docs/cli-releases.md). Homebrew is optional.
 
 ## Development
 
-Use Node.js 26.13.0 LTS (`.node-version`), npm 12.2.1, pnpm 12.16.1
+Use Node.js 26.15.0 LTS (`.node-version`), npm 12.2.3, pnpm 12.29.0
 (`ts/package.json`), and Go 1.27.5 (`go/go.mod`). Node 26 does not bundle
 Corepack; install it before enabling the pinned pnpm version:
 
 ```sh
-npm install --global npm@12.2.1 corepack@0.36.0
+npm install --global npm@12.2.3 corepack@0.37.0
 corepack enable
-corepack prepare pnpm@12.16.1 --activate
+corepack prepare pnpm@12.29.0 --activate
 ```
 
 The TypeScript SDK supports Node.js 20.19+ and browsers. Development and CI use
-the pinned LTS version. TypeScript stays on 6.0.x because the declaration build
-uses its JavaScript compiler API, which TypeScript 7 does not provide.
+the pinned LTS version. The workspace checks types with TypeScript 7. SDK
+generation and declaration builds use TypeScript 6 for its JavaScript compiler API.
 
-Dependabot checks Actions, Go modules, and the pnpm workspace weekly. Minor and
-patch dependency updates are grouped; major updates remain separate for review.
-TypeScript major updates are held until the declaration tooling supports them.
+Dependabot checks Actions, Go modules, the pnpm workspace, and Python release
+dependencies weekly. Minor and patch dependency updates are grouped; major
+updates remain separate for review.
+Keep the SDK's TypeScript dependency on 6.x until the declaration tooling supports 7.
 Keep runtime files, package-manager pins, and release workflows synchronized when
-upgrading the toolchain. There is no Python project in this repository.
+upgrading the toolchain. Python 3.15 runs the CLI release controls; the publisher's
+hash-locked dependencies are in `scripts/release/requirements.txt`. This repository
+does not publish a Python SDK.
 
 ```sh
 make test
