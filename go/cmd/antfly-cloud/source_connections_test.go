@@ -512,7 +512,9 @@ func TestSlackConnectStrategies(t *testing.T) {
 		{name: "live opt-ins", strategy: "live", services: "live_search,private_channels,files,assistant", args: []string{"--mode", "live", "--services", "private_channels,files,assistant"}},
 		{name: "indexed reconnect", strategy: "indexed", authID: auth, args: []string{"--mode", "indexed", "--reconnect", auth}},
 		{name: "indexing disabled", strategy: "indexed", args: []string{"--mode", "indexed"}, status: http.StatusForbidden, exit: 3},
-		{name: "live reconnect", strategy: "live", services: "live_search", authID: auth, args: []string{"--reconnect", auth}},
+		{name: "infer reconnect", authID: auth, args: []string{"--reconnect", auth}},
+		{name: "live reconnect", strategy: "live", services: "live_search", authID: auth, args: []string{"--mode", "live", "--reconnect", auth}},
+		{name: "infer reconnect with options", services: "live_search,files", authID: auth, args: []string{"--reconnect", auth, "--services", "files"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var output bytes.Buffer

@@ -58,7 +58,11 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 		if cmd.Flags().Changed("mode") && (provider != "slack" || (mode != "live" && mode != "indexed")) {
 			return &commands.Error{Code: commands.CodeInvalid, Message: "--mode must be live or indexed and is only supported for Slack"}
 		}
-		liveSlack := provider == "slack" && mode != "indexed"
+		inferSlack := provider == "slack" && reconnect != "" && mode == ""
+		liveSlack := provider == "slack" && mode != "indexed" && !inferSlack
+		if inferSlack && name != "" {
+			return &commands.Error{Code: commands.CodeInvalid, Message: "use --mode indexed to rename an indexed Slack connection when reconnecting"}
+		}
 		if mode == "indexed" && cmd.Flags().Changed("services") {
 			return &commands.Error{Code: commands.CodeInvalid, Message: "--services is unavailable for indexed Slack, which requires public and private channel history and files"}
 		}
@@ -104,6 +108,8 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 		}
 		hint := fmt.Sprintf("List content with: antfly-cloud connections resources %s --resource SERVICE", status.ProviderAuthID)
 		switch {
+		case inferSlack:
+			hint = "Reconnected with the existing access mode. Live search uses grepaf; indexed jobs keep their existing schedules."
 		case liveSlack:
 			setup := sourceFollowUpCommand(st, org.ID, instance.ID, "use", instance.ID, "--sources", "--profile", "my-search")
 			hint = "Configure live search with: " + setup + "\nThen run: grepaf --profile my-search sources --json"

@@ -23,7 +23,7 @@ func newUseCommand(stateFor stateFactory) *cobra.Command {
 	var name string
 	var sources bool
 	cmd := &cobra.Command{Use: "use <instance-id-or-slug>", Short: "Select an Antfly connection profile for source tools", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		st, ctx, err := antflyContextForCommand(cmd, stateFor, args)
+		st, ctx, err := antflyContextForCommand(cmd, stateFor, args, false)
 		if err != nil {
 			return err
 		}

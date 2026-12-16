@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -339,6 +340,7 @@ func TestInstanceCommandsResolvePaginatedTailAndPreserveResponses(t *testing.T) 
 }
 
 func TestInstanceUseAndAntflyContext(t *testing.T) {
+	var proxyUnavailable atomic.Bool
 	for _, key := range []string{"ANTFLY_CLOUD_API_URL", "ANTFLY_CLOUD_TOKEN", "ANTFLY_CLOUD_ORG", "ANTFLY_CLOUD_INSTANCE"} {
 		t.Setenv(key, "")
 	}
@@ -357,6 +359,10 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 		case "/api/v1/organizations/" + orgID + "/cloud/instances":
 			_, _ = w.Write([]byte(`{"data":[{"id":"` + instID + `","organization_id":"` + orgID + `","name":"Prod","slug":"prod","mode":"swarm","status":"ready","region":"us-east5","version_policy":"patch_auto","current_antfly_version":"v0.2.0","version_upgrade_status":"idle","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}]}`))
 		case "/api/v1/organizations/" + orgID + "/cloud/instances/" + instID + "/connection":
+			if proxyUnavailable.Load() {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				return
+			}
 			_, _ = w.Write([]byte(`{"proxy_url":"/cloud/v1/` + instID + `","dashboard_url":"/cloud/instances/` + instID + `","antfly_inference_proxy_url":"/cloud/v1/` + instID + `/ai/v1","status":"ready"}`))
 		default:
 			http.NotFound(w, r)
@@ -439,9 +445,11 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 	refreshed.Reset()
 	helper = newRootCommand(&refreshed, &bytes.Buffer{})
 	helper.SetArgs(profile.SourcesCredentialCommand[1:])
+	proxyUnavailable.Store(true)
 	if err := helper.Execute(); err != nil {
 		t.Fatal(err)
 	}
+	proxyUnavailable.Store(false)
 	var sourceContext antflyContext
 	if json.Unmarshal(refreshed.Bytes(), &sourceContext) != nil || sourceContext.URL != wantSources || sourceContext.Token != "id-token" {
 		t.Fatal("source helper did not reproduce the pinned service context")

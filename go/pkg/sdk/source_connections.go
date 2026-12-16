@@ -195,8 +195,7 @@ func (c *Client) CreateGCSWorkloadConnection(ctx context.Context, org, instance,
 }
 
 // StartSourceInstallation starts the default installation for a provider.
-// Slack defaults to personal live search. To reconnect an indexed Slack
-// connection, use StartSourceInstallationWithStrategy with "indexed".
+// New Slack grants default to live. Reconnect preserves the existing strategy.
 func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string) (SourceInstallation, error) {
 	return c.StartSourceInstallationWithStrategy(ctx, org, instance, provider, reconnect, services, "")
 }
@@ -222,7 +221,12 @@ func (c *Client) StartSourceInstallationWithStrategy(ctx context.Context, org, i
 	if provider == "slack" {
 		switch strategy {
 		case "", "live":
-			strategy = "live"
+			if strategy == "" && reconnect == "" {
+				strategy = "live"
+			}
+			if strategy == "" && len(services) == 0 {
+				break // Let the server resolve the binding, including legacy history grants.
+			}
 			if !slices.Contains(services, "live_search") {
 				services = append([]string{"live_search"}, services...)
 			}
@@ -233,7 +237,9 @@ func (c *Client) StartSourceInstallationWithStrategy(ctx context.Context, org, i
 		default:
 			return SourceInstallation{}, fmt.Errorf("Slack installation strategy must be live or indexed")
 		}
-		path += "?strategy=" + strategy
+		if strategy != "" {
+			path += "?strategy=" + strategy
+		}
 	} else if strategy != "" {
 		return SourceInstallation{}, fmt.Errorf("installation strategy is only supported for Slack")
 	}
