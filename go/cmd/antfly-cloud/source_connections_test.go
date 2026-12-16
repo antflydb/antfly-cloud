@@ -213,7 +213,11 @@ func TestSourceSetupFlow(t *testing.T) {
 				return &appState{cfg: Config{APIURL: server.URL + "/api/v1", Org: "antfly", Instance: "test", Token: "management"}, configOverride: configOverride, client: client, out: Output{W: &output}, timeout: time.Second}, nil
 			}
 			connect := newSourceConnectionsCommand(factory)
-			connect.SetArgs([]string{"connect", strings.ReplaceAll(provider, "_", "-"), "--services", "gmail", "--no-browser"})
+			args := []string{"connect", strings.ReplaceAll(provider, "_", "-"), "--services", "gmail", "--no-browser"}
+			if provider == "slack" {
+				args = []string{"connect", "slack", "--mode", "indexed", "--no-browser"}
+			}
+			connect.SetArgs(args)
 			if err := connect.Execute(); err != nil {
 				t.Fatal(err)
 			}
@@ -489,6 +493,88 @@ func TestGCSConnectionAndPageSourceFlow(t *testing.T) {
 	}
 	if err := json.Unmarshal(output.Bytes(), &receipt); err != nil || receipt.ID != job || receipt.Run.ID != run || key == "" || receipt.IdempotencyKey != key {
 		t.Fatalf("missing source or keyed run receipt: %s (%v)", output.String(), err)
+	}
+}
+
+func TestSlackConnectStrategies(t *testing.T) {
+	const (
+		org      = "9a17e518-6274-4f79-8dff-80eb53e6d86c"
+		instance = "3bf7206e-c22c-47df-8126-366d4f53752d"
+		auth     = "631cd87b-035c-4e05-ae2e-421eae4c0f96"
+		base     = "/api/v1/organizations/" + org + "/cloud/instances"
+	)
+	for _, tt := range []struct {
+		name, strategy, services, authID string
+		args                             []string
+		status, exit                     int
+	}{
+		{name: "default is personal", strategy: "live", services: "live_search"},
+		{name: "live opt-ins", strategy: "live", services: "live_search,private_channels,files,assistant", args: []string{"--mode", "live", "--services", "private_channels,files,assistant"}},
+		{name: "indexed reconnect", strategy: "indexed", authID: auth, args: []string{"--mode", "indexed", "--reconnect", auth}},
+		{name: "indexing disabled", strategy: "indexed", args: []string{"--mode", "indexed"}, status: http.StatusForbidden, exit: 3},
+		{name: "live reconnect", strategy: "live", services: "live_search", authID: auth, args: []string{"--reconnect", auth}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var output bytes.Buffer
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch r.URL.Path {
+				case "/api/v1/organizations":
+					json.NewEncoder(w).Encode(map[string]any{"data": []any{map[string]any{"id": org, "slug": "antfly"}}})
+				case base:
+					json.NewEncoder(w).Encode(map[string]any{"data": []any{map[string]any{"id": instance, "slug": "test"}}})
+				case base + "/" + instance + "/provider-auths/slack/install":
+					var body struct {
+						Services []string `json:"services"`
+						AuthID   string   `json:"auth_id"`
+					}
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+						t.Error(err)
+					}
+					if got := r.URL.Query().Get("strategy"); got != tt.strategy || strings.Join(body.Services, ",") != tt.services || body.AuthID != tt.authID {
+						t.Errorf("unexpected Slack install: strategy=%q body=%+v", got, body)
+					}
+					if tt.status != 0 {
+						http.Error(w, "Slack indexing is unavailable", tt.status)
+						return
+					}
+					flow := strings.Repeat("a", 64)
+					json.NewEncoder(w).Encode(map[string]string{"authorization_url": "http://" + r.Host + "/api/v1/source-oauth/slack/install/" + flow, "flow_id": flow})
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+			client, err := NewClient(server.URL+"/api/v1", "management", server.Client())
+			if err != nil {
+				t.Fatal(err)
+			}
+			command := newSourceConnectionsCommand(func(bool) (*appState, error) {
+				return &appState{cfg: Config{APIURL: server.URL + "/api/v1", Org: org, Instance: instance}, client: client, out: Output{W: &output}, timeout: time.Second}, nil
+			})
+			command.SetArgs(append([]string{"connect", "slack", "--no-wait"}, tt.args...))
+			err = command.Execute()
+			if tt.exit != 0 {
+				if err == nil || errorExitCode(err) != tt.exit {
+					t.Fatalf("unexpected CLI result: %v; want exit %d", err, tt.exit)
+				}
+				return
+			}
+			if err != nil || !strings.Contains(output.String(), "/source-oauth/slack/install/") || strings.Contains(output.String(), "management") {
+				t.Fatalf("unexpected managed browser flow: %v; %s", err, output.String())
+			}
+		})
+	}
+}
+
+func TestSlackLiveConnectRejectsRenameBeforeConsent(t *testing.T) {
+	cmd := newSourceConnectionsCommand(func(bool) (*appState, error) {
+		t.Fatal("live Slack rename should be rejected before accessing the API")
+		return nil, nil
+	})
+	cmd.SetArgs([]string{"connect", "slack", "--name", "my Slack"})
+	if err := cmd.Execute(); err == nil || errorExitCode(err) != 2 || !strings.Contains(err.Error(), "--name") {
+		t.Fatalf("expected invalid --name error, got %v", err)
 	}
 }
 

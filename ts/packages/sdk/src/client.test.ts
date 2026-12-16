@@ -20,6 +20,30 @@ it("sends publication chunks and their offset without JSON encoding", async () =
   expect(fetch).toHaveBeenCalledOnce();
 });
 
+it("sends the Slack strategy and selected live services for personal installation", async () => {
+  const fetch = vi.fn(async (request: Request) => {
+    expect(request.url).toBe(
+      "https://platform.example/api/v1/organizations/org/cloud/instances/inst/provider-auths/slack/install?strategy=live"
+    );
+    expect(await request.json()).toEqual({ services: ["live_search", "private_channels", "files", "assistant"] });
+    return Response.json({ authorization_url: "https://platform.example/connect", flow_id: "flow" });
+  });
+  const { data } = await client.POST(
+    "/organizations/{org_id}/cloud/instances/{instance_id}/provider-auths/{provider}/install",
+    {
+      baseUrl: "https://platform.example/api/v1",
+      params: {
+        path: { org_id: "org", instance_id: "inst", provider: "slack" },
+        query: { strategy: "live" },
+      },
+      body: { services: ["live_search", "private_channels", "files", "assistant"] },
+      fetch,
+    }
+  );
+  expect(fetch).toHaveBeenCalledOnce();
+  expect(data?.flow_id).toBe("flow");
+});
+
 it("sends published queries as JSON to the data-plane server", async () => {
   const fetch = vi.fn(async (request: Request) => {
     expect(request.url).toBe("https://platform.example/cloud/v1/inst/db/v1/tables/docs/query");

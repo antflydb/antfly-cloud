@@ -62,6 +62,36 @@ func TestSourceInstallationAndResourceClientContract(t *testing.T) {
 	}
 }
 
+func TestSourceInstallationSlackDefaultsToLive(t *testing.T) {
+	const (
+		org      = "9a17e518-6274-4f79-8dff-80eb53e6d86c"
+		instance = "3bf7206e-c22c-47df-8126-366d4f53752d"
+	)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.RequestURI() != "/api/v1/organizations/"+org+"/cloud/instances/"+instance+"/provider-auths/slack/install?strategy=live" {
+			t.Errorf("unexpected Slack request: %s %s", r.Method, r.URL.RequestURI())
+		}
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		if want := map[string]any{"services": []any{"live_search", "files"}}; !reflect.DeepEqual(body, want) {
+			t.Errorf("request body = %v, want %v", body, want)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(SourceInstallation{FlowID: strings.Repeat("a", 64)})
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL+"/api/v1", "management", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	installation, err := client.StartSourceInstallation(t.Context(), org, instance, "slack", "", []string{"files"})
+	if err != nil || installation.FlowID != strings.Repeat("a", 64) {
+		t.Fatalf("installation = %+v, err = %v", installation, err)
+	}
+}
+
 func TestSourceInstallationRejectsUntrustedRedirects(t *testing.T) {
 	client, err := NewClient("https://platform.antfly.io/api/v1", "", nil)
 	if err != nil {

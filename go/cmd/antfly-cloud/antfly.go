@@ -10,28 +10,39 @@ import (
 )
 
 type antflyContext struct {
-	URL       string     `json:"url"`
-	Token     string     `json:"token"`
-	Org       string     `json:"org"`
-	Instance  string     `json:"instance"`
-	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	sourcesURL string
+	URL        string     `json:"url"`
+	Token      string     `json:"token"`
+	Org        string     `json:"org"`
+	Instance   string     `json:"instance"`
+	ExpiresAt  *time.Time `json:"expires_at,omitempty"`
 }
 
 func newAntflyContextCommand(stateFor stateFactory) *cobra.Command {
-	return &cobra.Command{Use: "context [instance-id-or-slug]", Short: "Show Antfly CLI connection context", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+	var sources bool
+	cmd := &cobra.Command{Use: "context [instance-id-or-slug]", Short: "Show Antfly CLI connection context", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		st, ctx, err := antflyContextForCommand(cmd, stateFor, args)
 		if err != nil {
 			return err
+		}
+		if sources {
+			ctx.URL = ctx.sourcesURL
 		}
 		return st.out.Print(ctx, func() error {
 			fmt.Fprintf(st.out.W, "Org: %s\nInstance: %s\nURL: %s\n", ctx.Org, ctx.Instance, ctx.URL)
 			if ctx.ExpiresAt != nil {
 				fmt.Fprintf(st.out.W, "Token expires: %s\n", fmtTime(*ctx.ExpiresAt))
 			}
-			fmt.Fprintln(st.out.W, "Use `antfly-cloud context --json` or `antfly-cloud env` to export credentials.")
+			if sources {
+				fmt.Fprintln(st.out.W, "Use `antfly-cloud context --sources --json` only as a trusted source credential helper.")
+			} else {
+				fmt.Fprintln(st.out.W, "Use `antfly-cloud context --json` or `antfly-cloud env` to export credentials.")
+			}
 			return nil
 		})
 	}}
+	cmd.Flags().BoolVar(&sources, "sources", false, "Return the instance source service URL instead of the database proxy URL")
+	return cmd
 }
 
 func newAntflyEnvCommand(stateFor stateFactory) *cobra.Command {
@@ -88,11 +99,12 @@ func resolveAntflyContext(cmd *cobra.Command, st *appState, instanceRef string) 
 		expiresAt = &st.cfg.Auth.ExpiresAt
 	}
 	return &antflyContext{
-		URL:       proxyURL,
-		Token:     token,
-		Org:       org.Slug,
-		Instance:  inst.Slug,
-		ExpiresAt: expiresAt,
+		sourcesURL: sourceManagementEndpoint(st.cfg.APIURL, org.ID, inst.ID),
+		URL:        proxyURL,
+		Token:      token,
+		Org:        org.Slug,
+		Instance:   inst.Slug,
+		ExpiresAt:  expiresAt,
 	}, nil
 }
 

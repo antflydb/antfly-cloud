@@ -1367,7 +1367,10 @@ export interface paths {
         post?: never;
         /**
          * Delete cloud backup
-         * @description Delete a backup record
+         * @description Expire a completed or failed backup and queue asynchronous object cleanup.
+         *     The expired record remains visible until storage cleanup succeeds. Pending
+         *     or in-progress backups cannot be deleted. Historical shared storage roots
+         *     are retained and cannot be deleted through this endpoint.
          */
         delete: operations["deleteCloudBackup"];
         options?: never;
@@ -1653,7 +1656,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** startSourceInstallation */
+        /**
+         * Start source installation
+         * @description New Slack installations default to personal live search, which requires an authenticated user and does not ingest content. A manager can explicitly select indexed Slack installation only when the deployment enables it.
+         */
         post: operations["startSourceInstallation"];
         delete?: never;
         options?: never;
@@ -7919,16 +7925,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Backup deleted */
+            /** @description Backup expired and queued for cleanup */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     createCloudRestore: {
@@ -8413,7 +8421,10 @@ export interface operations {
     };
     startSourceInstallation: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Slack only. Omit for a new live installation or to keep the strategy of an existing indexed connection. Explicit indexed installation requires SLACK_INDEXING_AUTHORIZED=true and management permission. */
+                strategy?: "live" | "indexed";
+            };
             header?: never;
             path: {
                 org_id: string;
@@ -8425,7 +8436,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    services?: ("drive" | "gmail" | "calendar" | "onedrive" | "sharepoint")[];
+                    /** @description Provider-specific services. Omit or send an empty array for default access. A nonempty Slack live selection must include live_search (public channels); private_channels, files, and assistant are optional. Slack live search excludes DMs. */
+                    services?: ("drive" | "gmail" | "calendar" | "onedrive" | "sharepoint" | "live_search" | "private_channels" | "files" | "assistant")[];
+                    /** @description Existing connection to reauthorize. A live Slack connection must belong to the caller and can only be reauthorized with the same Slack identity. */
                     auth_id?: string;
                 };
             };
@@ -8440,7 +8453,7 @@ export interface operations {
                     "application/json": components["schemas"]["SourceInstallation"];
                 };
             };
-            /** @description Invalid selection or consent */
+            /** @description Invalid selection, strategy, or consent */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8454,7 +8467,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Access denied */
+            /** @description Access denied or Slack indexing is not enabled */
             403: {
                 headers: {
                     [name: string]: unknown;

@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -193,7 +194,16 @@ func (c *Client) CreateGCSWorkloadConnection(ctx context.Context, org, instance,
 	return result, err
 }
 
+// StartSourceInstallation starts the default installation for a provider.
+// Slack defaults to personal live search. To reconnect an indexed Slack
+// connection, use StartSourceInstallationWithStrategy with "indexed".
 func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string) (SourceInstallation, error) {
+	return c.StartSourceInstallationWithStrategy(ctx, org, instance, provider, reconnect, services, "")
+}
+
+// StartSourceInstallationWithStrategy selects "live" or "indexed" for Slack.
+// For other providers strategy must be empty.
+func (c *Client) StartSourceInstallationWithStrategy(ctx context.Context, org, instance, provider, reconnect string, services []string, strategy string) (SourceInstallation, error) {
 	base, err := sourceInstancePath(org, instance)
 	if err != nil {
 		return SourceInstallation{}, err
@@ -208,8 +218,31 @@ func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, pro
 			return SourceInstallation{}, err
 		}
 	}
+	path := base + "/provider-auths/" + provider + "/install"
+	if provider == "slack" {
+		switch strategy {
+		case "", "live":
+			strategy = "live"
+			if !slices.Contains(services, "live_search") {
+				services = append([]string{"live_search"}, services...)
+			}
+		case "indexed":
+			if slices.Contains(services, "live_search") || slices.Contains(services, "assistant") {
+				return SourceInstallation{}, fmt.Errorf("live_search and assistant are only supported by Slack live search")
+			}
+		default:
+			return SourceInstallation{}, fmt.Errorf("Slack installation strategy must be live or indexed")
+		}
+		path += "?strategy=" + strategy
+	} else if strategy != "" {
+		return SourceInstallation{}, fmt.Errorf("installation strategy is only supported for Slack")
+	}
+	body := struct {
+		Services []string `json:"services,omitempty"`
+		AuthID   string   `json:"auth_id,omitempty"`
+	}{Services: services, AuthID: reconnect}
 	var result SourceInstallation
-	err = c.sourceDo(ctx, "POST", base+"/provider-auths/"+provider+"/install", map[string]any{"services": services, "auth_id": reconnect}, &result)
+	err = c.sourceDo(ctx, http.MethodPost, path, body, &result)
 	return result, err
 }
 func (c *Client) SourceInstallationStatus(ctx context.Context, org, instance, provider, flow string) (SourceInstallationStatus, error) {
