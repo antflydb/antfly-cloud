@@ -92,15 +92,15 @@ tokens; use device login for that flow.
 ### Search connected sources
 
 ```sh
-antfly-cloud use prod
+antfly-cloud use prod --sources
 antfly-cloud connections connect slack --instance prod
 grepaf sources
 ```
 
-`use` selects a shared Antfly profile with separate database and hosted
+`use --sources` selects a shared Antfly profile with separate database and hosted
 Sources URLs. Each has an endpoint-bound credential helper. Tokens stay
 out of the profile. If an older profile already exists, choose a new name
-with `antfly-cloud use prod --profile prod-search` to preserve the original.
+with `antfly-cloud use prod --sources --profile prod-search` to preserve the original.
 
 For a private account use `antfly-cloud connections connect google-workspace
 --personal --services drive,gmail,calendar` or `antfly-cloud connections

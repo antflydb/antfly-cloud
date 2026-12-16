@@ -52,6 +52,7 @@ type manifestTestFixture struct {
 	connectionLists  int
 	sources          map[string]management.Source
 	writes           []manifestTestWrite
+	federatedSearch  bool
 	writeErrorStatus int
 	writeErrorCode   string
 }
@@ -77,7 +78,7 @@ func newManifestTestFixture(t *testing.T) *manifestTestFixture {
 			if r.Method != http.MethodGet {
 				t.Errorf("capabilities method = %s, want GET", r.Method)
 			}
-			managementTestJSON(t, w, map[string]any{"version": 1, "runtime": "colony", "per_source_runs": true, "cancel_runs": true, "configure_sources": true, "revision_preconditions": true, "search_versions": []int{1, 2}})
+			managementTestJSON(t, w, map[string]any{"version": 1, "runtime": "colony", "per_source_runs": true, "cancel_runs": true, "configure_sources": true, "revision_preconditions": true, "search_versions": []int{1, 2}, "federated_search": f.federatedSearch})
 			return
 		case strings.TrimSuffix(managementTestBase, "/sources/v1") + "/provider-auths":
 			if r.Method != http.MethodGet || r.URL.RawQuery != "" {

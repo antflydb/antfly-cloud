@@ -21,29 +21,30 @@ type antflyContext struct {
 func newAntflyContextCommand(stateFor stateFactory) *cobra.Command {
 	var sources bool
 	cmd := &cobra.Command{Use: "context [instance-id-or-slug]", Short: "Show Antfly CLI connection context", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		st, ctx, err := antflyContextForCommand(cmd, stateFor, args)
+		st, ctx, err := antflyContextForCommand(cmd, stateFor, args, sources)
 		if err != nil {
 			return err
-		}
-		if sources {
-			ctx.URL = ctx.sourcesURL
 		}
 		return st.out.Print(ctx, func() error {
 			fmt.Fprintf(st.out.W, "Org: %s\nInstance: %s\nURL: %s\n", ctx.Org, ctx.Instance, ctx.URL)
 			if ctx.ExpiresAt != nil {
 				fmt.Fprintf(st.out.W, "Token expires: %s\n", fmtTime(*ctx.ExpiresAt))
 			}
-			fmt.Fprintln(st.out.W, "Use `antfly-cloud context --json` or `antfly-cloud env` to export credentials.")
+			if sources {
+				fmt.Fprintln(st.out.W, "Use `antfly-cloud context --sources --json` only as a trusted source credential helper.")
+			} else {
+				fmt.Fprintln(st.out.W, "Use `antfly-cloud context --json` or `antfly-cloud env` to export credentials.")
+			}
 			return nil
 		})
 	}}
-	cmd.Flags().BoolVar(&sources, "sources", false, "Return the hosted Sources service URL for this instance")
+	cmd.Flags().BoolVar(&sources, "sources", false, "Return the instance source service URL instead of the database proxy URL")
 	return cmd
 }
 
 func newAntflyEnvCommand(stateFor stateFactory) *cobra.Command {
 	return &cobra.Command{Use: "env [instance-id-or-slug]", Short: "Print shell exports for the Antfly CLI", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		st, ctx, err := antflyContextForCommand(cmd, stateFor, args)
+		st, ctx, err := antflyContextForCommand(cmd, stateFor, args, false)
 		if err != nil {
 			return err
 		}
@@ -53,7 +54,7 @@ func newAntflyEnvCommand(stateFor stateFactory) *cobra.Command {
 	}}
 }
 
-func antflyContextForCommand(cmd *cobra.Command, stateFor stateFactory, args []string) (*appState, *antflyContext, error) {
+func antflyContextForCommand(cmd *cobra.Command, stateFor stateFactory, args []string, sourcesOnly bool) (*appState, *antflyContext, error) {
 	st, err := stateFor(true)
 	if err != nil {
 		return nil, nil, err
@@ -62,14 +63,14 @@ func antflyContextForCommand(cmd *cobra.Command, stateFor stateFactory, args []s
 	if len(args) > 0 {
 		ref = args[0]
 	}
-	ctx, err := resolveAntflyContext(cmd, st, ref)
+	ctx, err := resolveAntflyContext(cmd, st, ref, sourcesOnly)
 	if err != nil {
 		return nil, nil, err
 	}
 	return st, ctx, nil
 }
 
-func resolveAntflyContext(cmd *cobra.Command, st *appState, instanceRef string) (*antflyContext, error) {
+func resolveAntflyContext(cmd *cobra.Command, st *appState, instanceRef string, sourcesOnly bool) (*antflyContext, error) {
 	token := st.cfg.bearerToken()
 	if isCloudAFManagementToken(token) {
 		return nil, fmt.Errorf("Antfly Cloud management API keys (`antfly_cloud_*`) cannot be used as Antfly data-plane tokens; run `antfly-cloud login` with device auth")
@@ -82,21 +83,25 @@ func resolveAntflyContext(cmd *cobra.Command, st *appState, instanceRef string) 
 	if err != nil {
 		return nil, err
 	}
-	conn, err := st.client.Connection(cmd.Context(), org.ID, inst.ID)
-	if err != nil {
-		return nil, err
-	}
-	proxyURL, err := absoluteCloudURL(st.cfg.APIURL, conn.ProxyURL)
-	if err != nil {
-		return nil, err
+	sourcesURL := sourceManagementEndpoint(st.cfg.APIURL, org.ID, inst.ID)
+	endpoint := sourcesURL
+	if !sourcesOnly {
+		conn, err := st.client.Connection(cmd.Context(), org.ID, inst.ID)
+		if err != nil {
+			return nil, err
+		}
+		endpoint, err = absoluteCloudURL(st.cfg.APIURL, conn.ProxyURL)
+		if err != nil {
+			return nil, err
+		}
 	}
 	var expiresAt *time.Time
 	if !st.cfg.Auth.ExpiresAt.IsZero() {
 		expiresAt = &st.cfg.Auth.ExpiresAt
 	}
 	return &antflyContext{
-		sourcesURL: sourceManagementEndpoint(st.cfg.APIURL, org.ID, inst.ID),
-		URL:        proxyURL,
+		sourcesURL: sourcesURL,
+		URL:        endpoint,
 		Token:      token,
 		Org:        org.Slug,
 		Instance:   inst.Slug,

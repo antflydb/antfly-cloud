@@ -62,8 +62,7 @@ retry command; do not repeat `sources add`.
 
 For Discord run `connections connect discord`, select the server in the provider
 browser, then list `connections resources CONNECTION_ID --resource discord` and
-use channel IDs with `sources preview` / `sources add`. Slack uses
-`connections connect slack` and `--resource slack`. The managed Discord app needs
+use channel IDs with `sources preview` / `sources add`. The managed Discord app needs
 Message Content access and installation in the selected server. Each source stays
 bound to its connection's server/workspace.
 
@@ -74,6 +73,42 @@ versions and unavailable installations return explicit errors.
 
 Organization owners/admins can select source connections. A destination table write
 grant alone does not authorize importing another user’s private provider content.
+
+## Slack
+
+`antfly-cloud connections connect slack` connects your own Slack account for
+live search. It searches public-channel messages without importing content.
+Each user connects their own account. To enable private channels, file
+snippets, or the in-Slack assistant, request only the services you need:
+
+```sh
+antfly-cloud connections connect slack
+antfly-cloud connections connect slack --services private_channels,files,assistant
+```
+
+To renew your grant or change its services, run the connect command again.
+Use `--reconnect CONNECTION_ID` to target your existing connection and
+reauthorize with the same Slack identity. Omitted services return the connection
+to public-channel search. DMs are excluded.
+
+Configure a grepaf profile for your Antfly Cloud instance's source service
+using your user session. `grepaf sources --json` lists your available sources.
+Use `--allow-live` to send a search to Slack:
+
+```sh
+antfly-cloud --org YOUR_ORG use YOUR_INSTANCE --sources --profile my-search
+grepaf --profile my-search sources --json
+grepaf --profile my-search --source SLACK_SOURCE_ID --search 'a known phrase' --allow-live
+```
+
+To persist Slack content instead, an organization manager must run
+`antfly-cloud connections connect slack --mode indexed` on a deployment that
+has explicitly authorized Slack indexing with `SLACK_INDEXING_AUTHORIZED=true`.
+Indexed consent includes public and private channel history and files. It does
+not accept `--services`. With `--reconnect CONNECTION_ID`, omitting `--mode`
+keeps the connection's existing strategy. Indexed connections
+use `--resource slack` when selecting content. A live connection cannot be used
+for preview, import, or scheduled sync.
 
 ## Microsoft 365
 
@@ -130,6 +165,13 @@ library, add `--provider-permissions` to `antfly-cloud sources add`. This select
 direct text acquisition. Use a permission lease of at most one hour. Leave
 `--shared` off. Each reader needs table access and a separate personal OAuth
 connection for the matching provider. Choose SharePoint for team libraries.
+
+`add`, `plan` and `apply` require `federated_search: true` in `sources capabilities --json`
+for provider permissions, including those inherited when a manifest omits
+`permissions` on an existing source. If ranked search is unavailable, the
+command exits 6 (`unsupported`) before saving any sources. The CLI skips this
+check for an explicitly declared static audience. The server still decides
+whether an audience change is allowed. Do not use `--shared` as a workaround.
 
 The source is available through ranked search. Raw table access and exhaustive
 grep cannot perform these checks. Revoking personal consent removes that

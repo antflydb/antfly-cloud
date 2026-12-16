@@ -46,7 +46,7 @@ are documented in [CLI releases](docs/cli-releases.md). Homebrew is optional.
 ## Development
 
 Use Node.js 26.13.0 LTS (`.node-version`), npm 12.2.1, pnpm 12.16.1
-(`ts/package.json`), and Go 1.27.3 (`go/go.mod`). Node 26 does not bundle
+(`ts/package.json`), and Go 1.27.5 (`go/go.mod`). Node 26 does not bundle
 Corepack; install it before enabling the pinned pnpm version:
 
 ```sh

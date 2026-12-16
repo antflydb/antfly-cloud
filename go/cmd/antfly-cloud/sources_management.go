@@ -33,6 +33,14 @@ func sourceManagement(cmd *cobra.Command, stateFor stateFactory) (commands.Env, 
 
 // sourceManagementForInstance builds the management environment for an already resolved scope.
 func sourceManagementForInstance(stateFor stateFactory, st *appState, orgID, instanceID string) (commands.Env, error) {
+	client, err := sourceManagementClient(stateFor, st, orgID, instanceID)
+	if err != nil {
+		return commands.Env{}, err
+	}
+	return commands.Env{API: client, Out: st.out.W, JSON: st.out.JSON}, nil
+}
+
+func sourceManagementClient(stateFor stateFactory, st *appState, orgID, instanceID string) (*management.Client, error) {
 	token := st.token
 	if token == nil {
 		token = func(context.Context) (string, error) {
@@ -43,14 +51,16 @@ func sourceManagementForInstance(stateFor stateFactory, st *appState, orgID, ins
 			return current.cfg.bearerToken(), nil
 		}
 	}
-	client, err := management.NewClientWithOptions(sourceManagementEndpoint(st.cfg.APIURL, orgID, instanceID), management.Options{
+	return management.NewClientWithOptions(sourceManagementEndpoint(st.cfg.APIURL, orgID, instanceID), management.Options{
 		HTTPClient: &http.Client{Timeout: st.timeout, Transport: userAgentTransport{http.DefaultTransport}},
 		Token:      token,
 	})
-	if err != nil {
-		return commands.Env{}, err
-	}
-	return commands.Env{API: client, Out: st.out.W, JSON: st.out.JSON}, nil
+}
+
+// Provider audiences are readable only through ranked search. Its availability
+// is necessary, not authorization: the server must still accept the audience.
+func providerPermissionsUnsupported(runtime string) error {
+	return commands.Unsupported(runtime, "ranked search required by provider permissions")
 }
 
 // addSourceManagementCommands wires the shared source management commands into the sources group.

@@ -12,17 +12,18 @@ import (
 )
 
 type connectionProfile struct {
-	SourcesURL               string   `json:"sources_url"`
-	SourcesCredentialCommand []string `json:"sources_credential_command"`
 	RequirePublicationProofs bool     `json:"require_publication_proofs"`
 	URL                      string   `json:"url"`
 	CredentialCommand        []string `json:"credential_command"`
+	SourcesURL               string   `json:"sources_url,omitempty"`
+	SourcesCredentialCommand []string `json:"sources_credential_command,omitempty"`
 }
 
 func newUseCommand(stateFor stateFactory) *cobra.Command {
 	var name string
+	var sources bool
 	cmd := &cobra.Command{Use: "use <instance-id-or-slug>", Short: "Select an Antfly connection profile for source tools", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		st, ctx, err := antflyContextForCommand(cmd, stateFor, args)
+		st, ctx, err := antflyContextForCommand(cmd, stateFor, args, false)
 		if err != nil {
 			return err
 		}
@@ -58,10 +59,10 @@ func newUseCommand(stateFor stateFactory) *cobra.Command {
 		if cmd.Flags().Changed("api-url") || os.Getenv("ANTFLY_CLOUD_API_URL") != "" {
 			profile.CredentialCommand = append(profile.CredentialCommand, "--api-url", st.cfg.APIURL)
 		}
-		// Resolve each audience independently. Clients verify the returned
-		// endpoint before using the refreshed credential.
-		profile.SourcesURL = ctx.sourcesURL
-		profile.SourcesCredentialCommand = append(append([]string(nil), profile.CredentialCommand...), "--sources")
+		if sources {
+			profile.SourcesURL = ctx.sourcesURL
+			profile.SourcesCredentialCommand = append(profile.CredentialCommand, "--sources")
+		}
 		data, err := json.MarshalIndent(profile, "", "  ")
 		if err != nil {
 			return err
@@ -83,6 +84,7 @@ func newUseCommand(stateFor stateFactory) *cobra.Command {
 		})
 	}}
 	cmd.Flags().StringVar(&name, "profile", "", "Connection profile name (defaults to instance slug)")
+	cmd.Flags().BoolVar(&sources, "sources", false, "Include the source service for grepaf ranked search (use a new profile name for existing connections)")
 	return cmd
 }
 

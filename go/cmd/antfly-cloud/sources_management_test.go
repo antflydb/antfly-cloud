@@ -357,7 +357,7 @@ func TestSourcesManagementScriptableErrors(t *testing.T) {
 	}{
 		{401, "unauthorized", 3}, {403, "forbidden", 3}, {404, "not_found", 4},
 		{409, "conflict", 5}, {412, "conflict", 5}, {400, "invalid", 2},
-		{422, "invalid", 2}, {500, "request_failed", 1},
+		{422, "invalid", 2}, {500, "request_failed", 1}, {501, "unsupported", 6},
 	} {
 		t.Run(fmt.Sprintf("wrapped_sdk_%d", tc.status), func(t *testing.T) {
 			err := fmt.Errorf("selected instance: %w", &APIError{StatusCode: tc.status})

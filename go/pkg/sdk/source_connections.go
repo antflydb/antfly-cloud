@@ -194,8 +194,16 @@ func (c *Client) CreateGCSWorkloadConnection(ctx context.Context, org, instance,
 	return result, err
 }
 
+// StartSourceInstallation starts the default installation for a provider.
+// New Slack grants default to live. Reconnect preserves the existing strategy.
 func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string) (SourceInstallation, error) {
-	return c.startSourceInstallation(ctx, org, instance, provider, reconnect, services, false)
+	return c.StartSourceInstallationWithStrategy(ctx, org, instance, provider, reconnect, services, "")
+}
+
+// StartSourceInstallationWithStrategy selects "live" or "indexed" for Slack.
+// For other providers strategy must be empty.
+func (c *Client) StartSourceInstallationWithStrategy(ctx context.Context, org, instance, provider, reconnect string, services []string, strategy string) (SourceInstallation, error) {
+	return c.startSourceInstallation(ctx, org, instance, provider, reconnect, services, strategy, false)
 }
 
 // StartPersonalSourceInstallation binds a Google or Microsoft grant to the
@@ -204,10 +212,10 @@ func (c *Client) StartPersonalSourceInstallation(ctx context.Context, org, insta
 	if provider != "google_workspace" && provider != "microsoft_365" {
 		return SourceInstallation{}, fmt.Errorf("personal ownership requires Google Workspace or Microsoft 365")
 	}
-	return c.startSourceInstallation(ctx, org, instance, provider, reconnect, services, true)
+	return c.startSourceInstallation(ctx, org, instance, provider, reconnect, services, "", true)
 }
 
-func (c *Client) startSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string, personal bool) (SourceInstallation, error) {
+func (c *Client) startSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string, strategy string, personal bool) (SourceInstallation, error) {
 	base, err := sourceInstancePath(org, instance)
 	if err != nil {
 		return SourceInstallation{}, err
@@ -222,18 +230,41 @@ func (c *Client) startSourceInstallation(ctx context.Context, org, instance, pro
 			return SourceInstallation{}, err
 		}
 	}
-	var result SourceInstallation
 	path := base + "/provider-auths/" + provider + "/install"
 	if personal {
 		path += "?ownership=personal"
 	}
-	if provider == "slack" && slices.Contains(services, "live_search") {
-		if reconnect != "" {
-			return SourceInstallation{}, fmt.Errorf("authorize live Slack without a reconnect ID")
+	if provider == "slack" {
+		switch strategy {
+		case "", "live":
+			if strategy == "" && reconnect == "" {
+				strategy = "live"
+			}
+			if strategy == "" && len(services) == 0 {
+				break // Let the server resolve the binding, including legacy history grants.
+			}
+			if !slices.Contains(services, "live_search") {
+				services = append([]string{"live_search"}, services...)
+			}
+		case "indexed":
+			if len(services) != 0 {
+				return SourceInstallation{}, fmt.Errorf("indexed Slack requires public and private channel history and files; service selection is only available for live search")
+			}
+		default:
+			return SourceInstallation{}, fmt.Errorf("Slack installation strategy must be live or indexed")
 		}
-		path += "?strategy=live"
+		if strategy != "" {
+			path += "?strategy=" + strategy
+		}
+	} else if strategy != "" {
+		return SourceInstallation{}, fmt.Errorf("installation strategy is only supported for Slack")
 	}
-	err = c.sourceDo(ctx, "POST", path, map[string]any{"services": services, "auth_id": reconnect}, &result)
+	body := struct {
+		Services []string `json:"services,omitempty"`
+		AuthID   string   `json:"auth_id,omitempty"`
+	}{Services: services, AuthID: reconnect}
+	var result SourceInstallation
+	err = c.sourceDo(ctx, http.MethodPost, path, body, &result)
 	return result, err
 }
 func (c *Client) SourceInstallationStatus(ctx context.Context, org, instance, provider, flow string) (SourceInstallationStatus, error) {

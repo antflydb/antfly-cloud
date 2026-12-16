@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -339,6 +340,10 @@ func TestInstanceCommandsResolvePaginatedTailAndPreserveResponses(t *testing.T) 
 }
 
 func TestInstanceUseAndAntflyContext(t *testing.T) {
+	var proxyUnavailable atomic.Bool
+	for _, key := range []string{"ANTFLY_CLOUD_API_URL", "ANTFLY_CLOUD_TOKEN", "ANTFLY_CLOUD_ORG", "ANTFLY_CLOUD_INSTANCE"} {
+		t.Setenv(key, "")
+	}
 	const (
 		orgID  = "9a17e518-6274-4f79-8dff-80eb53e6d86c"
 		instID = "3bf7206e-c22c-47df-8126-366d4f53752d"
@@ -354,6 +359,10 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 		case "/api/v1/organizations/" + orgID + "/cloud/instances":
 			_, _ = w.Write([]byte(`{"data":[{"id":"` + instID + `","organization_id":"` + orgID + `","name":"Prod","slug":"prod","mode":"swarm","status":"ready","region":"us-east5","version_policy":"patch_auto","current_antfly_version":"v0.2.0","version_upgrade_status":"idle","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}]}`))
 		case "/api/v1/organizations/" + orgID + "/cloud/instances/" + instID + "/connection":
+			if proxyUnavailable.Load() {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				return
+			}
 			_, _ = w.Write([]byte(`{"proxy_url":"/cloud/v1/` + instID + `","dashboard_url":"/cloud/instances/` + instID + `","antfly_inference_proxy_url":"/cloud/v1/` + instID + `/ai/v1","status":"ready"}`))
 		default:
 			http.NotFound(w, r)
@@ -388,6 +397,9 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 	if json.Unmarshal(raw, &profile) != nil || profile.URL != srv.URL+"/cloud/v1/"+instID+"/db/v1" || bytes.Contains(raw, []byte("id-token")) {
 		t.Fatal("invalid profile")
 	}
+	if profile.SourcesURL != "" || len(profile.SourcesCredentialCommand) != 0 {
+		t.Fatal("legacy profiles must still work with data-only clients")
+	}
 	// A directory containing only config.json and an explicit API override
 	// must remain usable when the saved command runs in another process.
 	override := t.TempDir()
@@ -401,7 +413,7 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 	}
 	var selection bytes.Buffer
 	selectCmd := newRootCommand(&selection, &bytes.Buffer{})
-	selectCmd.SetArgs([]string{"--config", override, "--api-url", srv.URL + "/api/v1", "use", "prod", "--profile", "alternate", "--json"})
+	selectCmd.SetArgs([]string{"--config", override, "--api-url", srv.URL + "/api/v1", "use", "prod", "--profile", "alternate", "--sources", "--json"})
 	if err := selectCmd.Execute(); err != nil {
 		t.Fatal(err)
 	}
@@ -426,19 +438,21 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 		t.Fatal("helper did not reproduce context")
 	}
 
-	wantSources := sourceManagementEndpoint(srv.URL+"/api/v1", orgID, instID)
-	if profile.SourcesURL != wantSources || len(profile.SourcesCredentialCommand) < 2 || bytes.Contains(raw, []byte("id-token")) {
-		t.Fatal("missing hosted Sources profile or persisted credential")
+	wantSources := srv.URL + "/api/v1/organizations/" + orgID + "/cloud/instances/" + instID + "/sources/v1"
+	if profile.SourcesURL != wantSources || bytes.Contains(raw, []byte("id-token")) || len(profile.SourcesCredentialCommand) == 0 {
+		t.Fatal("invalid source service profile")
 	}
 	refreshed.Reset()
 	helper = newRootCommand(&refreshed, &bytes.Buffer{})
 	helper.SetArgs(profile.SourcesCredentialCommand[1:])
+	proxyUnavailable.Store(true)
 	if err := helper.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	var sourcesContext antflyContext
-	if json.Unmarshal(refreshed.Bytes(), &sourcesContext) != nil || sourcesContext.URL != wantSources || sourcesContext.Token != "id-token" {
-		t.Fatal("Sources helper did not preserve the selected service endpoint")
+	proxyUnavailable.Store(false)
+	var sourceContext antflyContext
+	if json.Unmarshal(refreshed.Bytes(), &sourceContext) != nil || sourceContext.URL != wantSources || sourceContext.Token != "id-token" {
+		t.Fatal("source helper did not reproduce the pinned service context")
 	}
 
 	var useOut, useErr bytes.Buffer
