@@ -48,7 +48,7 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 	command.AddCommand(list)
 	var services []string
 	var reconnect string
-	var noBrowser, noWait bool
+	var noBrowser, noWait, personal bool
 	var name string
 	connect := &cobra.Command{Use: "connect <google-workspace|microsoft-365|slack|discord>", Short: "Authorize a source connection in your browser", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		if name != "" && noWait {
@@ -79,7 +79,11 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 				}
 			}
 		}
-		result, err := st.client.StartSourceInstallation(cmd.Context(), org.ID, instance.ID, provider, reconnect, requestedServices)
+		start := st.client.StartSourceInstallation
+		if personal {
+			start = st.client.StartPersonalSourceInstallation
+		}
+		result, err := start(cmd.Context(), org.ID, instance.ID, provider, reconnect, requestedServices)
 		if err != nil {
 			return err
 		}
@@ -135,6 +139,7 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 		})
 	}}
 	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive; Slack: live_search (default),private_channels,files,assistant")
+	connect.Flags().BoolVar(&personal, "personal", false, "Connect your own Google Workspace or Microsoft 365 account")
 	connect.Flags().StringVar(&reconnect, "reconnect", "", "existing connection ID to upgrade or reconnect")
 	connect.Flags().BoolVar(&noBrowser, "no-browser", false, "print the authorization URL instead of opening a browser")
 	connect.Flags().BoolVar(&noWait, "no-wait", false, "return the URL and flow ID without waiting")

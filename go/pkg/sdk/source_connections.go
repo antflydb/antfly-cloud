@@ -195,6 +195,19 @@ func (c *Client) CreateGCSWorkloadConnection(ctx context.Context, org, instance,
 }
 
 func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string) (SourceInstallation, error) {
+	return c.startSourceInstallation(ctx, org, instance, provider, reconnect, services, false)
+}
+
+// StartPersonalSourceInstallation binds a Google or Microsoft grant to the
+// signed-in employee. Never retry this as an organization connection.
+func (c *Client) StartPersonalSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string) (SourceInstallation, error) {
+	if provider != "google_workspace" && provider != "microsoft_365" {
+		return SourceInstallation{}, fmt.Errorf("personal ownership requires Google Workspace or Microsoft 365")
+	}
+	return c.startSourceInstallation(ctx, org, instance, provider, reconnect, services, true)
+}
+
+func (c *Client) startSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string, personal bool) (SourceInstallation, error) {
 	base, err := sourceInstancePath(org, instance)
 	if err != nil {
 		return SourceInstallation{}, err
@@ -211,6 +224,9 @@ func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, pro
 	}
 	var result SourceInstallation
 	path := base + "/provider-auths/" + provider + "/install"
+	if personal {
+		path += "?ownership=personal"
+	}
 	if provider == "slack" && slices.Contains(services, "live_search") {
 		if reconnect != "" {
 			return SourceInstallation{}, fmt.Errorf("authorize live Slack without a reconnect ID")

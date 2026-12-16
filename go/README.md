@@ -102,6 +102,12 @@ Sources URLs. Each has an endpoint-bound credential helper. Tokens stay
 out of the profile. If an older profile already exists, choose a new name
 with `antfly-cloud use prod --profile prod-search` to preserve the original.
 
+For a private account use `antfly-cloud connections connect google-workspace
+--personal --services drive,gmail,calendar` or `antfly-cloud connections
+connect microsoft-365 --personal --services onedrive`. Pass `--personal`
+again when reconnecting these accounts. Connecting an account does
+not start an import.
+
 A new Slack connection requests personal live search of public channels.
 Add `--services private_channels,files` to request those additional scopes.
 An existing history connection remains separate. Authorize live search
