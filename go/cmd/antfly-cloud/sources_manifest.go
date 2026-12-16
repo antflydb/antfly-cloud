@@ -56,9 +56,16 @@ Sources absent from the manifest are left untouched.`,
 			if err != nil {
 				return err
 			}
-			env, err := sourceManagementForInstance(stateFor, st, org.ID, instance.ID)
+			client, err := sourceManagementClient(stateFor, st, org.ID, instance.ID)
 			if err != nil {
 				return err
+			}
+			env := commands.Env{API: client, Out: st.out.W, JSON: st.out.JSON}
+			for _, entry := range manifest.Sources {
+				if p := entry.Permissions; p != nil && p.Mode == "provider" {
+					env.API = viewerSourceClient{client}
+					break
+				}
 			}
 			opts := sourceManifestOptions(st, org.ID, instance.ID)
 			if action == "plan" {

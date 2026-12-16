@@ -131,6 +131,11 @@ direct text acquisition. Use a permission lease of at most one hour. Leave
 `--shared` off. Each reader needs table access and a separate personal OAuth
 connection for the matching provider. Choose SharePoint for team libraries.
 
+`add`, `plan` and `apply` require `federated_search: true` in `sources capabilities --json`
+when you request provider permissions. If it is missing or false, the command
+exits 6 (`unsupported`) before saving any sources. Do not retry with `--shared`
+or remove the permission mode. The server still checks provider access.
+
 The source is available through ranked search. Raw table access and exhaustive
 grep cannot perform these checks. Revoking personal consent removes that
 reader's delegated access without stopping the shared import. Choose a new

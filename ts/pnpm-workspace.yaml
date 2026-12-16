@@ -3,4 +3,17 @@ packages:
 
 allowBuilds:
   esbuild@0.28.2: true
-  sharp@0.35.5: true
+  sharp@0.35.6: true
+
+# Next 16.5.2 security release (GHSA-4f2j-f7g9-g3gf); no future versions exempt.
+minimumReleaseAgeExclude:
+  - "@next/env@16.5.2"
+  - "@next/swc-darwin-arm64@16.5.2"
+  - "@next/swc-darwin-x64@16.5.2"
+  - "@next/swc-linux-arm64-gnu@16.5.2"
+  - "@next/swc-linux-arm64-musl@16.5.2"
+  - "@next/swc-linux-x64-gnu@16.5.2"
+  - "@next/swc-linux-x64-musl@16.5.2"
+  - "@next/swc-win32-arm64-msvc@16.5.2"
+  - "@next/swc-win32-x64-msvc@16.5.2"
+  - next@16.5.2
