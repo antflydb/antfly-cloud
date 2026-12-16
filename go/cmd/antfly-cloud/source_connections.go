@@ -426,8 +426,12 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 				return err
 			}
 			if providerPermissions {
-				if _, err := (viewerSourceClient{client}).Capabilities(cmd.Context()); err != nil {
+				caps, err := client.Capabilities(cmd.Context())
+				if err != nil {
 					return commands.Classify(err)
+				}
+				if !caps.FederatedSearch {
+					return providerPermissionsUnsupported(caps.Runtime)
 				}
 			}
 			job, err := st.client.CreateSource(cmd.Context(), org.ID, instance.ID, sdk.CreateSourceRequest{Name: name, ProviderAuthID: connection, TargetTable: target, SourceConfig: config, RunPolicy: "scheduled", ScheduleSeconds: seconds})

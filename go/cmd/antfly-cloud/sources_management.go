@@ -59,14 +59,8 @@ func sourceManagementClient(stateFor stateFactory, st *appState, orgID, instance
 
 // Provider audiences are readable only through ranked search. Its availability
 // is necessary, not authorization: the server must still accept the audience.
-type viewerSourceClient struct{ *management.Client }
-
-func (c viewerSourceClient) Capabilities(ctx context.Context) (management.Capabilities, error) {
-	caps, err := c.Client.Capabilities(ctx)
-	if err == nil && !caps.FederatedSearch {
-		return caps, commands.Unsupported(caps.Runtime, "ranked search required by provider permissions")
-	}
-	return caps, err
+func providerPermissionsUnsupported(runtime string) error {
+	return commands.Unsupported(runtime, "ranked search required by provider permissions")
 }
 
 // addSourceManagementCommands wires the shared source management commands into the sources group.
