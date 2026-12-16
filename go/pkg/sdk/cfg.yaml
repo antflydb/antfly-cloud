@@ -63,9 +63,15 @@ output-options:
     - startMicrosoftAdminApproval
     - getSourceInstallationStatus
     - listSourceResources
+    - resolveSourceConnection
+    - previewGCSSource
     - previewConnectedSource
+    - renameSourceConnection
+    - validateSourceConnection
     - listConnectedSourceJobs
     - createConnectedSource
     - syncConnectedSource
+    - pauseImportJob
+    - resumeImportJob
   prefer-skip-optional-pointer: true
   prefer-skip-optional-pointer-with-omitzero: true

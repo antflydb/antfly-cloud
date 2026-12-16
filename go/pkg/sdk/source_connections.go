@@ -13,6 +13,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/antflydb/antfly-cloud/go/pkg/sdk/oapi"
 	"github.com/google/uuid"
 )
 
@@ -86,49 +87,59 @@ type CreateSourceRequest struct {
 	ScheduleSeconds int            `json:"schedule_interval_seconds"`
 }
 
-func sourceInstancePath(org, instance string) (string, error) {
-	for _, id := range []string{org, instance} {
-		if _, err := uuid.Parse(id); err != nil {
-			return "", fmt.Errorf("source operations require organization and instance UUIDs")
-		}
+func parseSourceInstanceIDs(org, instance string) (uuid.UUID, uuid.UUID, error) {
+	orgID, err := uuid.Parse(org)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, fmt.Errorf("source operations require organization and instance UUIDs")
 	}
-	return "/organizations/" + url.PathEscape(org) + "/cloud/instances/" + url.PathEscape(instance), nil
+	instanceID, err := uuid.Parse(instance)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, fmt.Errorf("source operations require organization and instance UUIDs")
+	}
+	return orgID, instanceID, nil
 }
-func sourceID(id string) error {
-	_, err := uuid.Parse(id)
+
+func parseSourceID(id string) (uuid.UUID, error) {
+	result, err := uuid.Parse(id)
 	if err != nil {
-		return fmt.Errorf("source connection ID must be a UUID")
+		return uuid.Nil, fmt.Errorf("source connection ID must be a UUID")
 	}
-	return nil
+	return result, nil
 }
-func (c *Client) sourceDo(ctx context.Context, method, path string, body, out any) error {
-	var reader io.Reader
-	if body != nil {
-		encoded, err := json.Marshal(body)
-		if err != nil {
-			return err
-		}
-		reader = bytes.NewReader(encoded)
-	}
-	req, err := http.NewRequestWithContext(ctx, method, c.sourceBase+path, reader)
+
+func parseSourceIDs(org, instance, id string) (uuid.UUID, uuid.UUID, uuid.UUID, error) {
+	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
-		return err
+		return uuid.Nil, uuid.Nil, uuid.Nil, err
 	}
-	token, err := c.token(ctx)
-	if err != nil {
-		return err
+	sourceID, err := parseSourceID(id)
+	return orgID, instanceID, sourceID, err
+}
+
+type sourceHTTPClient struct {
+	httpClient *http.Client
+	token      TokenSource
+}
+
+func (s sourceHTTPClient) Do(req *http.Request) (*http.Response, error) {
+	if err := authorizeRequest(req, s.token, true); err != nil {
+		return nil, err
 	}
-	if strings.ContainsAny(token, "\r\n") {
-		return fmt.Errorf("invalid bearer token")
-	}
-	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("User-Agent", UserAgent)
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	client := *c.sourceHTTP
+	client := *s.httpClient
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	resp, err := client.Do(req)
+	return client.Do(req)
+}
+
+// Decode into SDK types rather than generated models to retain provider-specific
+// fields and accept responses independently of their declared Content-Type.
+func decodeSource[T any](resp *http.Response, err error) (T, error) {
+	var result T
+	err = readSourceResponse(resp, err, &result)
+	return result, err
+}
+
+func readSourceResponse(resp *http.Response, err error, out any) error {
 	if err != nil {
 		return err
 	}
@@ -148,97 +159,125 @@ func (c *Client) sourceDo(ctx context.Context, method, path string, body, out an
 	}
 	return json.Unmarshal(data, out)
 }
+
+type sourceList[T any] struct {
+	Data []T `json:"data"`
+}
+
 func (c *Client) SourceConnections(ctx context.Context, org, instance, provider string) ([]SourceConnection, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
 		return nil, err
 	}
-	var result struct {
-		Data []SourceConnection `json:"data"`
-	}
-	path := base + "/provider-auths"
+	var params *oapi.ListSourceConnectionsParams
 	if provider != "" {
-		path += "?provider=" + url.QueryEscape(provider)
+		params = &oapi.ListSourceConnectionsParams{Provider: provider}
 	}
-	err = c.sourceDo(ctx, "GET", path, nil, &result)
+	result, err := decodeSource[sourceList[SourceConnection]](c.source.ListSourceConnections(ctx, orgID, instanceID, params))
 	return result.Data, err
 }
 
 // ResolveSourceConnection loads the connection's source selection for a writable table.
 func (c *Client) ResolveSourceConnection(ctx context.Context, org, instance, id, table string) (SourceConnection, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, authID, err := parseSourceIDs(org, instance, id)
 	if err != nil {
 		return SourceConnection{}, err
 	}
-	if err := sourceID(id); err != nil {
-		return SourceConnection{}, err
-	}
-	var result SourceConnection
-	err = c.sourceDo(ctx, "GET", base+"/provider-auths/"+id+"/source-selection?target_table="+url.QueryEscape(table), nil, &result)
-	return result, err
+	return decodeSource[SourceConnection](c.source.ResolveSourceConnection(ctx, orgID, instanceID, authID, &oapi.ResolveSourceConnectionParams{TargetTable: table}))
 }
 
 // CreateGCSWorkloadConnection registers a scoped keyless connection.
 func (c *Client) CreateGCSWorkloadConnection(ctx context.Context, org, instance, name, bucket, prefix string) (SourceConnection, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
 		return SourceConnection{}, err
 	}
-	var result SourceConnection
-	err = c.sourceDo(ctx, "POST", base+"/provider-auths", map[string]any{
+	body, err := json.Marshal(map[string]any{
 		"provider": "gcs", "display_name": name, "enabled": true,
 		"secret": `{"type":"workload_identity"}`,
 		"config": map[string]any{"bucket": bucket, "prefix": prefix, "access_mode": "read_only"},
-	}, &result)
-	return result, err
+	})
+	if err != nil {
+		return SourceConnection{}, err
+	}
+	// The OpenAPI contract lists connections here but does not define their creation.
+	path := "organizations/" + orgID.String() + "/cloud/instances/" + instanceID.String() + "/provider-auths"
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.source.Server+path, bytes.NewReader(body))
+	if err != nil {
+		return SourceConnection{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	return decodeSource[SourceConnection](c.source.Client.Do(req))
+}
+
+func validInstallationProvider(provider string) bool {
+	switch provider {
+	case "google_workspace", "slack", "discord", "microsoft_365":
+		return true
+	default:
+		return false
+	}
 }
 
 func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string) (SourceInstallation, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
 		return SourceInstallation{}, err
 	}
-	switch provider {
-	case "google_workspace", "slack", "discord", "microsoft_365":
-	default:
+	if !validInstallationProvider(provider) {
 		return SourceInstallation{}, fmt.Errorf("unsupported source provider")
 	}
 	if reconnect != "" {
-		if err := sourceID(reconnect); err != nil {
+		if _, err := parseSourceID(reconnect); err != nil {
 			return SourceInstallation{}, err
 		}
 	}
-	var result SourceInstallation
-	err = c.sourceDo(ctx, "POST", base+"/provider-auths/"+provider+"/install", map[string]any{"services": services, "auth_id": reconnect}, &result)
-	return result, err
+	// Keep auth_id and services present even when empty or null.
+	body, err := json.Marshal(struct {
+		AuthID   string   `json:"auth_id"`
+		Services []string `json:"services"`
+	}{reconnect, services})
+	if err != nil {
+		return SourceInstallation{}, err
+	}
+	return decodeSource[SourceInstallation](c.source.StartSourceInstallationWithBody(ctx, orgID, instanceID, oapi.StartSourceInstallationParamsProvider(provider), "application/json", bytes.NewReader(body)))
 }
+
 func (c *Client) SourceInstallationStatus(ctx context.Context, org, instance, provider, flow string) (SourceInstallationStatus, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
 		return SourceInstallationStatus{}, err
 	}
 	if len(flow) != 64 || strings.ContainsAny(flow, "/\\?#") {
 		return SourceInstallationStatus{}, fmt.Errorf("invalid installation flow")
 	}
-	var result SourceInstallationStatus
-	err = c.sourceDo(ctx, "GET", base+"/provider-auths/"+url.PathEscape(provider)+"/install/"+flow, nil, &result)
-	return result, err
+	if provider == "." || provider == ".." || strings.ContainsAny(provider, "/\\") {
+		return SourceInstallationStatus{}, fmt.Errorf("invalid installation provider")
+	}
+	return decodeSource[SourceInstallationStatus](c.source.GetSourceInstallationStatus(ctx, orgID, instanceID, oapi.GetSourceInstallationStatusParamsProvider(provider), flow))
 }
+
 func (c *Client) SourceResources(ctx context.Context, org, instance, id, resource, parent, cursor string) (SourceResourcePage, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, authID, err := parseSourceIDs(org, instance, id)
 	if err != nil {
 		return SourceResourcePage{}, err
 	}
-	if err := sourceID(id); err != nil {
-		return SourceResourcePage{}, err
-	}
-	q := url.Values{"resource": {resource}, "parent_id": {parent}, "cursor": {cursor}}
-	var result SourceResourcePage
-	err = c.sourceDo(ctx, "GET", base+"/provider-auths/"+id+"/resources?"+q.Encode(), nil, &result)
-	return result, err
+	return decodeSource[SourceResourcePage](c.source.ListSourceResources(ctx, orgID, instanceID, authID, &oapi.ListSourceResourcesParams{
+		Resource: resource, ParentId: parent, Cursor: cursor,
+	}))
 }
+
 func (c *Client) PreviewSource(ctx context.Context, org, instance, id string, config map[string]any) (SourcePreview, error) {
-	return c.previewSource(ctx, org, instance, id, "preview-source", config)
+	orgID, instanceID, authID, err := parseSourceIDs(org, instance, id)
+	if err != nil {
+		return SourcePreview{}, err
+	}
+	// The generated selection model lacks some provider-specific keys.
+	body, err := json.Marshal(config)
+	if err != nil {
+		return SourcePreview{}, err
+	}
+	return decodeSource[SourcePreview](c.source.PreviewConnectedSourceWithBody(ctx, orgID, instanceID, authID, "application/json", bytes.NewReader(body)))
 }
 
 type GCSSourceSelection struct {
@@ -249,40 +288,36 @@ type GCSSourceSelection struct {
 
 // PreviewGCSSource checks access and samples one object through the GCS importer.
 func (c *Client) PreviewGCSSource(ctx context.Context, org, instance, id string, config GCSSourceSelection) (SourcePreview, error) {
-	return c.previewSource(ctx, org, instance, id, "preview-gcs-source", config)
-}
-
-func (c *Client) previewSource(ctx context.Context, org, instance, id, action string, config any) (SourcePreview, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, authID, err := parseSourceIDs(org, instance, id)
 	if err != nil {
 		return SourcePreview{}, err
 	}
-	if err := sourceID(id); err != nil {
-		return SourcePreview{}, err
-	}
-	var result SourcePreview
-	err = c.sourceDo(ctx, "POST", base+"/provider-auths/"+id+"/"+action, config, &result)
-	return result, err
+	return decodeSource[SourcePreview](c.source.PreviewGCSSource(ctx, orgID, instanceID, authID, oapi.PreviewGCSSourceJSONRequestBody{
+		Prefix: config.Prefix, PageProvenance: config.PageProvenance, TargetTable: config.TargetTable,
+	}))
 }
+
 func (c *Client) CreateSource(ctx context.Context, org, instance string, input CreateSourceRequest) (SourceJob, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
 		return SourceJob{}, err
 	}
 	input.Mode = "source"
-	var result SourceJob
-	err = c.sourceDo(ctx, "POST", base+"/import-jobs", input, &result)
-	return result, err
+	// Use the SDK request type to retain the entire source_config map.
+	body, err := json.Marshal(input)
+	if err != nil {
+		return SourceJob{}, err
+	}
+	return decodeSource[SourceJob](c.source.CreateConnectedSourceWithBody(ctx, orgID, instanceID, "application/json", bytes.NewReader(body)))
 }
+
 func (c *Client) SourceJobs(ctx context.Context, org, instance string) ([]SourceJob, error) {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
 		return nil, err
 	}
-	var result struct {
-		Data []SourceJob `json:"data"`
-	}
-	if err := c.sourceDo(ctx, "GET", base+"/import-jobs", nil, &result); err != nil {
+	result, err := decodeSource[sourceList[SourceJob]](c.source.ListConnectedSourceJobs(ctx, orgID, instanceID))
+	if err != nil {
 		return nil, err
 	}
 	jobs := []SourceJob{}
@@ -293,66 +328,44 @@ func (c *Client) SourceJobs(ctx context.Context, org, instance string) ([]Source
 	}
 	return jobs, nil
 }
+
 func (c *Client) SyncSource(ctx context.Context, org, instance, id string) error {
-	base, err := sourceInstancePath(org, instance)
+	orgID, instanceID, jobID, err := parseSourceIDs(org, instance, id)
 	if err != nil {
 		return err
 	}
-	if err := sourceID(id); err != nil {
-		return err
-	}
-	return c.sourceDo(ctx, "POST", base+"/import-jobs/"+id+"/run", nil, nil)
+	resp, err := c.source.SyncConnectedSource(ctx, orgID, instanceID, jobID)
+	return readSourceResponse(resp, err, nil)
 }
 
 // PauseSource pauses the hosted schedule of a connected source.
 func (c *Client) PauseSource(ctx context.Context, orgID, instanceID, id string) (map[string]any, error) {
-	return c.sourceJobAction(ctx, orgID, instanceID, id, "pause")
+	return c.sourceJobAction(ctx, orgID, instanceID, id, c.source.PauseImportJob)
 }
 
 // ResumeSource resumes the hosted schedule of a connected source.
 func (c *Client) ResumeSource(ctx context.Context, orgID, instanceID, id string) (map[string]any, error) {
-	return c.sourceJobAction(ctx, orgID, instanceID, id, "resume")
+	return c.sourceJobAction(ctx, orgID, instanceID, id, c.source.ResumeImportJob)
 }
 
-// sourceJobAction posts an action to a connected source's import job.
-func (c *Client) sourceJobAction(ctx context.Context, orgID, instanceID, id, action string) (map[string]any, error) {
-	base, err := sourceInstancePath(orgID, instanceID)
+func (c *Client) sourceJobAction(ctx context.Context, org, instance, id string, action func(context.Context, oapi.OrgId, oapi.InstanceId, oapi.JobId, ...oapi.RequestEditorFn) (*http.Response, error)) (map[string]any, error) {
+	orgID, instanceID, jobID, err := parseSourceIDs(org, instance, id)
 	if err != nil {
 		return nil, err
 	}
-	if err := sourceID(id); err != nil {
-		return nil, err
-	}
-	var result map[string]any
-	err = c.sourceDo(ctx, "POST", base+"/import-jobs/"+url.PathEscape(id)+"/"+action, nil, &result)
-	return result, err
+	return decodeSource[map[string]any](action(ctx, orgID, instanceID, jobID))
 }
 
-// sourceConnectionPath validates the instance and connection IDs and returns
-// the connection's provider-auth path.
-func sourceConnectionPath(orgID, instanceID, authID string) (string, error) {
-	base, err := sourceInstancePath(orgID, instanceID)
-	if err != nil {
-		return "", err
-	}
-	if err := sourceID(authID); err != nil {
-		return "", err
-	}
-	return base + "/provider-auths/" + url.PathEscape(authID), nil
-}
-
-func (c *Client) ValidateSourceConnection(ctx context.Context, orgID, instanceID, authID string) (SourceConnection, error) {
-	path, err := sourceConnectionPath(orgID, instanceID, authID)
+func (c *Client) ValidateSourceConnection(ctx context.Context, org, instance, id string) (SourceConnection, error) {
+	orgID, instanceID, authID, err := parseSourceIDs(org, instance, id)
 	if err != nil {
 		return SourceConnection{}, err
 	}
-	var result SourceConnection
-	err = c.sourceDo(ctx, http.MethodPost, path+"/validate", nil, &result)
-	return result, err
+	return decodeSource[SourceConnection](c.source.ValidateSourceConnection(ctx, orgID, instanceID, authID))
 }
 
-func (c *Client) RenameSourceConnection(ctx context.Context, orgID, instanceID, authID, displayName string) (SourceConnection, error) {
-	path, err := sourceConnectionPath(orgID, instanceID, authID)
+func (c *Client) RenameSourceConnection(ctx context.Context, org, instance, id, displayName string) (SourceConnection, error) {
+	orgID, instanceID, authID, err := parseSourceIDs(org, instance, id)
 	if err != nil {
 		return SourceConnection{}, err
 	}
@@ -360,9 +373,7 @@ func (c *Client) RenameSourceConnection(ctx context.Context, orgID, instanceID, 
 	if displayName == "" || utf8.RuneCountInString(displayName) > 200 || strings.ContainsFunc(displayName, unicode.IsControl) {
 		return SourceConnection{}, fmt.Errorf("display name must contain 1 to 200 characters and no control characters")
 	}
-	var result SourceConnection
-	err = c.sourceDo(ctx, http.MethodPatch, path, map[string]string{"display_name": displayName}, &result)
-	return result, err
+	return decodeSource[SourceConnection](c.source.RenameSourceConnection(ctx, orgID, instanceID, authID, oapi.RenameSourceConnectionJSONRequestBody{DisplayName: displayName}))
 }
 
 // ValidateSourceInstallationURL allows only the Antfly management API bootstrap.
@@ -371,14 +382,14 @@ func (c *Client) ValidateSourceInstallationURL(raw, provider, flow string) error
 	if _, err := hex.DecodeString(flow); err != nil || len(flow) != 64 {
 		return fmt.Errorf("invalid installation flow")
 	}
-	if provider != "google_workspace" && provider != "slack" && provider != "discord" && provider != "microsoft_365" {
+	if !validInstallationProvider(provider) {
 		return fmt.Errorf("invalid installation provider")
 	}
 	target, err := url.Parse(raw)
 	if err != nil {
 		return fmt.Errorf("invalid installation URL")
 	}
-	base, err := url.Parse(c.sourceBase)
+	base, err := url.Parse(c.source.Server)
 	if err != nil {
 		return err
 	}

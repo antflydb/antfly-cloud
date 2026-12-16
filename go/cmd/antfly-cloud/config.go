@@ -9,9 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/go-viper/mapstructure/v2"
-	"github.com/spf13/viper"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 )
 
 const (
@@ -24,29 +22,31 @@ const (
 )
 
 type AuthConfig struct {
-	Type         string    `json:"type,omitempty" yaml:"type,omitempty" mapstructure:"type"`
-	Issuer       string    `json:"issuer,omitempty" yaml:"issuer,omitempty" mapstructure:"issuer"`
-	ClientID     string    `json:"client_id,omitempty" yaml:"client_id,omitempty" mapstructure:"client_id"`
-	IDToken      string    `json:"id_token,omitempty" yaml:"id_token,omitempty" mapstructure:"id_token"`
-	RefreshToken string    `json:"refresh_token,omitempty" yaml:"refresh_token,omitempty" mapstructure:"refresh_token"`
-	ExpiresAt    time.Time `json:"expires_at,omitempty" yaml:"expires_at,omitempty" mapstructure:"expires_at"`
-	Token        string    `json:"token,omitempty" yaml:"token,omitempty" mapstructure:"token"`
+	Type         string    `json:"type,omitempty" yaml:"type,omitempty"`
+	Issuer       string    `json:"issuer,omitempty" yaml:"issuer,omitempty"`
+	ClientID     string    `json:"client_id,omitempty" yaml:"client_id,omitempty"`
+	IDToken      string    `json:"id_token,omitempty" yaml:"id_token,omitempty"`
+	RefreshToken string    `json:"refresh_token,omitempty" yaml:"refresh_token,omitempty"`
+	ExpiresAt    time.Time `json:"expires_at,omitempty" yaml:"expires_at,omitempty"`
+	Token        string    `json:"token,omitempty" yaml:"token,omitempty"`
+}
+
+func (cfg AuthConfig) IsZero() bool {
+	return cfg.Type == "" &&
+		cfg.Issuer == "" &&
+		cfg.ClientID == "" &&
+		cfg.IDToken == "" &&
+		cfg.RefreshToken == "" &&
+		cfg.ExpiresAt.IsZero() &&
+		cfg.Token == ""
 }
 
 type Config struct {
-	APIURL   string     `json:"api_url" yaml:"api_url" mapstructure:"api_url"`
-	Token    string     `json:"token,omitempty" yaml:"token,omitempty" mapstructure:"token"`
-	Org      string     `json:"org,omitempty" yaml:"org,omitempty" mapstructure:"org"`
-	Instance string     `json:"instance,omitempty" yaml:"instance,omitempty" mapstructure:"instance"`
-	Auth     AuthConfig `json:"auth,omitempty" yaml:"auth,omitempty" mapstructure:"auth"`
-}
-
-type configFile struct {
-	APIURL   string      `json:"api_url" yaml:"api_url" mapstructure:"api_url"`
-	Token    string      `json:"token,omitempty" yaml:"token,omitempty" mapstructure:"token"`
-	Org      string      `json:"org,omitempty" yaml:"org,omitempty" mapstructure:"org"`
-	Instance string      `json:"instance,omitempty" yaml:"instance,omitempty" mapstructure:"instance"`
-	Auth     *AuthConfig `json:"auth,omitempty" yaml:"auth,omitempty" mapstructure:"auth"`
+	APIURL   string     `json:"api_url" yaml:"api_url"`
+	Token    string     `json:"token,omitempty" yaml:"token,omitempty"`
+	Org      string     `json:"org,omitempty" yaml:"org,omitempty"`
+	Instance string     `json:"instance,omitempty" yaml:"instance,omitempty"`
+	Auth     AuthConfig `json:"auth,omitzero" yaml:"auth,omitempty"`
 }
 
 func defaultConfig() Config { return Config{APIURL: defaultAPIURL} }
@@ -74,50 +74,43 @@ func configPath(override string) (string, error) {
 }
 
 func loadConfig(pathOverride string) (Config, error) {
-	cfg := defaultConfig()
-	v, used, err := loadConfigViper(pathOverride)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return cfg, nil
-		}
-		return cfg, err
-	}
-	if used == "" {
-		return cfg, nil
-	}
-	if err := v.Unmarshal(&cfg, viper.DecodeHook(mapstructure.StringToTimeHookFunc(time.RFC3339))); err != nil {
-		return cfg, fmt.Errorf("read %s: %w", used, err)
-	}
-	if cfg.APIURL == "" {
-		cfg.APIURL = defaultAPIURL
-	}
-	return cfg, nil
+	cfg, _, err := readConfig(pathOverride)
+	return cfg, err
 }
 
-func loadConfigViper(pathOverride string) (*viper.Viper, string, error) {
+// readConfig returns the saved settings and the path they came from. Keep
+// runtime overrides separate so settings and credential updates don't save them.
+func readConfig(pathOverride string) (Config, string, error) {
+	cfg := defaultConfig()
 	candidates, err := configReadCandidates(pathOverride)
 	if err != nil {
-		return nil, "", err
+		return cfg, "", err
 	}
 	for _, path := range candidates {
-		v := viper.New()
-		v.SetConfigFile(path)
-		if filepath.Ext(path) == "" {
-			v.SetConfigType("yaml")
+		data, err := os.ReadFile(path)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
 		}
-		v.SetEnvPrefix("antfly_cloud")
-		v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
-		v.AutomaticEnv()
-		if err := v.ReadInConfig(); err != nil {
-			var notFound viper.ConfigFileNotFoundError
-			if errors.As(err, &notFound) || errors.Is(err, os.ErrNotExist) {
-				continue
-			}
-			return nil, "", err
+		if err != nil {
+			return cfg, "", err
 		}
-		return v, v.ConfigFileUsed(), nil
+		switch strings.ToLower(filepath.Ext(path)) {
+		case ".json":
+			err = json.Unmarshal(data, &cfg)
+		case "", ".yaml", ".yml":
+			err = yaml.Unmarshal(data, &cfg)
+		default:
+			err = fmt.Errorf("unsupported config extension %q", filepath.Ext(path))
+		}
+		if err != nil {
+			return cfg, path, fmt.Errorf("read %s: %w", path, err)
+		}
+		if cfg.APIURL == "" {
+			cfg.APIURL = defaultAPIURL
+		}
+		return cfg, path, nil
 	}
-	return viper.New(), "", os.ErrNotExist
+	return cfg, "", nil
 }
 
 func configReadCandidates(pathOverride string) ([]string, error) {
@@ -201,42 +194,18 @@ func saveConfig(pathOverride string, cfg Config) error {
 	}
 	var b []byte
 	var marshalErr error
-	onDisk := configForDisk(cfg)
 	if strings.EqualFold(filepath.Ext(path), ".json") {
-		b, marshalErr = json.MarshalIndent(onDisk, "", "  ")
+		b, marshalErr = json.MarshalIndent(cfg, "", "  ")
 		if marshalErr == nil {
 			b = append(b, '\n')
 		}
 	} else {
-		b, marshalErr = yaml.Marshal(onDisk)
+		b, marshalErr = yaml.Marshal(cfg)
 	}
 	if marshalErr != nil {
 		return marshalErr
 	}
 	return os.WriteFile(path, b, 0o600)
-}
-
-func configForDisk(cfg Config) configFile {
-	out := configFile{
-		APIURL:   cfg.APIURL,
-		Token:    cfg.Token,
-		Org:      cfg.Org,
-		Instance: cfg.Instance,
-	}
-	if !isEmptyAuthConfig(cfg.Auth) {
-		out.Auth = &cfg.Auth
-	}
-	return out
-}
-
-func isEmptyAuthConfig(cfg AuthConfig) bool {
-	return cfg.Type == "" &&
-		cfg.Issuer == "" &&
-		cfg.ClientID == "" &&
-		cfg.IDToken == "" &&
-		cfg.RefreshToken == "" &&
-		cfg.ExpiresAt.IsZero() &&
-		cfg.Token == ""
 }
 
 func removeConfigToken(pathOverride string) error {
@@ -249,13 +218,9 @@ func removeConfigToken(pathOverride string) error {
 	return saveConfig(pathOverride, cfg)
 }
 
-func applyEnv(cfg Config) Config {
+func applyEnv(cfg Config) (Config, error) {
 	if v := os.Getenv("ANTFLY_CLOUD_API_URL"); v != "" {
 		cfg.APIURL = v
-	}
-	if v := os.Getenv("ANTFLY_CLOUD_TOKEN"); v != "" {
-		cfg.Token = v
-		cfg.Auth = AuthConfig{}
 	}
 	if v := os.Getenv("ANTFLY_CLOUD_ORG"); v != "" {
 		cfg.Org = v
@@ -263,5 +228,44 @@ func applyEnv(cfg Config) Config {
 	if v := os.Getenv("ANTFLY_CLOUD_INSTANCE"); v != "" {
 		cfg.Instance = v
 	}
-	return cfg
+	if v := os.Getenv("ANTFLY_CLOUD_TOKEN"); v != "" {
+		cfg.Token = v
+		cfg.Auth = AuthConfig{}
+		return cfg, nil
+	}
+
+	// Apply legacy nested auth overrides for this invocation only.
+	auth := cfg.Auth
+	for _, override := range [...]struct {
+		key string
+		dst *string
+	}{
+		{"ANTFLY_CLOUD_AUTH_TYPE", &auth.Type},
+		{"ANTFLY_CLOUD_AUTH_ISSUER", &auth.Issuer},
+		{"ANTFLY_CLOUD_AUTH_CLIENT_ID", &auth.ClientID},
+		{"ANTFLY_CLOUD_AUTH_ID_TOKEN", &auth.IDToken},
+		{"ANTFLY_CLOUD_AUTH_REFRESH_TOKEN", &auth.RefreshToken},
+		{"ANTFLY_CLOUD_AUTH_TOKEN", &auth.Token},
+	} {
+		if value := os.Getenv(override.key); value != "" {
+			*override.dst = value
+		}
+	}
+	const expiresAtEnv = "ANTFLY_CLOUD_AUTH_EXPIRES_AT"
+	if value := os.Getenv(expiresAtEnv); value != "" {
+		expiresAt, err := time.Parse(time.RFC3339, value)
+		if err != nil {
+			return cfg, fmt.Errorf("%s: %w", expiresAtEnv, err)
+		}
+		if !auth.ExpiresAt.Equal(expiresAt) {
+			auth.ExpiresAt = expiresAt
+		}
+	}
+	if auth != cfg.Auth && auth.RefreshToken == cfg.Auth.RefreshToken {
+		// Never refresh a modified login using the saved refresh credential,
+		// which could send that credential to an overridden issuer.
+		auth.RefreshToken = ""
+	}
+	cfg.Auth = auth
+	return cfg, nil
 }

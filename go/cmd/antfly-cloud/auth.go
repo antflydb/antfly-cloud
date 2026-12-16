@@ -221,13 +221,26 @@ func tokenExpiry(expiresIn int64) time.Time {
 	return time.Now().Add(time.Duration(expiresIn) * time.Second)
 }
 
+func (cfg Config) canRefresh() bool {
+	return cfg.Token == "" && cfg.Auth.Type == authTypeOIDC && cfg.Auth.RefreshToken != "" && cfg.Auth.IDToken != ""
+}
+
 func refreshConfigIfNeeded(ctx context.Context, cfg Config, httpClient *http.Client) (Config, bool, error) {
-	if cfg.Auth.Type != authTypeOIDC || cfg.Auth.RefreshToken == "" || cfg.Auth.IDToken == "" {
+	if !cfg.canRefresh() {
 		return cfg, false, nil
 	}
 	if !cfg.Auth.ExpiresAt.IsZero() && time.Now().Add(refreshSkew).Before(cfg.Auth.ExpiresAt) {
 		return cfg, false, nil
 	}
+	auth, err := refreshLogin(ctx, cfg, httpClient)
+	if err != nil {
+		return cfg, false, err
+	}
+	cfg.Auth = auth
+	return cfg, true, nil
+}
+
+func refreshLogin(ctx context.Context, cfg Config, httpClient *http.Client) (AuthConfig, error) {
 	issuer := cfg.Auth.Issuer
 	clientID := cfg.Auth.ClientID
 	if issuer == "" || clientID == "" {
@@ -235,7 +248,7 @@ func refreshConfigIfNeeded(ctx context.Context, cfg Config, httpClient *http.Cli
 	}
 	tr, err := refreshOIDCToken(ctx, httpClient, issuer, clientID, cfg.Auth.RefreshToken)
 	if err != nil {
-		return cfg, false, fmt.Errorf("session expired or refresh failed; run `antfly-cloud login`: %w", err)
+		return AuthConfig{}, fmt.Errorf("session expired or refresh failed; run `antfly-cloud login`: %w", err)
 	}
 	cfg.Auth.Type = authTypeOIDC
 	cfg.Auth.Issuer = issuer
@@ -245,8 +258,7 @@ func refreshConfigIfNeeded(ctx context.Context, cfg Config, httpClient *http.Cli
 	if tr.RefreshToken != "" {
 		cfg.Auth.RefreshToken = tr.RefreshToken
 	}
-	cfg.Token = ""
-	return cfg, true, nil
+	return cfg.Auth, nil
 }
 
 // Restrict an email hint to the issuer origin so it cannot leak to a supplied

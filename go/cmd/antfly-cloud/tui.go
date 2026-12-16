@@ -6,12 +6,12 @@ import (
 	"strings"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/spf13/cobra"
 )
 
 type tuiSnapshot struct {
-	Org       Organization
+	Selected  int
 	Instances []CloudInstance
 	Usage     *CloudUsageSummary
 	Metrics   *InstanceMetrics
@@ -30,11 +30,15 @@ type tuiModel struct {
 	poll     time.Duration
 	snap     tuiSnapshot
 	loading  bool
+	pending  bool
 }
 
 func newTUICommand(stateFor stateFactory) *cobra.Command {
 	var poll time.Duration
 	cmd := &cobra.Command{Use: "tui", Short: "Monitor Antfly Cloud status in a terminal UI", RunE: func(cmd *cobra.Command, args []string) error {
+		if poll <= 0 {
+			return fmt.Errorf("--poll must be positive")
+		}
 		st, err := stateFor(true)
 		if err != nil {
 			return err
@@ -58,27 +62,34 @@ func tick(d time.Duration) tea.Cmd {
 }
 
 func (m tuiModel) fetch() tea.Cmd {
+	var selectedID string
+	if len(m.snap.Instances) > 0 {
+		selectedID = m.snap.Instances[m.selected].ID
+	}
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), m.st.timeout)
 		defer cancel()
-		s := tuiSnapshot{Org: m.org, At: time.Now()}
+		s := tuiSnapshot{At: time.Now()}
 		instances, err := m.st.client.Instances(ctx, m.org.ID)
 		if err != nil {
 			s.Err = err
 			return snapshotMsg(s)
 		}
-		s.Instances = instances
 		usage, err := m.st.client.Usage(ctx, m.org.ID)
 		if err != nil {
 			s.Err = err
 			return snapshotMsg(s)
 		}
+		s.Instances = instances
 		s.Usage = usage
 		if len(instances) > 0 {
-			idx := m.selected
-			if idx >= len(instances) {
-				idx = len(instances) - 1
+			for i := range instances {
+				if instances[i].ID == selectedID {
+					s.Selected = i
+					break
+				}
 			}
+			idx := s.Selected
 			metrics, err := m.st.client.Metrics(ctx, m.org.ID, instances[idx].ID)
 			if err == nil {
 				s.Metrics = metrics
@@ -92,42 +103,62 @@ func (m tuiModel) fetch() tea.Cmd {
 	}
 }
 
+// Coalesce key presses while a request is in flight. Discard its result
+// when a newer selection is waiting rather than showing another instance.
+func (m tuiModel) refresh() (tea.Model, tea.Cmd) {
+	if m.loading {
+		m.pending = true
+		return m, nil
+	}
+	m.loading = true
+	return m, m.fetch()
+}
+
 func (m tuiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "q", "ctrl+c":
 			return m, tea.Quit
 		case "up", "k":
 			if m.selected > 0 {
 				m.selected--
-				m.loading = true
-				return m, m.fetch()
+				m.snap.Metrics, m.snap.Events = nil, nil
+				return m.refresh()
 			}
 		case "down", "j":
 			if m.selected < len(m.snap.Instances)-1 {
 				m.selected++
-				m.loading = true
-				return m, m.fetch()
+				m.snap.Metrics, m.snap.Events = nil, nil
+				return m.refresh()
 			}
 		case "r":
-			m.loading = true
-			return m, m.fetch()
+			return m.refresh()
 		}
 	case tickMsg:
+		if m.loading {
+			return m, tick(m.poll)
+		}
 		m.loading = true
 		return m, tea.Batch(m.fetch(), tick(m.poll))
 	case snapshotMsg:
-		m.snap = tuiSnapshot(msg)
-		m.loading = false
-		if m.selected >= len(m.snap.Instances) && len(m.snap.Instances) > 0 {
-			m.selected = len(m.snap.Instances) - 1
+		if m.pending {
+			m.pending = false
+			return m, m.fetch()
 		}
+		m.loading = false
+		if msg.Err != nil {
+			m.snap.Err = msg.Err
+			m.snap.Metrics, m.snap.Events = nil, nil
+			return m, nil
+		}
+		m.snap = tuiSnapshot(msg)
+		m.selected = msg.Selected
 	}
 	return m, nil
 }
 
-func (m tuiModel) View() string {
+func (m tuiModel) View() tea.View {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Antfly Cloud — %s (%s)\n", m.org.Name, m.org.Slug)
 	if !m.snap.At.IsZero() {
@@ -172,5 +203,5 @@ func (m tuiModel) View() string {
 		}
 	}
 	b.WriteString("\n↑/↓ select  r refresh  q quit\n")
-	return b.String()
+	return tea.NewView(b.String())
 }

@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"strings"
 	"sync/atomic"
@@ -80,7 +81,18 @@ func TestSourceInstallationRejectsUntrustedRedirects(t *testing.T) {
 }
 
 func TestSourcePreviewPreservesRelationshipMetadata(t *testing.T) {
+	config := map[string]any{
+		"resource": "calendar", "acquisition_mode": "direct", "attachments": false,
+		"permissions": map[string]any{"mode": "provider", "public": false, "readers": []any{}},
+	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || !strings.HasSuffix(r.URL.Path, "/preview-source") {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+		}
+		var got map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil || !reflect.DeepEqual(got, config) {
+			t.Errorf("preview config = %#v, %v; want %#v", got, err, config)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"data":[{"path":"calendar/cal/event/attachments/file","uri":"https://drive.google.com/file/d/file/view","text":"sample","metadata":{"parent_identity":"workspace://parent","attachment_id":"file","related_resources":[{"kind":"drive","id":"file"}],"calendar_invitation":true}}]}`))
 	}))
@@ -89,7 +101,7 @@ func TestSourcePreviewPreservesRelationshipMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	preview, err := client.PreviewSource(context.Background(), "9a17e518-6274-4f79-8dff-80eb53e6d86c", "3bf7206e-c22c-47df-8126-366d4f53752d", "631cd87b-035c-4e05-ae2e-421eae4c0f96", map[string]any{"resource": "calendar"})
+	preview, err := client.PreviewSource(t.Context(), testOrgID, testInstanceID, "631cd87b-035c-4e05-ae2e-421eae4c0f96", config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,6 +122,132 @@ func TestSourcePreviewPreservesRelationshipMetadata(t *testing.T) {
 	}
 	if !strings.Contains(string(encoded), `"parent_identity":"workspace://parent"`) || !strings.Contains(string(encoded), `"related_resources"`) {
 		t.Fatalf("JSON output lost metadata: %s", encoded)
+	}
+}
+
+func TestCreateSourcePreservesProviderConfig(t *testing.T) {
+	const auth = "631cd87b-035c-4e05-ae2e-421eae4c0f96"
+	const path = "/api/v1/organizations/" + testOrgID + "/cloud/instances/" + testInstanceID + "/import-jobs"
+	config := map[string]any{
+		"acquisition_mode": "direct",
+		"permissions":      map[string]any{"mode": "provider", "public": false, "readers": []any{}},
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.RequestURI() != path {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.RequestURI())
+		}
+		want := map[string]any{
+			"name": "inbox", "provider_auth_id": auth, "target_table": "docs", "mode": "source",
+			"source_config": config, "run_policy": "run_once", "schedule_interval_seconds": float64(0),
+		}
+		var got map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil || !reflect.DeepEqual(got, want) {
+			t.Errorf("create request = %#v, %v; want %#v", got, err, want)
+		}
+		w.Header().Set("Content-Type", "text/plain")
+		w.WriteHeader(http.StatusCreated)
+		io.WriteString(w, `{"id":"job-1","mode":"source","source_config":{"acquisition_mode":"direct","permissions":{"mode":"provider","public":false,"readers":[]}}}`)
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL+"/api/v1", "fixture", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	job, err := client.CreateSource(t.Context(), testOrgID, testInstanceID, CreateSourceRequest{
+		Name: "inbox", ProviderAuthID: auth, TargetTable: "docs", Mode: "file", SourceConfig: config, RunPolicy: "run_once",
+	})
+	if err != nil || job.ID != "job-1" || !reflect.DeepEqual(job.SourceConfig, config) {
+		t.Fatalf("created job = %+v, %v", job, err)
+	}
+}
+
+func TestSourceQueriesPreserveParameterValues(t *testing.T) {
+	const auth = "631cd87b-035c-4e05-ae2e-421eae4c0f96"
+	const base = "/api/v1/organizations/" + testOrgID + "/cloud/instances/" + testInstanceID + "/provider-auths"
+	const value = "docs +%2F&cursor=wrong?view=#"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var want url.Values
+		switch r.URL.Path {
+		case base:
+			want = url.Values{"provider": {value}}
+			io.WriteString(w, `{"data":[]}`)
+		case base + "/" + auth + "/source-selection":
+			want = url.Values{"target_table": {value}}
+			io.WriteString(w, `{"display_name":"Workspace"}`)
+		case base + "/" + auth + "/resources":
+			want = url.Values{"resource": {"drive"}, "parent_id": {""}, "cursor": {value}}
+			io.WriteString(w, `{"next_cursor":"cursor-for-page-2","data":[]}`)
+		default:
+			t.Errorf("unexpected request path: %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		if got := r.URL.Query(); !reflect.DeepEqual(got, want) {
+			t.Errorf("query for %s = %#v; want %#v", r.URL.Path, got, want)
+		}
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL+"/api/v1/", "fixture", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.SourceConnections(t.Context(), testOrgID, testInstanceID, value); err != nil {
+		t.Fatal(err)
+	}
+	if conn, err := client.ResolveSourceConnection(t.Context(), testOrgID, testInstanceID, auth, value); err != nil || conn.DisplayName != "Workspace" {
+		t.Fatalf("resolved connection = %+v, %v", conn, err)
+	}
+	if page, err := client.SourceResources(t.Context(), testOrgID, testInstanceID, auth, "drive", "", value); err != nil || page.NextCursor != "cursor-for-page-2" {
+		t.Fatalf("resource page = %+v, %v", page, err)
+	}
+}
+
+func TestSourceRequestsRefuseRedirects(t *testing.T) {
+	var redirected atomic.Bool
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirected" {
+			redirected.Store(true)
+			io.WriteString(w, `{}`)
+			return
+		}
+		if got := r.UserAgent(); got != UserAgent {
+			t.Errorf("user agent = %q, want %q", got, UserAgent)
+		}
+		w.Header().Set("Location", "/redirected")
+		w.WriteHeader(http.StatusTemporaryRedirect)
+		io.WriteString(w, "request redirected")
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL+"/api/v1", "fixture", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, listErr := client.SourceConnections(t.Context(), testOrgID, testInstanceID, "")
+	_, createErr := client.CreateGCSWorkloadConnection(t.Context(), testOrgID, testInstanceID, "docs", "bucket", "")
+	for _, err := range []error{listErr, createErr} {
+		var apiErr *APIError
+		if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusTemporaryRedirect || apiErr.Body != "request redirected" {
+			t.Errorf("source request error = %v; want 307 APIError with original body", err)
+		}
+	}
+	if redirected.Load() {
+		t.Error("source client followed a redirect")
+	}
+}
+
+func TestSourceResponseBudgetPrecedesDecoding(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+		io.WriteString(w, strings.Repeat("x", 8<<20+1))
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL, "fixture", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.SourceConnections(t.Context(), testOrgID, testInstanceID, "")
+	if err == nil || err.Error() != "source response exceeded budget" {
+		t.Fatalf("oversized response error = %v", err)
 	}
 }
 
@@ -354,6 +492,35 @@ func TestRenameSourceConnectionRejectsBadNamesWithoutRequest(t *testing.T) {
 	}
 	if got := requests.Load(); got != 0 {
 		t.Errorf("bad names made %d requests, want 0", got)
+	}
+}
+
+func TestSourceInstallationStatusRejectsPathTraversal(t *testing.T) {
+	flow := strings.Repeat("a", 64)
+	wantPath := "/api/v1/organizations/" + testOrgID + "/cloud/instances/" + testInstanceID + "/provider-auths/slack/install/" + flow
+	var requests atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		if r.Method != http.MethodGet || r.URL.RequestURI() != wantPath {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.RequestURI())
+		}
+		io.WriteString(w, `{"status":"pending","provider_auth_id":null}`)
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL+"/api/v1", "fixture", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status, err := client.SourceInstallationStatus(t.Context(), testOrgID, testInstanceID, "slack", flow); err != nil || status.Status != "pending" {
+		t.Fatalf("installation status = %+v, %v", status, err)
+	}
+	for _, provider := range []string{".", "..", "../slack"} {
+		if _, err := client.SourceInstallationStatus(t.Context(), testOrgID, testInstanceID, provider, flow); err == nil {
+			t.Errorf("accepted provider %q", provider)
+		}
+	}
+	if got := requests.Load(); got != 1 {
+		t.Errorf("requests = %d, want 1", got)
 	}
 }
 
