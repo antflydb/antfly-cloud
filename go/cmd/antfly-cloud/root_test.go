@@ -426,6 +426,21 @@ func TestInstanceUseAndAntflyContext(t *testing.T) {
 		t.Fatal("helper did not reproduce context")
 	}
 
+	wantSources := sourceManagementEndpoint(srv.URL+"/api/v1", orgID, instID)
+	if profile.SourcesURL != wantSources || len(profile.SourcesCredentialCommand) < 2 || bytes.Contains(raw, []byte("id-token")) {
+		t.Fatal("missing hosted Sources profile or persisted credential")
+	}
+	refreshed.Reset()
+	helper = newRootCommand(&refreshed, &bytes.Buffer{})
+	helper.SetArgs(profile.SourcesCredentialCommand[1:])
+	if err := helper.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	var sourcesContext antflyContext
+	if json.Unmarshal(refreshed.Bytes(), &sourcesContext) != nil || sourcesContext.URL != wantSources || sourcesContext.Token != "id-token" {
+		t.Fatal("Sources helper did not preserve the selected service endpoint")
+	}
+
 	var useOut, useErr bytes.Buffer
 	useCmd := newRootCommand(&useOut, &useErr)
 	useCmd.SetArgs([]string{"--config", configPath, "instance", "use", "prod"})

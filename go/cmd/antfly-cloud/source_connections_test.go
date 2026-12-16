@@ -153,6 +153,12 @@ func TestSourceSetupFlow(t *testing.T) {
 				case "/api/v1/organizations/" + org + "/cloud/instances":
 					value = map[string]any{"data": []any{map[string]any{"id": instance, "slug": "test", "name": "Test"}}}
 				case base + "/provider-auths/" + provider + "/install":
+					if provider == "slack" {
+						var body struct{ Services []string }
+						if json.NewDecoder(r.Body).Decode(&body) != nil || strings.Join(body.Services, ",") != "live_search" || r.URL.Query().Get("strategy") != "live" {
+							t.Error("expected delegated live search")
+						}
+					}
 					stages = append(stages, "authorize")
 					host := r.Host
 					value = map[string]any{"authorization_url": "http://" + host + "/api/v1/source-oauth/" + provider + "/install/" + strings.Repeat("a", 64), "flow_id": strings.Repeat("a", 64)}
@@ -213,7 +219,11 @@ func TestSourceSetupFlow(t *testing.T) {
 				return &appState{cfg: Config{APIURL: server.URL + "/api/v1", Org: "antfly", Instance: "test", Token: "management"}, configOverride: configOverride, client: client, out: Output{W: &output}, timeout: time.Second}, nil
 			}
 			connect := newSourceConnectionsCommand(factory)
-			connect.SetArgs([]string{"connect", strings.ReplaceAll(provider, "_", "-"), "--services", "gmail", "--no-browser"})
+			args := []string{"connect", strings.ReplaceAll(provider, "_", "-"), "--no-browser"}
+			if provider != "slack" {
+				args = append(args, "--services", "gmail")
+			}
+			connect.SetArgs(args)
 			if err := connect.Execute(); err != nil {
 				t.Fatal(err)
 			}

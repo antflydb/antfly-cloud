@@ -12,6 +12,8 @@ import (
 )
 
 type connectionProfile struct {
+	SourcesURL               string   `json:"sources_url"`
+	SourcesCredentialCommand []string `json:"sources_credential_command"`
 	RequirePublicationProofs bool     `json:"require_publication_proofs"`
 	URL                      string   `json:"url"`
 	CredentialCommand        []string `json:"credential_command"`
@@ -56,6 +58,10 @@ func newUseCommand(stateFor stateFactory) *cobra.Command {
 		if cmd.Flags().Changed("api-url") || os.Getenv("ANTFLY_CLOUD_API_URL") != "" {
 			profile.CredentialCommand = append(profile.CredentialCommand, "--api-url", st.cfg.APIURL)
 		}
+		// Resolve each audience independently. Clients verify the returned
+		// endpoint before using the refreshed credential.
+		profile.SourcesURL = ctx.sourcesURL
+		profile.SourcesCredentialCommand = append(append([]string(nil), profile.CredentialCommand...), "--sources")
 		data, err := json.MarshalIndent(profile, "", "  ")
 		if err != nil {
 			return err

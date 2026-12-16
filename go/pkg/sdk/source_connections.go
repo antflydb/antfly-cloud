@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -209,7 +210,14 @@ func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, pro
 		}
 	}
 	var result SourceInstallation
-	err = c.sourceDo(ctx, "POST", base+"/provider-auths/"+provider+"/install", map[string]any{"services": services, "auth_id": reconnect}, &result)
+	path := base + "/provider-auths/" + provider + "/install"
+	if provider == "slack" && slices.Contains(services, "live_search") {
+		if reconnect != "" {
+			return SourceInstallation{}, fmt.Errorf("authorize live Slack without a reconnect ID")
+		}
+		path += "?strategy=live"
+	}
+	err = c.sourceDo(ctx, "POST", path, map[string]any{"services": services, "auth_id": reconnect}, &result)
 	return result, err
 }
 func (c *Client) SourceInstallationStatus(ctx context.Context, org, instance, provider, flow string) (SourceInstallationStatus, error) {

@@ -89,6 +89,24 @@ default for one command, pass `--org <org-id-or-slug>`.
 Antfly Cloud management API keys (`antfly_cloud_*`) cannot be used as Antfly data-plane
 tokens; use device login for that flow.
 
+### Search connected sources
+
+```sh
+antfly-cloud use prod
+antfly-cloud connections connect slack --instance prod
+grepaf sources
+```
+
+`use` selects a shared Antfly profile with separate database and hosted
+Sources URLs. Each has an endpoint-bound credential helper. Tokens stay
+out of the profile. If an older profile already exists, choose a new name
+with `antfly-cloud use prod --profile prod-search` to preserve the original.
+
+A new Slack connection requests personal live search of public channels.
+Add `--services private_channels,files` to request those additional scopes.
+An existing history connection remains separate. Authorize live search
+without a reconnect ID, even when the app already has search scopes.
+
 ### Lists, connection URLs, and JSON output
 
 Organization, instance, provisioning-event, and organization-member lists fetch

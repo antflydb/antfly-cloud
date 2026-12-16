@@ -63,6 +63,22 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 		if provider == "microsoft_365" && !cmd.Flags().Changed("services") {
 			requestedServices = []string{"sharepoint"}
 		}
+		liveSlack := provider == "slack" && reconnect == ""
+		if liveSlack {
+			requestedServices = []string{"live_search"}
+			if cmd.Flags().Changed("services") {
+				for _, service := range services {
+					switch service {
+					case "live_search":
+						continue
+					case "private_channels", "assistant", "files":
+						requestedServices = append(requestedServices, service)
+					default:
+						return &commands.Error{Code: commands.CodeInvalid, Message: "Slack supports live_search, private_channels, files and assistant"}
+					}
+				}
+			}
+		}
 		result, err := st.client.StartSourceInstallation(cmd.Context(), org.ID, instance.ID, provider, reconnect, requestedServices)
 		if err != nil {
 			return err
@@ -93,6 +109,10 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 				return fmt.Errorf("connected %s but could not name it: %w", status.ProviderAuthID, err)
 			}
 			return st.out.Print(connection, func() error {
+				if liveSlack {
+					fmt.Fprintln(st.out.W, "Connected to Slack live search. Discover this source with grepaf sources.")
+					return nil
+				}
 				if provider == "microsoft_365" {
 					fmt.Fprintf(st.out.W, "Connected: %s (%s)\nPreview content with: antfly-cloud sources preview --connection %s --resource SERVICE\n", connection.DisplayName, connection.ID, connection.ID)
 					return nil
@@ -102,6 +122,10 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 			})
 		}
 		return st.out.Print(status, func() error {
+			if liveSlack {
+				fmt.Fprintln(st.out.W, "Connected to Slack live search. Discover this source with grepaf sources.")
+				return nil
+			}
 			if provider == "microsoft_365" {
 				fmt.Fprintf(st.out.W, "Connected: %s\nPreview content with: antfly-cloud sources preview --connection %s --resource SERVICE\n", status.ProviderAuthID, status.ProviderAuthID)
 				return nil
@@ -110,7 +134,7 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 			return nil
 		})
 	}}
-	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive")
+	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive; Slack: live_search (default),private_channels,files,assistant")
 	connect.Flags().StringVar(&reconnect, "reconnect", "", "existing connection ID to upgrade or reconnect")
 	connect.Flags().BoolVar(&noBrowser, "no-browser", false, "print the authorization URL instead of opening a browser")
 	connect.Flags().BoolVar(&noWait, "no-wait", false, "return the URL and flow ID without waiting")
