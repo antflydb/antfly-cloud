@@ -23,6 +23,7 @@ type appState struct {
 	client         *Client
 	out            Output
 	timeout        time.Duration
+	refreshed      bool
 	// token returns a current bearer token, refreshing the login with the
 	// caller's context so cancellation and deadlines apply. Tests that build
 	// appState directly may leave it nil.
@@ -66,11 +67,11 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 		return current.cfg.bearerToken(), nil
 	}
 	loadState = func(ctx context.Context, requireToken bool) (*appState, error) {
-		cfg, err := loadConfig(configFile)
+		saved, path, err := readConfig(configFile)
 		if err != nil {
 			return nil, err
 		}
-		cfg = applyEnv(cfg)
+		cfg := applyEnv(saved)
 		if apiURL != "" {
 			cfg.APIURL = apiURL
 		}
@@ -81,14 +82,15 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 			cfg.Instance = instance
 		}
 		httpClient := &http.Client{Timeout: timeout}
+		var refreshed bool
 		if requireToken {
-			var refreshed bool
 			cfg, refreshed, err = refreshConfigIfNeeded(ctx, cfg, httpClient)
 			if err != nil {
 				return nil, err
 			}
 			if refreshed {
-				if err := saveConfig(configFile, cfg); err != nil {
+				saved.Auth = cfg.Auth
+				if err := saveConfig(path, saved); err != nil {
 					return nil, err
 				}
 			}
@@ -105,7 +107,7 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 		if configOverride == "" {
 			configOverride = os.Getenv("ANTFLY_CLOUD_CONFIG")
 		}
-		return &appState{cfg: cfg, configOverride: configOverride, client: client, out: Output{JSON: jsonOut, W: stdout}, timeout: timeout, token: tokenFor}, nil
+		return &appState{cfg: cfg, configOverride: configOverride, client: client, out: Output{JSON: jsonOut, W: stdout}, timeout: timeout, token: tokenFor, refreshed: refreshed}, nil
 	}
 	stateFor := func(requireToken bool) (*appState, error) { return loadState(runCtx, requireToken) }
 

@@ -74,24 +74,26 @@ func configPath(override string) (string, error) {
 }
 
 func loadConfig(pathOverride string) (Config, error) {
+	cfg, _, err := readConfig(pathOverride)
+	return cfg, err
+}
+
+func readConfig(pathOverride string) (Config, string, error) {
 	cfg := defaultConfig()
 	v, used, err := loadConfigViper(pathOverride)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return cfg, nil
+			return cfg, "", nil
 		}
-		return cfg, err
-	}
-	if used == "" {
-		return cfg, nil
+		return cfg, "", err
 	}
 	if err := v.Unmarshal(&cfg, viper.DecodeHook(mapstructure.StringToTimeHookFunc(time.RFC3339))); err != nil {
-		return cfg, fmt.Errorf("read %s: %w", used, err)
+		return cfg, used, fmt.Errorf("read %s: %w", used, err)
 	}
 	if cfg.APIURL == "" {
 		cfg.APIURL = defaultAPIURL
 	}
-	return cfg, nil
+	return cfg, used, nil
 }
 
 func loadConfigViper(pathOverride string) (*viper.Viper, string, error) {

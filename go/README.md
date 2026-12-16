@@ -68,6 +68,15 @@ one-time code. It does not start a localhost callback server. The CLI stores the
 OIDC ID token and refresh token, then refreshes automatically when needed. For
 manual token/dev flows, `antfly-cloud login --token ...` remains available.
 
+`context`, `env`, and `use` retry a rejected Cloud connection lookup once
+after renewing a saved device login. If only a database request returns 401,
+run `antfly-cloud context --refresh` and retry the client command. This renews
+the saved login without printing the token. Static tokens cannot be renewed.
+
+`antfly-cloud tui --poll 5s` monitors instances. The interval must be positive.
+Selection follows the instance across list reordering. If it disappears, the
+monitor selects the first remaining instance.
+
 ## Common commands
 
 ```sh
