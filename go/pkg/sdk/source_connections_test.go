@@ -90,6 +90,9 @@ func TestSourceInstallationSlackDefaultsToLive(t *testing.T) {
 	if err != nil || installation.FlowID != strings.Repeat("a", 64) {
 		t.Fatalf("installation = %+v, err = %v", installation, err)
 	}
+	if _, err := client.StartSourceInstallationWithStrategy(t.Context(), org, instance, "slack", "", []string{"files"}, "indexed"); err == nil {
+		t.Fatal("a files-only selection must not start a broader history grant")
+	}
 }
 
 func TestSourceInstallationRejectsUntrustedRedirects(t *testing.T) {

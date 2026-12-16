@@ -104,8 +104,9 @@ grepaf --profile my-search --source SLACK_SOURCE_ID --search 'a known phrase' --
 To persist Slack content instead, an organization manager must run
 `antfly-cloud connections connect slack --mode indexed` on a deployment that
 has explicitly authorized Slack indexing with `SLACK_INDEXING_AUTHORIZED=true`.
-To renew an existing indexed
-connection, add `--reconnect CONNECTION_ID` to that command. Indexed connections
+Indexed consent includes public and private channel history and files. It does
+not accept `--services`. To renew an existing indexed connection, add
+`--reconnect CONNECTION_ID` to that command. Indexed connections
 use `--resource slack` when selecting content. A live connection cannot be used
 for preview, import, or scheduled sync.
 

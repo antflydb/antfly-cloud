@@ -227,8 +227,8 @@ func (c *Client) StartSourceInstallationWithStrategy(ctx context.Context, org, i
 				services = append([]string{"live_search"}, services...)
 			}
 		case "indexed":
-			if slices.Contains(services, "live_search") || slices.Contains(services, "assistant") {
-				return SourceInstallation{}, fmt.Errorf("live_search and assistant are only supported by Slack live search")
+			if len(services) != 0 {
+				return SourceInstallation{}, fmt.Errorf("indexed Slack requires public and private channel history and files; service selection is only available for live search")
 			}
 		default:
 			return SourceInstallation{}, fmt.Errorf("Slack installation strategy must be live or indexed")

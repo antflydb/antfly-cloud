@@ -59,6 +59,9 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 			return &commands.Error{Code: commands.CodeInvalid, Message: "--mode must be live or indexed and is only supported for Slack"}
 		}
 		liveSlack := provider == "slack" && mode != "indexed"
+		if mode == "indexed" && cmd.Flags().Changed("services") {
+			return &commands.Error{Code: commands.CodeInvalid, Message: "--services is unavailable for indexed Slack, which requires public and private channel history and files"}
+		}
 		if liveSlack && name != "" {
 			return &commands.Error{Code: commands.CodeInvalid, Message: "--name is not supported for personal Slack live connections"}
 		}
@@ -122,7 +125,7 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 			return nil
 		})
 	}}
-	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive; Slack: private_channels,files (live also supports assistant)")
+	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive; Slack live only: private_channels,files,assistant")
 	connect.Flags().StringVar(&mode, "mode", "", "Slack installation mode: live (default) or indexed (requires server opt-in)")
 	connect.Flags().StringVar(&reconnect, "reconnect", "", "existing connection ID to upgrade or reconnect")
 	connect.Flags().BoolVar(&noBrowser, "no-browser", false, "print the authorization URL instead of opening a browser")
