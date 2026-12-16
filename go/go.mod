@@ -1,6 +1,6 @@
 module github.com/antflydb/antfly-cloud/go
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/antflydb/antfly/go/pkg/sources v0.0.0-20261215211501-129ca1ec37c6

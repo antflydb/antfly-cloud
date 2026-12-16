@@ -173,6 +173,8 @@ func apiErrorCategory(status int) (code string, exit int) {
 		return "conflict", 5
 	case http.StatusBadRequest, http.StatusUnprocessableEntity:
 		return "invalid", 2
+	case http.StatusNotImplemented:
+		return commands.CodeUnsupported, 6
 	default:
 		return "request_failed", 1
 	}

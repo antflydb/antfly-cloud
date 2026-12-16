@@ -421,16 +421,25 @@ func newSourcesCommand(stateFor stateFactory) *cobra.Command {
 			if !valid {
 				return fmt.Errorf("--every must be 5m, 15m, 30m, 1h, 6h, 12h, or 24h")
 			}
-			env, err := sourceManagementForInstance(stateFor, st, org.ID, instance.ID)
+			client, err := sourceManagementClient(stateFor, st, org.ID, instance.ID)
 			if err != nil {
 				return err
+			}
+			if providerPermissions {
+				caps, err := client.Capabilities(cmd.Context())
+				if err != nil {
+					return commands.Classify(err)
+				}
+				if !caps.FederatedSearch {
+					return providerPermissionsUnsupported(caps.Runtime)
+				}
 			}
 			job, err := st.client.CreateSource(cmd.Context(), org.ID, instance.ID, sdk.CreateSourceRequest{Name: name, ProviderAuthID: connection, TargetTable: target, SourceConfig: config, RunPolicy: "scheduled", ScheduleSeconds: seconds})
 			if err != nil {
 				list := sourceFollowUpCommand(st, org.ID, instance.ID, "sources list --all")
 				return fmt.Errorf("source creation failed; if the save outcome is uncertain, check `%s` before adding again: %w", list, err)
 			}
-			env.Out = io.Discard
+			env := commands.Env{API: client, Out: io.Discard, JSON: st.out.JSON}
 			receipt, err := commands.StartRun(cmd.Context(), env, job.ID, commands.RunOptions{})
 			if err != nil {
 				retry := sourceFollowUpCommand(st, org.ID, instance.ID, "sources run", job.ID)
