@@ -238,3 +238,33 @@ func TestSourcesProcessingAndScheduleHelp(t *testing.T) {
 		})
 	}
 }
+
+func TestSourcesSchedulesSeparatesPauseFromPublication(t *testing.T) {
+	for _, jsonOut := range []bool{false, true} {
+		f := newProcessingTestFixture(t, jsonOut, true, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet || r.URL.Path != strings.TrimSuffix(processingTestJobBase, "/"+managementTestSource) {
+				processingTestUnexpected(t, w, r)
+				return
+			}
+			managementTestJSON(t, w, map[string]any{"data": []any{
+				map[string]any{"name": "drive", "mode": "source", "status": "paused", "run_policy": "scheduled", "next_run_at": "2026-01-01T00:00:00Z", "source_config": map[string]string{"private": "hidden"}, "last_run": map[string]any{"status": "complete", "diagnostics": map[string]string{"outcome": "partial"}}, "source_status": map[string]string{"state": "not_searchable", "reason": "publication_unavailable"}},
+				map[string]any{"name": "mail", "mode": "source", "status": "active", "run_policy": "scheduled", "next_run_at": "2030-04-03T10:00:00Z"},
+				map[string]any{"name": "unrelated", "mode": "structured"},
+			}})
+		})
+		if err := managementTestExecute(f.factory, &f.output, "schedules"); err != nil {
+			t.Fatal(err)
+		}
+		out := f.output.String()
+		for _, want := range []string{"drive", "paused", "complete", "partial", "publication_unavailable", "active", "2030"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("missing %q in %s", want, out)
+			}
+		}
+		for _, hide := range []string{"2026", "hidden", "unrelated"} {
+			if strings.Contains(out, hide) {
+				t.Errorf("unexpected %q in %s", hide, out)
+			}
+		}
+	}
+}
