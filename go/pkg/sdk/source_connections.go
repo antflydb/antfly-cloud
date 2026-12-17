@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -219,7 +220,15 @@ func validInstallationProvider(provider string) bool {
 	}
 }
 
+// StartSourceInstallation starts the default installation for a provider.
+// New Slack grants default to live. Reconnect preserves the existing strategy.
 func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, provider, reconnect string, services []string) (SourceInstallation, error) {
+	return c.StartSourceInstallationWithStrategy(ctx, org, instance, provider, reconnect, services, "")
+}
+
+// StartSourceInstallationWithStrategy selects "live" or "indexed" for Slack.
+// For other providers strategy must be empty.
+func (c *Client) StartSourceInstallationWithStrategy(ctx context.Context, org, instance, provider, reconnect string, services []string, strategy string) (SourceInstallation, error) {
 	orgID, instanceID, err := parseSourceInstanceIDs(org, instance)
 	if err != nil {
 		return SourceInstallation{}, err
@@ -232,15 +241,40 @@ func (c *Client) StartSourceInstallation(ctx context.Context, org, instance, pro
 			return SourceInstallation{}, err
 		}
 	}
-	// Keep auth_id and services present even when empty or null.
+	var params *oapi.StartSourceInstallationParams
+	if provider == "slack" {
+		switch strategy {
+		case "", "live":
+			if strategy == "" && reconnect == "" {
+				strategy = "live"
+			}
+			if strategy == "" && len(services) == 0 {
+				break // Let the server resolve the binding, including legacy history grants.
+			}
+			if !slices.Contains(services, "live_search") {
+				services = append([]string{"live_search"}, services...)
+			}
+		case "indexed":
+			if len(services) != 0 {
+				return SourceInstallation{}, fmt.Errorf("indexed Slack requires public and private channel history and files; service selection is only available for live search")
+			}
+		default:
+			return SourceInstallation{}, fmt.Errorf("Slack installation strategy must be live or indexed")
+		}
+		if strategy != "" {
+			params = &oapi.StartSourceInstallationParams{Strategy: oapi.StartSourceInstallationParamsStrategy(strategy)}
+		}
+	} else if strategy != "" {
+		return SourceInstallation{}, fmt.Errorf("installation strategy is only supported for Slack")
+	}
 	body, err := json.Marshal(struct {
-		AuthID   string   `json:"auth_id"`
-		Services []string `json:"services"`
-	}{reconnect, services})
+		Services []string `json:"services,omitempty"`
+		AuthID   string   `json:"auth_id,omitempty"`
+	}{Services: services, AuthID: reconnect})
 	if err != nil {
 		return SourceInstallation{}, err
 	}
-	return decodeSource[SourceInstallation](c.source.StartSourceInstallationWithBody(ctx, orgID, instanceID, oapi.StartSourceInstallationParamsProvider(provider), "application/json", bytes.NewReader(body)))
+	return decodeSource[SourceInstallation](c.source.StartSourceInstallationWithBody(ctx, orgID, instanceID, oapi.StartSourceInstallationParamsProvider(provider), params, "application/json", bytes.NewReader(body)))
 }
 
 func (c *Client) SourceInstallationStatus(ctx context.Context, org, instance, provider, flow string) (SourceInstallationStatus, error) {

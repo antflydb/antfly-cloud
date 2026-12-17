@@ -18,6 +18,8 @@ func TestConnectionContextRefresh(t *testing.T) {
 		status, refreshes, lookups int
 	}{
 		{"early rejection", 401, 1, 2},
+		{"sources retry", 401, 1, 2},
+		{"sources explicit", 0, 1, 1},
 		{"still rejected", 401, 1, 2},
 		{"forbidden", 403, 0, 1},
 		{"explicit", 0, 1, 1},
@@ -28,6 +30,7 @@ func TestConnectionContextRefresh(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var refreshes, lookups atomic.Int32
+			sources := strings.HasPrefix(tc.name, "sources ")
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				if r.URL.Path == "/token" {
@@ -52,6 +55,9 @@ func TestConnectionContextRefresh(t *testing.T) {
 				case strings.HasSuffix(r.URL.Path, "/instances"):
 					w.Write([]byte(`{"data":[{"id":"` + managementTestInstance + `","slug":"prod"}]}`))
 				case strings.HasSuffix(r.URL.Path, "/connection"):
+					if sources {
+						t.Error("source context requested the database proxy")
+					}
 					w.Write([]byte(`{"proxy_url":"/cloud/v1/prod"}`))
 				default:
 					t.Errorf("unexpected request: %s", r.URL.Path)
@@ -79,9 +85,14 @@ func TestConnectionContextRefresh(t *testing.T) {
 			var out bytes.Buffer
 			cmd := newRootCommand(&out, &bytes.Buffer{})
 			args := []string{"--api-url", srv.URL + "/api/v1", "--config", dir, "--org", "acme", "context", "prod"}
-			if strings.HasSuffix(tc.name, "explicit") {
+			explicit := strings.HasSuffix(tc.name, "explicit")
+			if explicit {
 				args = append(args, "--refresh")
-			} else {
+			}
+			if sources {
+				args = append(args, "--sources")
+			}
+			if !explicit || sources {
 				args = append(args, "--json")
 			}
 			cmd.SetArgs(args)
@@ -101,10 +112,13 @@ func TestConnectionContextRefresh(t *testing.T) {
 				t.Fatal("rotated credentials not persisted")
 			}
 			switch tc.name {
-			case "early rejection", "environment":
+			case "early rejection", "environment", "sources retry", "sources explicit":
 				var result antflyContext
 				if err != nil || json.Unmarshal(out.Bytes(), &result) != nil || result.Token != "renewed" {
 					t.Fatalf("expected fresh context: %v", err)
+				}
+				if sources && result.URL != sourceManagementEndpoint(srv.URL+"/api/v1", managementTestOrg, managementTestInstance) {
+					t.Fatalf("unexpected source endpoint: %s", result.URL)
 				}
 			case "explicit", "expired explicit":
 				if err != nil || strings.Contains(out.String(), "renewed") {

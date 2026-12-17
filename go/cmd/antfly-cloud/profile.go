@@ -20,7 +20,7 @@ type connectionProfile struct {
 func newUseCommand(stateFor stateFactory) *cobra.Command {
 	var name string
 	cmd := &cobra.Command{Use: "use <instance-id-or-slug>", Short: "Select an Antfly connection profile for source tools", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		st, ctx, err := antflyContextForCommand(cmd, stateFor, args, false)
+		st, ctx, err := antflyContextForCommand(cmd, stateFor, args, contextOptions{})
 		if err != nil {
 			return err
 		}
