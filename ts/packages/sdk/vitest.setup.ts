@@ -1,9 +1,5 @@
-// Import vitest functions early
-import { afterEach, vi } from "vitest";
-
-// Import testing library
-import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
 import { installLocalStoragePolyfill } from "../../test-support/install-local-storage";
 
 installLocalStoragePolyfill();

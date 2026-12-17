@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12'
+          python-version: '3.15'
       - name: Require the tagged commit to belong to main
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -35,7 +35,7 @@ jobs:
         run: python scripts/release/cloud_cli.py validate-ref --tag "$RELEASE_TAG" --commit "$RELEASE_COMMIT"
       - name: Test release integrity controls
         run: python -m unittest discover -s scripts/release -p 'test_*.py'
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go/go.mod
           cache-dependency-path: go/go.sum
@@ -50,7 +50,7 @@ jobs:
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
         with:
           distribution: goreleaser
-          version: "v2.19.0"
+          version: "v2.20.6"
           workdir: go
           args: release --clean --skip=validate,publish
       - name: Record the exact release payload

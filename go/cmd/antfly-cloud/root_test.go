@@ -218,7 +218,7 @@ func TestUsageCommandPreservesEveryUsageMetric(t *testing.T) {
 	view := (tuiModel{
 		org:  Organization{Name: "Acme", Slug: "acme"},
 		snap: tuiSnapshot{Usage: &got},
-	}).View()
+	}).View().Content
 	for _, want := range []string{
 		"queries=21", "cpu=11.25h", "memory=12.50GiBh", "disk_provisioned=13.75GiBh",
 		"disk_used=14.20GiBh", "objectstore=15.50GiBh", "accelerator=16.75core-h",
