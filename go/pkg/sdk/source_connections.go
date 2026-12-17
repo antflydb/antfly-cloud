@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -70,12 +71,94 @@ type MicrosoftSourceSelection struct {
 		WebURL string `json:"webUrl"`
 	} `json:"libraries,omitempty"`
 }
+
+// SourceJobStatus reports the current publication independently of the latest
+// import attempt. A failed refresh may still have a searchable publication.
+type SourceJobStatus struct {
+	State                 string     `json:"state"`
+	Reason                string     `json:"reason,omitempty"`
+	PublishedAt           *time.Time `json:"published_at,omitempty"`
+	PublishedRun          string     `json:"published_run_id,omitempty"`
+	PermissionValidUntil  *time.Time `json:"permission_valid_until,omitempty"`
+	PermissionCheckDue    *time.Time `json:"permission_check_due_at,omitempty"`
+	PermissionAuditOK     *bool      `json:"permission_audit_ok,omitempty"`
+	PermissionDeliveryAt  *time.Time `json:"permission_delivery_at,omitempty"`
+	PermissionRetryReason string     `json:"permission_retry_reason,omitempty"`
+	CanSync               bool       `json:"can_sync,omitempty"`
+}
+
+// SourceJobRun deliberately excludes provider errors and individual file details.
+type SourceJobRun struct {
+	ID          string               `json:"id"`
+	Status      string               `json:"status"`
+	Diagnostics SourceRunDiagnostics `json:"diagnostics"`
+	StartedAt   *time.Time           `json:"started_at,omitempty"`
+	CompletedAt *time.Time           `json:"completed_at,omitempty"`
+	CreatedAt   time.Time            `json:"created_at"`
+	UpdatedAt   time.Time            `json:"updated_at"`
+}
+
+// SourceRunDiagnostics exposes progress and counts without retry keys or messages.
+type SourceRunDiagnostics struct {
+	RetryAt                int64            `json:"retry_at,omitempty"`
+	FailedSourceCount      int              `json:"failed_source_count,omitempty"`
+	RetrySourceCount       int              `json:"retry_source_count,omitempty"`
+	DiagnosticCount        int              `json:"diagnostic_count,omitempty"`
+	ErrorCount             int              `json:"error_count,omitempty"`
+	Outcome                string           `json:"outcome,omitempty"`
+	Phase                  string           `json:"phase,omitempty"`
+	LastObservedProgressAt *time.Time       `json:"last_observed_progress_at,omitempty"`
+	RetryOfRunID           string           `json:"retry_of_run_id,omitempty"`
+	Summary                SourceRunSummary `json:"summary,omitempty"`
+}
+
+// SourceRunSummary separates file counts from emitted rows and indexed chunks.
+type SourceRunSummary struct {
+	UnavailableFiles int `json:"unavailable_files,omitempty"`
+	ObjectsRead      int `json:"objects_read,omitempty"`
+	SelectedFiles    int `json:"selected_files,omitempty"`
+	SupportedFiles   int `json:"supported_files,omitempty"`
+	UnsupportedFiles int `json:"unsupported_files,omitempty"`
+	MalformedFiles   int `json:"malformed_files,omitempty"`
+	NativeFiles      int `json:"native_files,omitempty"`
+	SectionFiles     int `json:"section_files,omitempty"`
+	EmptyFiles       int `json:"empty_files,omitempty"`
+	MappedRecords    int `json:"mapped_records,omitempty"`
+	LoadableRecords  int `json:"loadable_records,omitempty"`
+	LoadedRecords    int `json:"loaded_records,omitempty"`
+	// SourceRowsLoaded counts native source rows, not directly indexed sections.
+	SourceRowsLoaded              int `json:"source_rows_loaded,omitempty"`
+	SkippedRecords                int `json:"skipped_records,omitempty"`
+	FilesWithDocumentUnits        int `json:"files_with_document_units,omitempty"`
+	FilesWithDocumentChunks       int `json:"files_with_document_chunks"`
+	ExpectedDocumentChunks        int `json:"expected_document_chunks,omitempty"`
+	FullTextIndexedChunks         int `json:"full_text_indexed_chunks,omitempty"`
+	VectorIndexedChunks           int `json:"vector_indexed_chunks,omitempty"`
+	ExpectedSectionRecords        int `json:"expected_section_records,omitempty"`
+	LoadedSectionRecords          int `json:"loaded_section_records,omitempty"`
+	FullTextIndexedSectionRecords int `json:"full_text_indexed_section_records,omitempty"`
+	VectorIndexedSectionRecords   int `json:"vector_indexed_section_records,omitempty"`
+	// Nil preserves historical summaries; new file accounting explicitly emits zero.
+	FilesWithSearchableContent *int `json:"files_with_searchable_content,omitempty"`
+	FilesWithVectorCoverage    int  `json:"files_with_vector_coverage,omitempty"`
+	FilesFailedIndexing        int  `json:"files_failed_indexing,omitempty"`
+	RecordsSeen                int  `json:"records_seen,omitempty"`
+	RecordsLoaded              int  `json:"records_loaded,omitempty"`
+	RecordsSkipped             int  `json:"records_skipped,omitempty"`
+	BatchesConfirmed           int  `json:"batches_confirmed,omitempty"`
+	ConfirmedInserted          int  `json:"confirmed_inserted,omitempty"`
+}
+
 type SourceJob struct {
-	ID           string         `json:"id"`
-	Name         string         `json:"name"`
-	Mode         string         `json:"mode"`
-	Status       string         `json:"status"`
-	SourceConfig map[string]any `json:"source_config"`
+	RunPolicy    string           `json:"run_policy,omitempty"`
+	NextRunAt    *time.Time       `json:"next_run_at,omitempty"`
+	LastRun      *SourceJobRun    `json:"last_run,omitempty"`
+	SourceStatus *SourceJobStatus `json:"source_status,omitempty"`
+	ID           string           `json:"id"`
+	Name         string           `json:"name"`
+	Mode         string           `json:"mode"`
+	Status       string           `json:"status"`
+	SourceConfig map[string]any   `json:"source_config"`
 }
 type CreateSourceRequest struct {
 	Name            string         `json:"name"`

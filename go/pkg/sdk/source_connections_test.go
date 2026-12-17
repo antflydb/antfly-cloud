@@ -424,3 +424,51 @@ func TestMicrosoftInstallationClientUsesManagementBootstrap(t *testing.T) {
 		t.Fatal("provider URL must not replace the management bootstrap")
 	}
 }
+
+func TestSourceJobsRecoveryStatus(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"data":[
+   {"mode":"structured"},
+   {"mode":"source","id":"drive","status":"active","run_policy":"scheduled","next_run_at":"2026-12-17T11:00:00Z",
+    "source_status":{"state":"searchable_not_updating","reason":"sync_failed","published_run_id":"prior","permission_audit_ok":true,"can_sync":true},
+    "last_run":{"id":"latest","status":"complete","error_message":"private-error","diagnostics":{
+     "outcome":"partial","phase":"publish","last_observed_progress_at":"2026-12-17T10:00:00Z",
+     "failed_source_count":2,"error_count":1,"retry_at":42,"retry_source_keys":["private-key"],
+     "diagnostics":[{"detail":"private-message"}],"reporting_error":"private-detail",
+     "summary":{"selected_files":10,"unavailable_files":2,"files_with_searchable_content":0,"source_rows_loaded":8}
+    }}},
+   {"mode":"source","source_status":{"state":"not_searchable","permission_audit_ok":false,"permission_retry_reason":"timeout"}},
+   {"mode":"source","id":"legacy"}
+  ]}`)
+	}))
+	defer server.Close()
+	c, err := NewClient(server.URL+"/api/v1", "management-token", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobs, err := c.SourceJobs(context.Background(), "9a17e518-6274-4f79-8dff-80eb53e6d86c", "3bf7206e-c22c-47df-8126-366d4f53752d")
+	if err != nil || len(jobs) != 3 {
+		t.Fatalf("got %d source jobs, error %v", len(jobs), err)
+	}
+	job := jobs[0]
+	status, run := job.SourceStatus, job.LastRun
+	if job.RunPolicy != "scheduled" || job.NextRunAt == nil || status == nil || status.PublishedRun != "prior" || !status.CanSync || status.Reason != "sync_failed" || run == nil || run.ID != "latest" || run.Status != "complete" {
+		t.Fatal("missing independent publication and run state")
+	}
+	d := run.Diagnostics
+	if d.Outcome != "partial" || d.Phase != "publish" || d.LastObservedProgressAt == nil || d.FailedSourceCount != 2 || d.ErrorCount != 1 || d.RetryAt != 42 || d.Summary.SelectedFiles != 10 || d.Summary.UnavailableFiles != 2 || d.Summary.SourceRowsLoaded != 8 || d.Summary.FilesWithSearchableContent == nil || *d.Summary.FilesWithSearchableContent != 0 {
+		t.Fatal("missing progress or recovery counts")
+	}
+	failed := jobs[1].SourceStatus
+	if failed == nil || failed.PermissionAuditOK == nil || *failed.PermissionAuditOK || failed.PermissionRetryReason != "timeout" {
+		t.Fatal("missing failed permission audit")
+	}
+	if jobs[2].SourceStatus != nil || jobs[2].LastRun != nil {
+		t.Fatal("fabricated legacy status")
+	}
+	data, err := json.Marshal(jobs)
+	if err != nil || strings.Contains(string(data), "private-") {
+		t.Fatal("unexpected diagnostic payload")
+	}
+}
