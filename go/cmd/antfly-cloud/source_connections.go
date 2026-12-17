@@ -49,21 +49,40 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 	var services []string
 	var reconnect string
 	var noBrowser, noWait bool
-	var name string
+	var name, mode string
 	connect := &cobra.Command{Use: "connect <google-workspace|microsoft-365|slack|discord>", Short: "Authorize a source connection in your browser", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		if name != "" && noWait {
 			return &commands.Error{Code: commands.CodeInvalid, Message: "--name requires waiting for the connection; remove --no-wait"}
+		}
+		provider := strings.ReplaceAll(args[0], "-", "_")
+		if cmd.Flags().Changed("mode") && (provider != "slack" || (mode != "live" && mode != "indexed")) {
+			return &commands.Error{Code: commands.CodeInvalid, Message: "--mode must be live or indexed and is only supported for Slack"}
+		}
+		inferSlack := provider == "slack" && reconnect != "" && mode == ""
+		liveSlack := provider == "slack" && mode != "indexed" && !inferSlack
+		if inferSlack && name != "" {
+			return &commands.Error{Code: commands.CodeInvalid, Message: "use --mode indexed to rename an indexed Slack connection when reconnecting"}
+		}
+		if mode == "indexed" && cmd.Flags().Changed("services") {
+			return &commands.Error{Code: commands.CodeInvalid, Message: "--services is unavailable for indexed Slack, which requires public and private channel history and files"}
+		}
+		if liveSlack && name != "" {
+			return &commands.Error{Code: commands.CodeInvalid, Message: "--name is not supported for personal Slack live connections"}
+		}
+		requestedServices := services
+		if !cmd.Flags().Changed("services") {
+			switch provider {
+			case "microsoft_365":
+				requestedServices = []string{"sharepoint"}
+			case "slack":
+				requestedServices = nil
+			}
 		}
 		st, org, instance, err := sourceCommandInstance(cmd.Context(), stateFor)
 		if err != nil {
 			return err
 		}
-		provider := strings.ReplaceAll(args[0], "-", "_")
-		requestedServices := services
-		if provider == "microsoft_365" && !cmd.Flags().Changed("services") {
-			requestedServices = []string{"sharepoint"}
-		}
-		result, err := st.client.StartSourceInstallation(cmd.Context(), org.ID, instance.ID, provider, reconnect, requestedServices)
+		result, err := st.client.StartSourceInstallationWithStrategy(cmd.Context(), org.ID, instance.ID, provider, reconnect, requestedServices, mode)
 		if err != nil {
 			return err
 		}
@@ -87,30 +106,33 @@ For an Antfly instance's own endpoint URLs, use ` + "`antfly-cloud connection`" 
 		if err != nil {
 			return err
 		}
+		hint := fmt.Sprintf("List content with: antfly-cloud connections resources %s --resource SERVICE", status.ProviderAuthID)
+		switch {
+		case inferSlack:
+			hint = "Reconnected with the existing access mode. Live search uses grepaf; indexed jobs keep their existing schedules."
+		case liveSlack:
+			setup := sourceFollowUpCommand(st, org.ID, instance.ID, "use", instance.ID, "--sources", "--profile", "my-search")
+			hint = "Configure live search with: " + setup + "\nThen run: grepaf --profile my-search sources --json"
+		case provider == "microsoft_365":
+			hint = fmt.Sprintf("Preview content with: antfly-cloud sources preview --connection %s --resource SERVICE", status.ProviderAuthID)
+		}
 		if name != "" {
 			connection, err := st.client.RenameSourceConnection(cmd.Context(), org.ID, instance.ID, status.ProviderAuthID, name)
 			if err != nil {
 				return fmt.Errorf("connected %s but could not name it: %w", status.ProviderAuthID, err)
 			}
 			return st.out.Print(connection, func() error {
-				if provider == "microsoft_365" {
-					fmt.Fprintf(st.out.W, "Connected: %s (%s)\nPreview content with: antfly-cloud sources preview --connection %s --resource SERVICE\n", connection.DisplayName, connection.ID, connection.ID)
-					return nil
-				}
-				fmt.Fprintf(st.out.W, "Connected: %s (%s)\nList content with: antfly-cloud connections resources %s --resource SERVICE\n", connection.DisplayName, connection.ID, connection.ID)
+				fmt.Fprintf(st.out.W, "Connected: %s (%s)\n%s\n", connection.DisplayName, connection.ID, hint)
 				return nil
 			})
 		}
 		return st.out.Print(status, func() error {
-			if provider == "microsoft_365" {
-				fmt.Fprintf(st.out.W, "Connected: %s\nPreview content with: antfly-cloud sources preview --connection %s --resource SERVICE\n", status.ProviderAuthID, status.ProviderAuthID)
-				return nil
-			}
-			fmt.Fprintf(st.out.W, "Connected: %s\nList content with: antfly-cloud connections resources %s --resource SERVICE\n", status.ProviderAuthID, status.ProviderAuthID)
+			fmt.Fprintf(st.out.W, "Connected: %s\n%s\n", status.ProviderAuthID, hint)
 			return nil
 		})
 	}}
-	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive")
+	connect.Flags().StringSliceVar(&services, "services", []string{"drive"}, "Google: drive,gmail,calendar; Microsoft: sharepoint (default),onedrive; Slack live only: private_channels,files,assistant")
+	connect.Flags().StringVar(&mode, "mode", "", "Slack installation mode: live (default) or indexed (requires server opt-in)")
 	connect.Flags().StringVar(&reconnect, "reconnect", "", "existing connection ID to upgrade or reconnect")
 	connect.Flags().BoolVar(&noBrowser, "no-browser", false, "print the authorization URL instead of opening a browser")
 	connect.Flags().BoolVar(&noWait, "no-wait", false, "return the URL and flow ID without waiting")
