@@ -16,6 +16,7 @@ by unique name.
 antfly-cloud sources capabilities          # what this runtime supports
 antfly-cloud sources list --all            # paginated; --limit/--cursor for one page
 antfly-cloud sources status engineering-docs
+antfly-cloud sources schedules
 antfly-cloud sources processing status engineering-docs
 antfly-cloud sources artifacts list engineering-docs
 ```
@@ -38,6 +39,12 @@ Each submission carries an idempotency key. Pass `--idempotency-key KEY` to retr
 the same submission safely without starting a duplicate run. `--wait` watches
 the hosted run; a timeout or Ctrl-C only stops watching and prints the command to
 resume. Cancellation is always explicit. `sources pause|resume` pause or resume a source's hosted schedule.
+
+Use `antfly-cloud sources schedules --json` to check the schedule, last run,
+and search readiness separately. A completed run can have a partial or
+failed outcome. Check the reported reason and inspect the run before
+resuming a paused schedule. Only active scheduled jobs report a next run.
+Resuming a schedule does not renew an expired permission lease.
 
 ## Declare sources in a file
 
