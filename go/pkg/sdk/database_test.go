@@ -1,0 +1,31 @@
+package sdk
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+)
+
+func TestSQLCredentialExchange(t *testing.T) {
+	const org = "228b8a50-43c9-4ea4-9bf0-04a892c50a82"
+	const instance = "12966d3f-922b-400c-81a2-70023f2ecce5"
+	s := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/organizations/"+org+"/instances/"+instance+"/sql-credentials" || r.Method != "POST" || r.Header.Get("Authorization") != "Bearer cli" {
+			t.Error("incorrect credential exchange")
+			w.WriteHeader(400)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(SQLCredential{Username: instance, Password: "antfly_sql_example", ConnectUntil: time.Now().Add(time.Minute), SessionEnd: time.Now().Add(time.Hour)})
+	}))
+	defer s.Close()
+	c, err := NewClient(s.URL+"/api/v1", "cli", s.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	value, err := c.DatabaseCredential(t.Context(), org, instance)
+	if err != nil || value.Username != instance {
+		t.Fatal("exchange failed", err)
+	}
+}
