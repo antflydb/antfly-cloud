@@ -4,12 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	sdk "github.com/antflydb/antfly-cloud/go/pkg/sdk"
-
 	"os"
 	"os/exec"
 	"strings"
 
+	sdk "github.com/antflydb/antfly-cloud/go/pkg/sdk"
 	"github.com/spf13/cobra"
 )
 
@@ -70,7 +69,7 @@ func addDatabaseCommands(root *cobra.Command, stateFor stateFactory) {
 		return child.Run()
 	}}
 	sql.Flags().StringVar(&host, "host", os.Getenv("PGHOST"), "SQL gateway DNS name (PGHOST)")
-	sql.Flags().StringVar(&dbName, "database", "postgres", "Database name")
+	sql.Flags().StringVar(&dbName, "database", "default", "Database name")
 	sql.Flags().StringVar(&port, "port", "5432", "Gateway port")
 	root.AddCommand(db, sql)
 }
