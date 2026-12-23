@@ -32,7 +32,7 @@ func (c *Client) DatabaseCredential(ctx context.Context, orgID, instanceID strin
 	if err != nil || base.Scheme != "https" || base.Host == "" || base.User != nil {
 		return result, errors.New("database credentials require HTTPS")
 	}
-	endpoint := base.JoinPath("organizations", orgID, "instances", instanceID, "sql-credentials")
+	endpoint := base.JoinPath("organizations", orgID, "cloud", "instances", instanceID, "sql-credentials")
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), nil)
 	if err != nil {
 		return result, err
