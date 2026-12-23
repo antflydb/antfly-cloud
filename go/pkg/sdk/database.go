@@ -51,8 +51,21 @@ func (c *Client) DatabaseCredential(ctx context.Context, orgID, instanceID strin
 	if resp.StatusCode != 200 {
 		return result, fmt.Errorf("database credential exchange failed (%d), check login and instance access", resp.StatusCode)
 	}
-	if json.NewDecoder(resp.Body).Decode(&result) != nil || result.Username != instanceID || !strings.HasPrefix(result.Password, "antfly_sql_") || !result.ConnectUntil.After(time.Now()) {
+	if json.NewDecoder(resp.Body).Decode(&result) != nil || result.Username != instanceID || !strings.HasPrefix(result.Password, "antfly_sql_") || !result.ConnectUntil.After(time.Now()) || result.SessionEnd.Before(result.ConnectUntil) {
 		return SQLCredential{}, errors.New("invalid database credential response")
 	}
 	return result, nil
+}
+
+// DatabaseCredentialSource is a pool hook scoped to a single organization and
+// instance. Use NewClientWithTokenSource to refresh the parent CLI login too.
+// Supply the returned function to pgxauth.Configure before creating the pool.
+func (c *Client) DatabaseCredentialSource(orgID, instanceID string) func(context.Context) (string, string, time.Time, error) {
+	return func(ctx context.Context) (string, string, time.Time, error) {
+		login, err := c.DatabaseCredential(ctx, orgID, instanceID)
+		if err != nil {
+			return "", "", time.Time{}, err
+		}
+		return login.Username, login.Password, login.SessionEnd, nil
+	}
 }
