@@ -22,12 +22,16 @@ type SQLCredential struct {
 // DatabaseCredential exchanges a CLI device grant for one database login.
 func (c *Client) DatabaseCredential(ctx context.Context, orgID, instanceID string) (SQLCredential, error) {
 	var result SQLCredential
-	if _, err := parseUUID(orgID, "org"); err != nil {
+	org, err := parseUUID(orgID, "org")
+	if err != nil {
 		return result, err
 	}
-	if _, err := parseUUID(instanceID, "instance"); err != nil {
+	instance, err := parseUUID(instanceID, "instance")
+	if err != nil {
 		return result, err
 	}
+	// The gateway returns the canonical UUID as the PostgreSQL username.
+	orgID, instanceID = org.String(), instance.String()
 	base, err := url.Parse(c.sourceBase)
 	if err != nil || base.Scheme != "https" || base.Host == "" || base.User != nil {
 		return result, errors.New("database credentials require HTTPS")

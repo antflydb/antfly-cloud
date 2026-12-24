@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -27,9 +28,15 @@ func TestSQLCredentialExchange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	value, err := c.DatabaseCredential(t.Context(), org, instance)
-	if err != nil || value.Username != instance {
-		t.Fatal("exchange failed", err)
+	for _, ids := range [][2]string{
+		{org, instance},
+		{strings.ToUpper(org), strings.ToUpper(instance)},
+		{strings.ReplaceAll(org, "-", ""), strings.ReplaceAll(instance, "-", "")},
+	} {
+		value, err := c.DatabaseCredential(t.Context(), ids[0], ids[1])
+		if err != nil || value.Username != instance {
+			t.Fatal("exchange failed", err)
+		}
 	}
 }
 
