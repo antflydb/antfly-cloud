@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -36,6 +37,10 @@ func (c *Client) DatabaseCredential(ctx context.Context, orgID, instanceID strin
 	if err != nil || base.Scheme != "https" || base.Host == "" || base.User != nil {
 		return result, errors.New("database credentials require HTTPS")
 	}
+	// Include parent refresh and the full response body in the exchange
+	// deadline, even when the supplied HTTP client has no timeout.
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
 	endpoint := base.JoinPath("organizations", orgID, "cloud", "instances", instanceID, "sql-credentials")
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), nil)
 	if err != nil {
@@ -45,7 +50,11 @@ func (c *Client) DatabaseCredential(ctx context.Context, orgID, instanceID strin
 	if err != nil {
 		return result, err
 	}
+	if bearer == "" || strings.ContainsAny(bearer, "\r\n") {
+		return result, errors.New("invalid bearer token")
+	}
 	req.Header.Set("Authorization", "Bearer "+bearer)
+	req.Header.Set("User-Agent", UserAgent)
 	client := &http.Client{Timeout: c.sourceHTTP.Timeout, Transport: c.sourceHTTP.Transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -55,7 +64,19 @@ func (c *Client) DatabaseCredential(ctx context.Context, orgID, instanceID strin
 	if resp.StatusCode != 200 {
 		return result, fmt.Errorf("database credential exchange failed (%d), check login and instance access", resp.StatusCode)
 	}
-	if json.NewDecoder(resp.Body).Decode(&result) != nil || result.Username != instanceID || !strings.HasPrefix(result.Password, "antfly_sql_") || !result.ConnectUntil.After(time.Now()) || result.SessionEnd.Before(result.ConnectUntil) {
+	// The gateway returns four small fields. Read through EOF so a valid
+	// prefix cannot hide an oversized or concatenated response.
+	const maxResponse = 8 << 10
+	const passwordPrefix = "antfly_sql_"
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponse+1))
+	if err != nil {
+		return SQLCredential{}, fmt.Errorf("read database credential response: %w", err)
+	}
+	if len(body) > maxResponse || json.Unmarshal(body, &result) != nil ||
+		result.Username != instanceID || !strings.HasPrefix(result.Password, passwordPrefix) ||
+		len(result.Password) <= len(passwordPrefix) || len(result.Password) > 256 ||
+		strings.ContainsAny(result.Password, "\x00\r\n") ||
+		!result.ConnectUntil.After(time.Now()) || result.SessionEnd.Before(result.ConnectUntil) {
 		return SQLCredential{}, errors.New("invalid database credential response")
 	}
 	return result, nil

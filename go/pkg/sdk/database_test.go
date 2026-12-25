@@ -71,3 +71,50 @@ func TestDatabaseCredentialSource(t *testing.T) {
 		t.Fatal("missing session deadline accepted")
 	}
 }
+
+func TestSQLCredentialResponseBoundaries(t *testing.T) {
+	const org = "228b8a50-43c9-4ea4-9bf0-04a892c50a82"
+	const instance = "12966d3f-922b-400c-81a2-70023f2ecce5"
+	value := SQLCredential{Username: instance, Password: "antfly_sql_example", ConnectUntil: time.Now().Add(time.Minute), SessionEnd: time.Now().Add(time.Hour)}
+	body, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, body string
+		valid      bool
+	}{
+		{"single", string(body) + "\n", true},
+		{"extra-document", string(body) + "{}", false},
+		{"oversized", string(body) + strings.Repeat(" ", 32<<10), false},
+		{"empty-password", strings.Replace(string(body), "antfly_sql_example", "antfly_sql_", 1), false},
+		{"invalid-password", strings.Replace(string(body), "antfly_sql_example", `antfly_sql_bad\u0000value`, 1), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusOK)
+				w.(http.Flusher).Flush()
+				_, _ = fmt.Fprint(w, tc.body)
+			}))
+			defer server.Close()
+			httpClient := server.Client()
+			c, err := NewClientWithTokenSource(server.URL, func(ctx context.Context) (string, error) {
+				deadline, ok := ctx.Deadline()
+				if !ok || time.Until(deadline) > 30*time.Second {
+					t.Error("exchange has no deadline")
+				}
+				return "login", nil
+			}, httpClient)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := c.DatabaseCredential(t.Context(), org, instance)
+			if (err == nil) != tc.valid || (!tc.valid && got != (SQLCredential{})) {
+				t.Error("unexpected credential result")
+			}
+			if httpClient.Timeout != 0 || httpClient.CheckRedirect != nil {
+				t.Error("changed shared HTTP client")
+			}
+		})
+	}
+}
