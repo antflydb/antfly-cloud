@@ -6,6 +6,39 @@ The source of truth for the Antfly Cloud service implementation lives in the
 private Colony repository. This repository owns public client code and public
 release artifacts.
 
+## Human SQL connections
+
+When your deployment enables human SQL access, use `antfly-cloud login` followed by
+`antfly-cloud psql production --host sql.example.com`. Substitute your instance
+and its TLS hostname. For another driver, `antfly-cloud db token production --json`
+returns the username, password, connection deadline and session deadline.
+Keep the response out of logs.
+
+For pgx v5, construct the Go SDK client with `NewClientWithTokenSource` and
+a callback that returns the current user's CLI bearer. The helper in
+`github.com/antflydb/antfly/go/pkg/identity/pgxauth` gets a fresh credential
+for each physical connection and checks session expiry before reuse.
+
+```go
+cfg, err := pgxpool.ParseConfig("postgres://sql.example.com/default?sslmode=verify-full")
+if err != nil {
+    return err
+}
+source := client.DatabaseCredentialSource(orgID, instanceID)
+if err := pgxauth.Configure(cfg, source); err != nil {
+    return err
+}
+pool, err := pgxpool.NewWithConfig(ctx, cfg)
+if err != nil {
+    return err
+}
+defer pool.Close()
+```
+
+Use separate pools for each user and destination. Close the pool when the
+account changes. Expiry or a membership change may interrupt a borrowed
+connection. Check the outcome of an in-flight write before retrying.
+
 ## v0.4 client changes
 
 To archive an import job, send POST to `.../import-jobs/{job_id}/archive`. The former DELETE alias has been removed. Archiving keeps the job and its run history.
