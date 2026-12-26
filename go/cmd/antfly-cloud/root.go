@@ -111,6 +111,7 @@ this binary is the customer-facing Antfly Cloud CLI.`,
 
 	cmd.SetOut(stdout)
 	cmd.SetErr(stderr)
+	addDatabaseCommands(cmd, stateFor)
 
 	cmd.AddCommand(newVersionCommand(func() Output { return Output{JSON: jsonOut, W: stdout} }))
 	cmd.AddCommand(newCompletionCommand(cmd))
