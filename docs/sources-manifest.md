@@ -40,6 +40,13 @@ the same submission safely without starting a duplicate run. `--wait` watches
 the hosted run; a timeout or Ctrl-C only stops watching and prints the command to
 resume. Cancellation is always explicit. `sources pause|resume` pause or resume a source's hosted schedule.
 
+Both `sources run --wait` and `sources runs wait` exit with status 8 when a
+completed run reports a `partial` or `failed` outcome. With `--json`, stdout
+still contains one JSON document. The submission receipt includes the run
+under `run` and the idempotency key. Watching an existing run returns the run
+directly. When the server schedules a retry, `retry_at` gives the earliest
+retry time in Unix seconds.
+
 Use `antfly-cloud sources schedules --json` to check the schedule, last run,
 and search readiness separately. A completed run can have a partial or
 failed outcome. Check the reported reason and inspect the run before
