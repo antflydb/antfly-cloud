@@ -470,6 +470,44 @@ func TestSourcesRunsCancel(t *testing.T) {
 	}
 }
 
+func TestWaitUnsuccessfulOutcomePreservesReceipt(t *testing.T) {
+	for _, outcome := range []management.RunOutcome{management.RunOutcomePartial, management.RunOutcomeFailed} {
+		for _, mode := range []string{"submit", "watch"} {
+			t.Run(mode+"/"+string(outcome), func(t *testing.T) {
+				run := runsTestRunValue("completed")
+				run.Outcome, run.Code, run.RetryAt = outcome, "userRateLimitExceeded", 1800000000
+				f := newRunsTestFixture(t, func(w http.ResponseWriter, r *http.Request) {
+					switch {
+					case mode == "submit" && r.Method == http.MethodPost && r.URL.Path == runsTestPath:
+						managementTestJSON(t, w, runsTestRunValue("pending"))
+					case r.Method == http.MethodGet && r.URL.Path == runsTestPath+"/"+runsTestRun:
+						managementTestJSON(t, w, run)
+					default:
+						runsTestUnexpected(t, w, r)
+					}
+				})
+				var got management.Run
+				if mode == "submit" {
+					runsTestExit(t, f.execute(context.Background(), "run", "engineering-docs", "--wait", "--json"), 8)
+					var receipt commands.RunReceipt
+					runsTestSingleJSON(t, &f.output, &receipt)
+					if receipt.IdempotencyKey == "" {
+						t.Fatal("missing submission key")
+					}
+					got = receipt.Run
+				} else {
+					runsTestExit(t, f.execute(context.Background(), "runs", "wait", managementTestSource, runsTestRun, "--json"), 8)
+					runsTestSingleJSON(t, &f.output, &got)
+				}
+				f.assertNoCancel(t)
+				if got != run {
+					t.Fatalf("receipt = %+v, want %+v", got, run)
+				}
+			})
+		}
+	}
+}
+
 func TestSourcesRunsWait(t *testing.T) {
 	for _, mode := range []string{"human", "json", "timeout", "interrupt"} {
 		t.Run(mode, func(t *testing.T) {
