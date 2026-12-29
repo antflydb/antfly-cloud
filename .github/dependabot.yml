@@ -23,6 +23,15 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
 
+  - package-ecosystem: pip
+    directory: /scripts/release
+    schedule:
+      interval: weekly
+    groups:
+      publisher:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
   - package-ecosystem: gomod
     directories:
       - /go

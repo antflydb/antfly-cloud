@@ -4,18 +4,18 @@
   "scripts": {
     "build": "pnpm --filter @antfly/cloud-sdk build",
     "test": "pnpm --filter @antfly/cloud-sdk test",
-    "check-types": "pnpm --filter @antfly/cloud-sdk check-types"
+    "check-types": "tsc --noEmit --project packages/sdk/tsconfig.json"
   },
   "devDependencies": {
-    "typescript": "~6.0.3"
+    "typescript": "~7.0.2"
   },
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.29.0",
   "volta": {
-    "node": "26.13.0",
-    "npm": "12.2.1",
-    "pnpm": "12.16.1"
+    "node": "26.15.0",
+    "npm": "12.2.3",
+    "pnpm": "12.29.0"
   },
   "engines": {
-    "node": ">=26.13.0"
+    "node": ">=26.15.0"
   }
 }

@@ -11,8 +11,6 @@ import { useQuery } from "@tanstack/react-query";
 import { client } from "../client";
 import type { components } from "../types";
 
-export type User = components["schemas"]["User"];
-
 /**
  * Fetch the current authenticated user
  *

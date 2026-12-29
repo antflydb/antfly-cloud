@@ -69,10 +69,17 @@ class ReleaseTests(unittest.TestCase):
                 }
             )
         )
-        formula = self.dist / "homebrew" / release.FORMULA
-        formula.parent.mkdir(parents=True)
-        formula.write_bytes(formula_bytes(TAG[1:]))
         self.digest = release.prepare(self.dist, self.payload, TAG, COMMIT)
+
+    def test_formula_pairs_each_platform_with_its_archive(self):
+        formula = (self.payload / release.FORMULA).read_text()
+        for os_name, platform in (("macos", "Darwin"), ("linux", "Linux")):
+            section = formula.split(f"on_{os_name} do")[1].split("\n  end")[0]
+            for cpu, arch in (("arm", "arm64"), ("intel", "x86_64")):
+                stanza = section.split(f"on_{cpu} do")[1].split("\n    end")[0]
+                name = f"antfly-cloud_1.2.3-rc.1_{platform}_{arch}.tar.gz"
+                self.assertIn(f'url "https://releases.antfly.io/antfly-cloud/{TAG}/{name}"', stanza)
+                self.assertIn(f'sha256 "{release.sha256(self.dist / name)}"', stanza)
 
     def test_payload_is_bound_to_tag_commit_and_expected_manifest(self):
         names = release.verify_payload(self.payload, TAG, COMMIT, self.digest)

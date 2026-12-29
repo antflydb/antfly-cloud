@@ -88,6 +88,8 @@ def filenames(tag, commit):
 def verify_contents(root, tag, commit):
     expected = filenames(tag, commit)
     for name in expected:
+        if name == FORMULA:
+            continue
         path = root / name
         if not path.is_file() or path.is_symlink() or path.parent.is_symlink():
             raise ValueError("Missing or unsafe release file: " + name)
@@ -116,7 +118,44 @@ def verify_contents(root, tag, commit):
         raise ValueError("Checksums must describe exactly the four expected archives")
     if any(sha256(root / name) != digest for name, digest in checksums.items()):
         raise ValueError("Archive checksum mismatch")
-    return expected
+    return checksums
+
+
+def render_formula(tag, checksums):
+    # Keep the existing tap and Linux support without GoReleaser's deprecated brews.
+    lines = [
+        "class AntflyCloud < Formula",
+        '  desc "Command-line tools for Antfly Cloud"',
+        '  homepage "https://docs.antfly.io"',
+        f'  version "{tag[1:]}"',
+        "  license :cannot_represent",
+    ]
+    for os_name, platform in (("macos", "Darwin"), ("linux", "Linux")):
+        lines.extend(["", f"  on_{os_name} do"])
+        for cpu, arch in (("arm", "arm64"), ("intel", "x86_64")):
+            name = f"antfly-cloud_{tag[1:]}_{platform}_{arch}.tar.gz"
+            lines.extend([
+                f"    on_{cpu} do",
+                f'      url "https://releases.antfly.io/antfly-cloud/{tag}/{name}"',
+                f'      sha256 "{checksums[name]}"',
+                "    end",
+            ])
+        lines.append("  end")
+    return "\n".join(lines) + """
+
+  def install
+    bin.install "antfly-cloud"
+    doc.install "README.md", "LICENSE"
+    bash_completion.install "completions/antfly-cloud.bash" => "antfly-cloud"
+    zsh_completion.install "completions/antfly-cloud.zsh" => "_antfly-cloud"
+    fish_completion.install "completions/antfly-cloud.fish"
+  end
+
+  test do
+    system "#{bin}/antfly-cloud", "version"
+  end
+end
+"""
 
 
 def prepare(dist, output, tag, commit):
@@ -124,14 +163,20 @@ def prepare(dist, output, tag, commit):
     if output.exists():
         raise ValueError("Payload output directory already exists")
     output.mkdir(parents=True)
-    for name in filenames(tag, commit):
-        source = dist / ("homebrew/" + name if name == FORMULA else name)
+    names = filenames(tag, commit)
+    for name in names:
+        if name == FORMULA:
+            continue
+        source = dist / name
         if source.is_symlink() or not source.is_file():
             raise ValueError("Missing or unsafe build output: " + name)
         dest = output / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, dest)
-    names = verify_contents(output, tag, commit)
+    checksums = verify_contents(output, tag, commit)
+    formula = output / FORMULA
+    formula.parent.mkdir()
+    formula.write_text(render_formula(tag, checksums))
     manifest = {
         "schema": 1,
         "tag": tag,

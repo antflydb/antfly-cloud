@@ -41,7 +41,7 @@ antfly-cloud completion fish > ~/.config/fish/completions/antfly-cloud.fish
 
 ## Configuration
 
-The CLI loads config with Viper from `./.antfly/cloud/config.yaml`,
+The CLI loads configuration from `./.antfly/cloud/config.yaml`,
 `./.antfly/cloud/config.json`, `~/.antfly/cloud/config.yaml`, `~/.antfly/cloud/config.json`, or
 `ANTFLY_CLOUD_CONFIG`. When no config exists, default writes create
 `~/.antfly/cloud/config.yaml` so other tools can consume the active Antfly Cloud profile.
@@ -67,6 +67,15 @@ The CLI opens the verification URL when possible and also prints the URL and
 one-time code. It does not start a localhost callback server. The CLI stores the
 OIDC ID token and refresh token, then refreshes automatically when needed. For
 manual token/dev flows, `antfly-cloud login --token ...` remains available.
+
+`context`, `env`, and `use` retry a rejected Cloud connection lookup once
+after renewing a saved device login. If only a database request returns 401,
+run `antfly-cloud context --refresh` and retry the client command. This renews
+the saved login without printing the token. Static tokens cannot be renewed.
+
+`antfly-cloud tui --poll 5s` monitors instances. The interval must be positive.
+Selection follows the instance across list reordering. If it disappears, the
+monitor selects the first remaining instance.
 
 ## Common commands
 

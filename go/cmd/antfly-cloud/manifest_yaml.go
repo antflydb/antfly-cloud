@@ -9,7 +9,7 @@ import (
 	"math/big"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 )
 
 // Decode through nodes so YAML's float64 resolution never rounds an opaque

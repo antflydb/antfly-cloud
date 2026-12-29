@@ -58,31 +58,6 @@ changelog:
 release:
   disable: true
 
-brews:
-  - name: antfly-cloud
-    ids:
-      - antfly-cloud
-    skip_upload: auto
-    directory: Formula
-    repository:
-      owner: antflydb
-      name: homebrew-taps
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: "https://docs.antfly.io"
-    description: "Command-line tools for Antfly Cloud"
-    url_template: "https://releases.antfly.io/antfly-cloud/{{ .Tag }}/{{ .ArtifactName }}"
-    custom_block: |
-      license :cannot_represent
-    install: |
-      bin.install "antfly-cloud"
-      doc.install "README.md"
-      doc.install "LICENSE"
-      bash_completion.install "completions/antfly-cloud.bash" => "antfly-cloud"
-      zsh_completion.install "completions/antfly-cloud.zsh" => "_antfly-cloud"
-      fish_completion.install "completions/antfly-cloud.fish"
-    test: |
-      system "#{bin}/antfly-cloud", "version"
-
 blobs:
   - provider: s3
     endpoint: '{{ .Env.AWS_ENDPOINT_URL }}'

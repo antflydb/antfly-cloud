@@ -274,10 +274,8 @@ func (e *APIError) Error() string {
 
 // Client is a small ergonomic wrapper around the generated Antfly Cloud OpenAPI client.
 type Client struct {
-	client     *oapi.ClientWithResponses
-	sourceBase string
-	token      TokenSource
-	sourceHTTP *http.Client
+	client *oapi.ClientWithResponses
+	source *oapi.Client
 }
 
 // TokenSource returns current credentials using the request context.
@@ -296,24 +294,32 @@ func NewClientWithTokenSource(baseURL string, token TokenSource, httpClient *htt
 	if httpClient == nil {
 		httpClient = &http.Client{Timeout: 30 * time.Second}
 	}
-	opts := []oapi.ClientOption{oapi.WithHTTPClient(httpClient), oapi.WithRequestEditorFn(func(ctx context.Context, req *http.Request) error {
-		value, err := token(ctx)
-		if err != nil {
-			return err
-		}
-		if strings.ContainsAny(value, "\r\n") {
-			return fmt.Errorf("invalid bearer token")
-		}
-		if value != "" {
-			req.Header.Set("Authorization", "Bearer "+value)
-		}
-		return nil
-	})}
-	client, err := oapi.NewClientWithResponses(strings.TrimRight(baseURL, "/"), opts...)
+	baseURL = strings.TrimRight(baseURL, "/")
+	client, err := oapi.NewClientWithResponses(baseURL, oapi.WithHTTPClient(httpClient), oapi.WithRequestEditorFn(func(_ context.Context, req *http.Request) error {
+		return authorizeRequest(req, token, false)
+	}))
 	if err != nil {
 		return nil, err
 	}
-	return &Client{client: client, sourceBase: strings.TrimRight(baseURL, "/"), token: token, sourceHTTP: httpClient}, nil
+	source, err := oapi.NewClient(baseURL, oapi.WithHTTPClient(sourceHTTPClient{httpClient, token}))
+	if err != nil {
+		return nil, err
+	}
+	return &Client{client: client, source: source}, nil
+}
+
+func authorizeRequest(req *http.Request, token TokenSource, includeEmpty bool) error {
+	value, err := token(req.Context())
+	if err != nil {
+		return err
+	}
+	if strings.ContainsAny(value, "\r\n") {
+		return fmt.Errorf("invalid bearer token")
+	}
+	if value != "" || includeEmpty {
+		req.Header.Set("Authorization", "Bearer "+value)
+	}
+	return nil
 }
 
 func (c *Client) CurrentUser(ctx context.Context) (*User, error) {
