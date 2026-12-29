@@ -445,7 +445,7 @@ func accessInstance(cmd *cobra.Command, stateFor stateFactory, args []string) (*
 	if err != nil {
 		return nil, Organization{}, CloudInstance{}, err
 	}
-	ref := st.cfg.Instance
+	var ref string
 	if len(args) > 0 {
 		ref = args[0]
 	}

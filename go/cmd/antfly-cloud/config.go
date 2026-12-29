@@ -74,24 +74,31 @@ func configPath(override string) (string, error) {
 }
 
 func loadConfig(pathOverride string) (Config, error) {
+	cfg, _, err := loadConfigWithPath(pathOverride)
+	return cfg, err
+}
+
+// Report the file actually read, not the default write path (which may be
+// config.yaml even when a directory supplied config.json).
+func loadConfigWithPath(pathOverride string) (Config, string, error) {
 	cfg := defaultConfig()
 	v, used, err := loadConfigViper(pathOverride)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return cfg, nil
+			return cfg, "", nil
 		}
-		return cfg, err
+		return cfg, "", err
 	}
 	if used == "" {
-		return cfg, nil
+		return cfg, "", nil
 	}
 	if err := v.Unmarshal(&cfg, viper.DecodeHook(mapstructure.StringToTimeHookFunc(time.RFC3339))); err != nil {
-		return cfg, fmt.Errorf("read %s: %w", used, err)
+		return cfg, used, fmt.Errorf("read %s: %w", used, err)
 	}
 	if cfg.APIURL == "" {
 		cfg.APIURL = defaultAPIURL
 	}
-	return cfg, nil
+	return cfg, used, nil
 }
 
 func loadConfigViper(pathOverride string) (*viper.Viper, string, error) {
@@ -113,7 +120,7 @@ func loadConfigViper(pathOverride string) (*viper.Viper, string, error) {
 			if errors.As(err, &notFound) || errors.Is(err, os.ErrNotExist) {
 				continue
 			}
-			return nil, "", err
+			return nil, "", fmt.Errorf("read config %q: %w", path, err)
 		}
 		return v, v.ConfigFileUsed(), nil
 	}
