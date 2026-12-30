@@ -241,19 +241,61 @@ func TestSourcesProcessingAndScheduleHelp(t *testing.T) {
 
 func TestSourcesSchedulesSeparatesPauseFromPublication(t *testing.T) {
 	for _, jsonOut := range []bool{false, true} {
+		var jobGets atomic.Int64
 		f := newProcessingTestFixture(t, jsonOut, true, func(w http.ResponseWriter, r *http.Request) {
 			if r.Method != http.MethodGet || r.URL.Path != strings.TrimSuffix(processingTestJobBase, "/"+managementTestSource) {
 				processingTestUnexpected(t, w, r)
 				return
 			}
+			jobGets.Add(1)
 			managementTestJSON(t, w, map[string]any{"data": []any{
-				map[string]any{"name": "drive", "mode": "source", "status": "paused", "run_policy": "scheduled", "next_run_at": "2026-01-01T00:00:00Z", "source_config": map[string]string{"private": "hidden"}, "last_run": map[string]any{"status": "complete", "diagnostics": map[string]string{"outcome": "partial"}}, "source_status": map[string]string{"state": "not_searchable", "reason": "publication_unavailable"}},
-				map[string]any{"name": "mail", "mode": "source", "status": "active", "run_policy": "scheduled", "next_run_at": "2030-04-03T10:00:00Z"},
+				map[string]any{
+					"id": "one", "name": "drive", "mode": "source", "status": "paused", "run_policy": "scheduled",
+					"next_run_at": "2026-01-01T00:00:00Z", "source_config": map[string]string{"private": "hidden"},
+					"last_run": map[string]any{"status": "complete", "error_message": "hidden provider error", "diagnostics": map[string]string{"outcome": "partial"}},
+					"source_status": map[string]any{
+						"state": "not_searchable", "reason": "publication_unavailable", "published_run_id": "hidden-run",
+						"published_at": "2029-04-03T09:00:00Z", "permission_valid_until": "2029-04-03T09:15:00Z",
+						"permission_check_due_at": "2029-04-03T09:05:00Z", "permission_audit_ok": false,
+						"permission_delivery_at": "2029-04-03T09:10:00Z", "permission_retry_reason": "timeout",
+					},
+				},
+				map[string]any{
+					"id": "two", "name": "mail", "mode": "source", "status": "active", "run_policy": "scheduled",
+					"next_run_at":   "2030-04-03T10:00:00Z",
+					"source_status": map[string]any{"state": "searchable", "permission_audit_ok": true, "permission_retry_reason": "timeout: hidden provider URL"},
+				},
+				map[string]any{"id": "three", "name": "legacy", "mode": "source", "status": "active", "run_policy": "manual"},
 				map[string]any{"name": "unrelated", "mode": "structured"},
 			}})
 		})
 		if err := managementTestExecute(f.factory, &f.output, "schedules"); err != nil {
 			t.Fatal(err)
+		}
+		if jobGets.Load() != 1 || f.sourceGets.Load() != 0 || f.capabilities.Load() != 0 {
+			t.Errorf("unexpected GETs: jobs=%d sources=%d capabilities=%d", jobGets.Load(), f.sourceGets.Load(), f.capabilities.Load())
+		}
+		if jsonOut {
+			var got []map[string]any
+			runsTestSingleJSON(t, &f.output, &got)
+			want := []map[string]any{
+				{
+					"id": "one", "name": "drive", "policy": "scheduled", "status": "paused",
+					"latest_run": "complete", "outcome": "partial", "search": "not_searchable", "reason": "publication_unavailable",
+					"published_at": "2029-04-03T09:00:00Z", "permission_valid_until": "2029-04-03T09:15:00Z",
+					"permission_check_due_at": "2029-04-03T09:05:00Z", "permission_audit_ok": false,
+					"permission_delivery_at": "2029-04-03T09:10:00Z", "permission_retry_reason": "timeout",
+				},
+				{
+					"id": "two", "name": "mail", "policy": "scheduled", "status": "active",
+					"next_run_at": "2030-04-03T10:00:00Z", "search": "searchable", "permission_audit_ok": true,
+				},
+				{"id": "three", "name": "legacy", "policy": "manual", "status": "active"},
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("schedules = %#v, want %#v", got, want)
+			}
+			continue
 		}
 		out := f.output.String()
 		for _, want := range []string{"drive", "paused", "complete", "partial", "publication_unavailable", "active", "2030"} {
@@ -261,7 +303,7 @@ func TestSourcesSchedulesSeparatesPauseFromPublication(t *testing.T) {
 				t.Errorf("missing %q in %s", want, out)
 			}
 		}
-		for _, hide := range []string{"2026", "hidden", "unrelated"} {
+		for _, hide := range []string{"2026", "2029", "timeout", "hidden", "unrelated"} {
 			if strings.Contains(out, hide) {
 				t.Errorf("unexpected %q in %s", hide, out)
 			}
