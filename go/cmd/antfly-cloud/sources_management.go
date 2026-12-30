@@ -131,15 +131,21 @@ func withSourceManagement(stateFor stateFactory, run func(cmd *cobra.Command, en
 // The catalog reports configuration and searchability. A configured
 // source can still have its acquisition schedule paused by a failed run.
 type sourceSchedule struct {
-	ID        string     `json:"id"`
-	Name      string     `json:"name"`
-	Policy    string     `json:"policy"`
-	Status    string     `json:"status"`
-	NextRunAt *time.Time `json:"next_run_at,omitempty"`
-	LatestRun string     `json:"latest_run,omitempty"`
-	Outcome   string     `json:"outcome,omitempty"`
-	Search    string     `json:"search,omitempty"`
-	Reason    string     `json:"reason,omitempty"`
+	ID                    string     `json:"id"`
+	Name                  string     `json:"name"`
+	Policy                string     `json:"policy"`
+	Status                string     `json:"status"`
+	NextRunAt             *time.Time `json:"next_run_at,omitempty"`
+	LatestRun             string     `json:"latest_run,omitempty"`
+	Outcome               string     `json:"outcome,omitempty"`
+	Search                string     `json:"search,omitempty"`
+	Reason                string     `json:"reason,omitempty"`
+	PublishedAt           *time.Time `json:"published_at,omitempty"`
+	PermissionValidUntil  *time.Time `json:"permission_valid_until,omitempty"`
+	PermissionCheckDue    *time.Time `json:"permission_check_due_at,omitempty"`
+	PermissionAuditOK     *bool      `json:"permission_audit_ok,omitempty"`
+	PermissionDeliveryAt  *time.Time `json:"permission_delivery_at,omitempty"`
+	PermissionRetryReason string     `json:"permission_retry_reason,omitempty"`
 }
 
 func newSourceSchedulesCommand(stateFor stateFactory) *cobra.Command {
@@ -169,6 +175,16 @@ func newSourceSchedulesCommand(stateFor stateFactory) *cobra.Command {
 				if search := job.SourceStatus; search != nil {
 					item.Search = search.State
 					item.Reason = search.Reason
+					item.PublishedAt = search.PublishedAt
+					item.PermissionValidUntil = search.PermissionValidUntil
+					item.PermissionCheckDue = search.PermissionCheckDue
+					item.PermissionAuditOK = search.PermissionAuditOK
+					item.PermissionDeliveryAt = search.PermissionDeliveryAt
+					// Only emit known retry codes. Queue errors can contain provider URLs.
+					switch search.PermissionRetryReason {
+					case "connection_refused", "timeout", "provider_retry", "publication_mismatch", "authority_changed", "renewal_failed":
+						item.PermissionRetryReason = search.PermissionRetryReason
+					}
 				}
 				schedules = append(schedules, item)
 			}

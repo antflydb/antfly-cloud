@@ -53,6 +53,17 @@ failed outcome. Check the reported reason and inspect the run before
 resuming a paused schedule. Only active scheduled jobs report a next run.
 Resuming a schedule does not renew an expired permission lease.
 
+The JSON output includes `published_at` for the current publication, which
+can predate the latest run. For sources with a permission lease, compare
+`permission_valid_until` (expiry) with `permission_check_due_at` (when the
+next audit is due). A retry can move the queued audit's delivery time,
+`permission_delivery_at`, past the due time. `permission_retry_reason`
+reports a recognized retry code such as `timeout` or `provider_retry`.
+
+`permission_audit_ok` is `true` if the last audit succeeded and `false` if it
+failed. An omitted audit result means the outcome is unknown. The CLI omits
+fields the server did not report, including on older servers.
+
 ## Declare sources in a file
 
 ```yaml
