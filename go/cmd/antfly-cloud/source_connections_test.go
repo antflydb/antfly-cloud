@@ -93,6 +93,9 @@ func TestConnectionsConnectUsesManagedBrowserFlow(t *testing.T) {
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Fatal(err)
 			}
+			if r.URL.RawQuery != "ownership=personal" {
+				t.Error("missing personal Google ownership")
+			}
 			if len(body["services"].([]any)) != 2 {
 				t.Error("selected services missing")
 			}
@@ -111,7 +114,7 @@ func TestConnectionsConnectUsesManagedBrowserFlow(t *testing.T) {
 	}
 	command := newSourceConnectionsCommand(factory)
 	command.SetOut(&output)
-	command.SetArgs([]string{"connect", "google-workspace", "--services", "drive,gmail", "--no-wait"})
+	command.SetArgs([]string{"connect", "google-workspace", "--services", "drive,gmail", "--personal", "--no-wait"})
 	if err := command.Execute(); err != nil {
 		t.Fatal(err)
 	}
@@ -600,6 +603,9 @@ func TestMicrosoftConnectionsConnectUsesProviderSpecificServices(t *testing.T) {
 					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 						t.Fatal(err)
 					}
+					if (service == "onedrive") != (r.URL.Query().Get("ownership") == "personal") {
+						t.Error("wrong ownership")
+					}
 					if len(body.Services) != 1 || body.Services[0] != service {
 						t.Errorf("expected %s baseline, got %v", service, body.Services)
 					}
@@ -620,7 +626,7 @@ func TestMicrosoftConnectionsConnectUsesProviderSpecificServices(t *testing.T) {
 			command := newSourceConnectionsCommand(factory)
 			args := []string{"connect", "microsoft-365", "--no-wait"}
 			if service == "onedrive" {
-				args = append(args, "--services", "onedrive")
+				args = append(args, "--personal", "--services", "onedrive")
 			}
 			command.SetArgs(args)
 			if err := command.Execute(); err != nil {

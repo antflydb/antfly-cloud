@@ -114,7 +114,7 @@ func addSourceManagementCommands(command *cobra.Command, stateFor stateFactory) 
 			_, err := commands.ListArtifacts(cmd.Context(), env, args[0])
 			return err
 		})})
-	command.AddCommand(processing, artifacts, newSourceScheduleCommand("pause", stateFor), newSourceScheduleCommand("resume", stateFor))
+	command.AddCommand(processing, artifacts, newSourceSchedulesCommand(stateFor), newSourceScheduleCommand("pause", stateFor), newSourceScheduleCommand("resume", stateFor))
 }
 
 // withSourceManagement resolves the management environment before running a command.
@@ -125,6 +125,66 @@ func withSourceManagement(stateFor stateFactory, run func(cmd *cobra.Command, en
 			return err
 		}
 		return run(cmd, env, args)
+	}
+}
+
+// The catalog reports configuration and searchability. A configured
+// source can still have its acquisition schedule paused by a failed run.
+type sourceSchedule struct {
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	Policy    string     `json:"policy"`
+	Status    string     `json:"status"`
+	NextRunAt *time.Time `json:"next_run_at,omitempty"`
+	LatestRun string     `json:"latest_run,omitempty"`
+	Outcome   string     `json:"outcome,omitempty"`
+	Search    string     `json:"search,omitempty"`
+	Reason    string     `json:"reason,omitempty"`
+}
+
+func newSourceSchedulesCommand(stateFor stateFactory) *cobra.Command {
+	return &cobra.Command{
+		Use: "schedules", Short: "Show hosted schedule state, last acquisition and search readiness",
+		Long: "Show hosted acquisition jobs independently of catalog configuration. Paused schedules have no next run. Check the acquisition outcome and resolve any errors before resuming a schedule.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			st, org, instance, err := sourceCommandInstance(cmd.Context(), stateFor)
+			if err != nil {
+				return err
+			}
+			jobs, err := st.client.SourceJobs(cmd.Context(), org.ID, instance.ID)
+			if err != nil {
+				return err
+			}
+			schedules := make([]sourceSchedule, 0, len(jobs))
+			for _, job := range jobs {
+				item := sourceSchedule{ID: job.ID, Name: job.Name, Policy: job.RunPolicy, Status: job.Status}
+				if job.Status == "active" && job.RunPolicy == "scheduled" {
+					item.NextRunAt = job.NextRunAt
+				}
+				if run := job.LastRun; run != nil {
+					item.LatestRun = run.Status
+					item.Outcome = run.Diagnostics.Outcome
+				}
+				if search := job.SourceStatus; search != nil {
+					item.Search = search.State
+					item.Reason = search.Reason
+				}
+				schedules = append(schedules, item)
+			}
+			return st.out.Print(schedules, func() error {
+				rows := make([][]string, 0, len(schedules))
+				for _, item := range schedules {
+					next := "-"
+					if item.NextRunAt != nil {
+						next = fmtTime(*item.NextRunAt)
+					}
+					rows = append(rows, []string{shortID(item.ID), item.Name, item.Policy, item.Status, next, item.LatestRun, item.Outcome, item.Search, item.Reason})
+				}
+				table(st.out.W, []string{"ID", "SOURCE", "POLICY", "STATUS", "NEXT RUN", "LAST RUN", "OUTCOME", "SEARCH", "REASON"}, rows)
+				return nil
+			})
+		},
 	}
 }
 
@@ -329,6 +389,12 @@ func waitSourceRun(cmd *cobra.Command, env commands.Env, sourceID, runID string,
 		waitEnv.Out = io.Discard
 	}
 	run, err := commands.Wait(cmd.Context(), waitEnv, sourceID, runID, commands.WaitOptions{Timeout: timeout})
+	if err == nil && run.State == management.RunStateCompleted {
+		switch run.Outcome {
+		case management.RunOutcomePartial, management.RunOutcomeFailed:
+			err = &commands.Error{Code: commands.CodeRunFailed, ServerCode: run.Code, Message: fmt.Sprintf("source run %s completed with outcome %s", runID, run.Outcome)}
+		}
+	}
 	var failure *commands.Error
 	if !env.JSON && errors.As(err, &failure) && (failure.Code == commands.CodeTimeout || failure.Code == commands.CodeInterrupted) {
 		fmt.Fprintf(env.Out, "Resume watching with: antfly-cloud sources runs wait %s %s\n", sourceID, runID)
